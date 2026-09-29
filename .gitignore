@@ -1,2 +1,99 @@
+# ---------------------------------------------------------------------------
+# Schedaddle — Boolean Baddies
+# CECS 491B Senior Project II
+# ---------------------------------------------------------------------------
+
+# --- Secrets -------------------------------------------------------------
+# Never commit credentials. Google and Outlook calendar integration uses
+# OAuth client secrets; those belong in a local .env only.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+client_secret*.json
+service-account*.json
+token.json
+
+# --- Node / JavaScript ---------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+.npm/
+.yarn/*
+!.yarn/patches
+!.yarn/releases
+
+# --- Build output --------------------------------------------------------
+dist/
+build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.vercel/
+.turbo/
+*.tsbuildinfo
+
+# --- Testing and coverage ------------------------------------------------
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# --- Python (scripts, tooling) -------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Databases -----------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+
+# --- Editors and IDEs ----------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Operating system ----------------------------------------------------
 .DS_Store
 **/.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# --- Office lock files ---------------------------------------------------
+# Milestone folders hold .docx and .pptx deliverables. Word and PowerPoint
+# leave temporary lock files beside them; those must not be committed.
+~$*.doc*
+~$*.xls*
+~$*.ppt*
+.~lock.*#
+
+# --- Logs and temp -------------------------------------------------------
+*.log
+logs/
+tmp/
+temp/
+.cache/
