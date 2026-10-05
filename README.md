@@ -74,14 +74,24 @@ tracked as a GitHub issue labelled with its epic, priority and story points.
 
 ## Repository structure
 
+Folders prefixed `A -` hold CECS 491A deliverables; `B -` holds CECS 491B.
+
 ```
-A - Milestone 1/     Project proposal, presentation
-A - Milestone 2/     User research: consent forms, transcripts, interview notes
-A - Milestone 3/     Report and slides
-A - Milestone 4/     Information architecture, wireframes, Figma diagram
+A - Milestone 1/   Proposal document and presentation
+A - Milestone 2/   User research — 18 participant consent forms, transcripts,
+                   interview notes, interview progress tracker, report
+A - Milestone 3/   Report and slides
+A - Milestone 4/   Digital information architecture, Figma diagram,
+                   paper wireframes, report and presentation
+B - Milestone 1/   Features log, broadened design rationale report, competitor
+                   audit (Cal.com / Calendly), and 50 Figma screen exports
+B - Milestone 2/   Agile project kickoff and Sprint 1 plan, team calendar
 ```
 
 Application source is added from Sprint 1 onward.
+
+> **Note on `A - Milestone 2/`** — this folder contains signed consent forms and interview
+> transcripts from 18 research participants. The repository must stay private.
 
 ---
 
