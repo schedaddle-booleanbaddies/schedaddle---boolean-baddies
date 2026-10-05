@@ -48,7 +48,7 @@ thread.
 | Database and file storage | Supabase free tier (PostgreSQL + Storage) |
 | Identity and OAuth | Auth.js (NextAuth v5) |
 | Calendar access | Google Calendar API and Microsoft Graph, via Auth.js providers |
-| Transactional email | Resend free tier |
+| Transactional email | Resend free tier or Send Blue |
 | SMS | None |
 | UI | Tailwind CSS with shadcn/ui (Radix primitives) |
 | Dates and time zones | Luxon; all instants stored as `timestamptz` in UTC |
