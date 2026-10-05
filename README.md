@@ -40,6 +40,24 @@ thread.
 
 ---
 
+## Tech stack
+
+| Concern | Decision |
+|---|---|
+| Application framework | Next.js (App Router) with TypeScript — frontend and backend in one deployable |
+| Database and file storage | Supabase free tier (PostgreSQL + Storage) |
+| Identity and OAuth | Auth.js (NextAuth v5) |
+| Calendar access | Google Calendar API and Microsoft Graph, via Auth.js providers |
+| Transactional email | Resend free tier |
+| SMS | None |
+| UI | Tailwind CSS with shadcn/ui (Radix primitives) |
+| Dates and time zones | Luxon; all instants stored as `timestamptz` in UTC |
+| Testing | Vitest for units, Playwright for end-to-end |
+| Hosting | Vercel Hobby, owned by one team account |
+| Source control | GitHub organization `schedaddle-booleanbaddies`, protection pending GitHub Education |
+
+---
+
 ## Sprint roadmap
 
 | Sprint | Dates | Review | Goal | Points |
