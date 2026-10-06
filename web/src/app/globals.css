@@ -1,26 +1,182 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono-family);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-slot-marked: var(--slot-marked);
+  --color-slot-marked-border: var(--slot-marked-border);
+  --color-slot-empty: var(--slot-empty);
+  --color-slot-empty-border: var(--slot-empty-border);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --color-heat-5: var(--heat-5);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Schedaddle brand tokens — source of truth is the Figma design system.
+   Brand green #2F7D4F · Text #1A1D29 · Secondary #676E7C
+   Border #DCE5DF · Subtle bg #F8FAF8 · Card bg #F4F8F5 */
+:root {
+  --background: #ffffff;
+  --foreground: #1a1d29;
+  --card: #ffffff;
+  --card-foreground: #1a1d29;
+  --popover: #ffffff;
+  --popover-foreground: #1a1d29;
+  --primary: #2f7d4f;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f8f5;
+  --secondary-foreground: #1a1d29;
+  --muted: #f8faf8;
+  --muted-foreground: #676e7c;
+  --accent: #f4f8f5;
+  --accent-foreground: #2f7d4f;
+  --destructive: #b3261e;
+  --border: #dce5df;
+  --input: #dce5df;
+  --ring: #2f7d4f;
+
+  /* brand */
+  --brand: #2f7d4f;
+  --brand-strong: #24603c;
+  --brand-subtle: #e7f1eb;
+
+  /* availability grid (PB-10, PB-11) */
+  --slot-marked: #3e9a62;
+  --slot-marked-border: #2f7d4f;
+  --slot-empty: #ffffff;
+  --slot-empty-border: #dce5df;
+
+  /* group availability density ramp (PB-03).
+     One hue, five steps. Never a red-to-green scale — colourblind users
+     cannot read hue alone, so density must be carried by lightness. */
+  --heat-1: #e7f1eb;
+  --heat-2: #c3dfcf;
+  --heat-3: #8fc5a7;
+  --heat-4: #5aa87e;
+  --heat-5: #2f7d4f;
+
+  --chart-1: var(--heat-5);
+  --chart-2: var(--heat-4);
+  --chart-3: var(--heat-3);
+  --chart-4: var(--heat-2);
+  --chart-5: var(--heat-1);
+  --radius: 0.625rem;
+  --sidebar: #f8faf8;
+  --sidebar-foreground: #1a1d29;
+  --sidebar-primary: #2f7d4f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f4f8f5;
+  --sidebar-accent-foreground: #2f7d4f;
+  --sidebar-border: #dce5df;
+  --sidebar-ring: #2f7d4f;
+}
+
+.dark {
+  --background: #0f1311;
+  --foreground: #e9efeb;
+  --card: #161b18;
+  --card-foreground: #e9efeb;
+  --popover: #161b18;
+  --popover-foreground: #e9efeb;
+  --primary: #63c289;
+  --primary-foreground: #0f1311;
+  --secondary: #1c231e;
+  --secondary-foreground: #e9efeb;
+  --muted: #1c231e;
+  --muted-foreground: #a2aea6;
+  --accent: #1c231e;
+  --accent-foreground: #7ed0a0;
+  --destructive: #f2766a;
+  --border: #262f29;
+  --input: #37423a;
+  --ring: #63c289;
+
+  --brand: #63c289;
+  --brand-strong: #7ed0a0;
+  --brand-subtle: #17251c;
+
+  --slot-marked: #3e9a62;
+  --slot-marked-border: #63c289;
+  --slot-empty: #161b18;
+  --slot-empty-border: #262f29;
+
+  --heat-1: #17251c;
+  --heat-2: #1f4430;
+  --heat-3: #2f7d4f;
+  --heat-4: #4fa472;
+  --heat-5: #7ed0a0;
+
+  --chart-1: var(--heat-5);
+  --chart-2: var(--heat-4);
+  --chart-3: var(--heat-3);
+  --chart-4: var(--heat-2);
+  --chart-5: var(--heat-1);
+  --sidebar: #161b18;
+  --sidebar-foreground: #e9efeb;
+  --sidebar-primary: #63c289;
+  --sidebar-primary-foreground: #0f1311;
+  --sidebar-accent: #1c231e;
+  --sidebar-accent-foreground: #7ed0a0;
+  --sidebar-border: #262f29;
+  --sidebar-ring: #63c289;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }

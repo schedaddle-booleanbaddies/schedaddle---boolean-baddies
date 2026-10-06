@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Schedaddle — web
 
-## Getting Started
+Next.js application for Schedaddle. See the [repository README](../README.md) for
+team, sprint roadmap and workflow.
 
-First, run the development server:
+## Running locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Environment variables go in `.env.local`; copy `.env.example` once it lands with PB-01.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Design system
 
-## Learn More
+Brand tokens live in `src/app/globals.css` and mirror the Figma design system. **Use the
+tokens, never literal colours** — `bg-brand`, `text-muted-foreground`, `border-border`.
+A change in Figma should be a one-line change in that file.
 
-To learn more about Next.js, take a look at the following resources:
+`/design-system` renders the full palette, availability slot states, density ramp, type
+scale and components. Check a new screen against it before opening a PR.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Two tokens exist for specific stories:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **`slot-marked` / `slot-empty`** — the availability grid (PB-10, PB-11)
+- **`heat-1` … `heat-5`** — the group availability heat map (PB-03). One hue across five
+  steps, never red-to-green: hue alone is unreadable for colourblind users, so density is
+  carried by lightness. Always pair the colour with a number.
 
-## Deploy on Vercel
+## Components
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`src/components/ui/` is [shadcn/ui](https://ui.shadcn.com) on Radix primitives — they carry
+keyboard navigation and screen-reader semantics, which is most of what PB-11 and PB-25 need.
+Add more with `npx shadcn@latest add <name>`. Don't hand-roll a control that exists there.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Conventions
+
+- Branch per issue, named after the backlog ID: `PB-10-drag-select-availability`
+- Commit subjects start with the ID: `PB-10: store dragged range as time ranges`
+- Business logic in `src/lib/<module>/`, not in route handlers
+- All instants stored as UTC `timestamptz`
