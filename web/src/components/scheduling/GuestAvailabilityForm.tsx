@@ -1,21 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
 
-export default function GuestAvailabilityForm() {
+type GuestAvailabilityFormProps = {
+  eventId: string;
+};
+
+export default function GuestAvailabilityForm({
+  eventId,
+}: GuestAvailabilityFormProps) {
   const [guestName, setGuestName] = useState("");
   const [submittedName, setSubmittedName] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const trimmedName = guestName.trim();
 
     if (!trimmedName) {
+      setErrorMessage("Please enter your name.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage("");
+
+    const { error } = await supabase
+      .from("event_responses")
+      .insert({
+        event_id: eventId,
+        guest_name: trimmedName,
+      });
+
+    if (error) {
+      console.error("Failed to save guest response:", error);
+      setErrorMessage(
+        "We couldn't save your response. Please try again."
+      );
+      setIsSubmitting(false);
       return;
     }
 
     setSubmittedName(trimmedName);
+    setIsSubmitting(false);
   }
 
   return (
@@ -36,16 +66,26 @@ export default function GuestAvailabilityForm() {
             value={guestName}
             onChange={(event) => setGuestName(event.target.value)}
             placeholder="Enter your name"
-            className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+            disabled={isSubmitting || Boolean(submittedName)}
+            className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 disabled:bg-gray-100"
           />
         </div>
 
-        <button
-          type="submit"
-          className="rounded-lg bg-green-800 px-4 py-2 font-medium text-white hover:bg-green-900"
-        >
-          Continue
-        </button>
+        {errorMessage && (
+          <p className="text-sm text-red-700">
+            {errorMessage}
+          </p>
+        )}
+
+        {!submittedName && (
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="rounded-lg bg-green-800 px-4 py-2 font-medium text-white hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSubmitting ? "Saving..." : "Continue"}
+          </button>
+        )}
       </form>
 
       {submittedName && (
