@@ -1,3 +1,5 @@
+import GuestAvailabilityForm from "@/components/scheduling/GuestAvailabilityForm";
+
 type EventPageProps = {
   params: Promise<{
     eventId: string;
@@ -30,6 +32,8 @@ export default async function EventPage({
           <p className="mt-6">
             No account is required to participate.
           </p>
+
+          <GuestAvailabilityForm />
         </section>
       </div>
     </main>
