@@ -1,5 +1,5 @@
 import GuestAvailabilityForm from "@/components/scheduling/GuestAvailabilityForm";
-import { supabase } from "@/lib/supabase/client";
+import { getSupabase } from "@/lib/supabase/client";
 import { notFound } from "next/navigation";
 
 type EventPageProps = {
@@ -13,7 +13,7 @@ export default async function EventPage({
 }: EventPageProps) {
   const { eventId } = await params;
 
-  const { data: event, error } = await supabase
+  const { data: event, error } = await getSupabase()
     .from("events")
     .select("id, title, start_date, end_date")
     .eq("id", eventId)

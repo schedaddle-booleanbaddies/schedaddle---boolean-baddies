@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase/client";
+import { getSupabase } from "@/lib/supabase/client";
 import { notFound } from "next/navigation";
 
 type ResultsPageProps = {
@@ -20,7 +20,7 @@ export default async function ResultsPage({
 }: ResultsPageProps) {
   const { eventId, organizerToken } = await params;
 
-  const { data, error } = await supabase.rpc(
+  const { data, error } = await getSupabase().rpc(
     "get_event_responses",
     {
       p_event_id: eventId,

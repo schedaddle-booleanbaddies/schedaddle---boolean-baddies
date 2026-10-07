@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { supabase } from "@/lib/supabase/client";
+import { getSupabase } from "@/lib/supabase/client";
 
 type GuestAvailabilityFormProps = {
   eventId: string;
@@ -41,7 +41,7 @@ export default function GuestAvailabilityForm({
     setIsSubmitting(true);
     setErrorMessage("");
 
-    const { data, error } = await supabase.rpc(
+    const { data, error } = await getSupabase().rpc(
       "submit_guest_response",
       {
         p_event_id: eventId,
@@ -109,7 +109,7 @@ export default function GuestAvailabilityForm({
     setIsSavingAvailability(true);
     setAvailabilityMessage("");
 
-    const { error } = await supabase
+    const { error } = await getSupabase()
       .from("availability_ranges")
       .insert({
         response_id: responseId,
