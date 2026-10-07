@@ -1,38 +1,20 @@
 "use client";
 
-import { useCallback, useRef, useState, type ComponentType } from "react";
+import Image from "next/image";
+import { useCallback, useRef, useState } from "react";
 import { FEATURES, type FeatureId } from "./data";
 import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  CalendarIcon,
-  GridIcon,
-  MegaphoneIcon,
-  SwapIcon,
-  SyncIcon,
-  UsersIcon,
-} from "./icons";
-import {
-  AnnouncementPreview,
-  CalendarPreview,
-  PollPreview,
-  RotaPreview,
-  SwapPreview,
-  TeamPreview,
+  AnnouncementPreview, CalendarPreview, PollPreview,
+  RotaPreview, SwapPreview, TeamPreview,
 } from "./previews";
 
-type IconType = ComponentType<{ className?: string }>;
+/**
+ * "Below Fold - Dream Big" (Figma node 5:20) — bg #F8FAF8, 1440×1144.
+ * Headline 56/64. Tabs 72px with 12px gaps. Notch 22×14. Cards 1080×520
+ * on a 1440 viewport with 24px gaps. Controls 44px buttons, 8px dots.
+ */
 
-const ICONS: Record<FeatureId, IconType> = {
-  polls: GridIcon,
-  shifts: CalendarIcon,
-  swaps: SwapIcon,
-  announcements: MegaphoneIcon,
-  teams: UsersIcon,
-  sync: SyncIcon,
-};
-
-const PREVIEWS: Record<FeatureId, IconType> = {
+const PREVIEWS: Record<FeatureId, () => React.JSX.Element> = {
   polls: PollPreview,
   shifts: RotaPreview,
   swaps: SwapPreview,
@@ -49,87 +31,116 @@ export default function FeatureGallery() {
     const el = rail.current;
     if (!el) return;
     const next = Math.max(0, Math.min(FEATURES.length - 1, i));
-    el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+    const card = el.children[next] as HTMLElement | undefined;
+    card?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
     setActive(next);
   }, []);
 
   const onScroll = useCallback(() => {
     const el = rail.current;
-    if (!el || el.clientWidth === 0) return;
-    setActive(Math.round(el.scrollLeft / el.clientWidth));
+    if (!el) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    let best = 0;
+    let bestDist = Infinity;
+    Array.from(el.children).forEach((c, i) => {
+      const n = c as HTMLElement;
+      const d = Math.abs(n.offsetLeft + n.offsetWidth / 2 - mid);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    setActive(best);
   }, []);
 
   return (
-    <section id="features" className="bg-surface-subtle py-20">
-      <h2 className="mx-auto max-w-3xl px-4 text-center text-3xl font-bold tracking-tight text-ink text-balance sm:px-6 sm:text-4xl">
+    <section id="features" className="bg-[#f8faf8] py-[80px] lg:py-[120px]">
+      <h2 className="px-6 text-center text-[36px] leading-[44px] font-semibold text-[#1a1d29] lg:text-[56px] lg:leading-[64px]">
         Dream big. Plan even bigger.
         <br />
         We got you covered.
       </h2>
 
+      {/* Tabs — node 667:3 */}
       <div
         role="tablist"
         aria-label="Features"
-        className="mt-10 flex flex-wrap justify-center gap-2 px-4 sm:gap-3 sm:px-6"
+        className="mt-[64px] flex flex-wrap justify-center gap-[12px] px-6"
       >
-        {FEATURES.map((f, i) => {
-          const Icon = ICONS[f.id];
-          return (
-            <button
-              key={f.id}
-              type="button"
-              role="tab"
-              aria-selected={i === active}
-              aria-controls={`feature-${f.id}`}
-              onClick={() => goTo(i)}
-              className={`flex size-11 items-center justify-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none ${
-                i === active
-                  ? "border-brand bg-brand-subtle text-brand"
-                  : "border-line bg-white text-ink-muted hover:text-brand"
-              }`}
-            >
-              <Icon className="size-5" />
-              <span className="sr-only">{f.name}</span>
-            </button>
-          );
-        })}
+        {FEATURES.map((f, i) => (
+          <button
+            key={f.id}
+            type="button"
+            role="tab"
+            aria-selected={i === active}
+            aria-controls={`feature-${f.id}`}
+            onClick={() => goTo(i)}
+            className={`flex size-[72px] items-center justify-center rounded-[999px] focus-visible:ring-2 focus-visible:ring-[#2f7d4f] focus-visible:ring-offset-2 focus-visible:outline-none ${
+              i === active
+                ? "border-2 border-[#2f7d4f] bg-[#e4f0e8]"
+                : "border border-[#dce5df] bg-white"
+            }`}
+          >
+            <Image src={`/figma/tab-${f.id}.svg`} alt="" width={28} height={28} className="size-[28px]" />
+            <span className="sr-only">{f.name}</span>
+          </button>
+        ))}
       </div>
 
+      {/* Notch — node 667:32 */}
+      <div className="mt-[12px] hidden h-[14px] justify-center lg:flex" aria-hidden>
+        <span
+          className="block size-0"
+          style={{
+            borderLeft: "11px solid transparent",
+            borderRight: "11px solid transparent",
+            borderBottom: "14px solid #ffffff",
+          }}
+        />
+      </div>
+
+      {/* Viewport — node 669:2 */}
       <div
         ref={rail}
         onScroll={onScroll}
-        className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 sm:gap-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-[24px] overflow-x-auto scroll-smooth px-6 py-[8px] lg:px-[180px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {FEATURES.map((f) => {
-          const Icon = ICONS[f.id];
           const Preview = PREVIEWS[f.id];
           return (
             <article
               key={f.id}
               id={`feature-${f.id}`}
               role="tabpanel"
-              className="grid w-full shrink-0 snap-center items-center gap-8 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8 md:grid-cols-2 lg:p-12"
+              className="flex w-full shrink-0 snap-center flex-col items-center gap-[48px] rounded-[24px] border border-[#dce5df] bg-white p-[28px] shadow-[0px_16px_40px_0px_rgba(20,26,46,0.1)] lg:h-[520px] lg:w-[1080px] lg:flex-row lg:p-[56px]"
             >
-              <div>
-                <p className="flex flex-wrap items-center gap-2">
-                  <Icon className="size-4 text-brand" />
-                  <span className="text-sm font-semibold text-ink">{f.name}</span>
+              {/* Copy — 480 wide */}
+              <div className="flex min-w-px flex-1 flex-col items-start justify-center gap-[20px] lg:h-full lg:max-w-[480px]">
+                <div className="flex items-center gap-[10px]">
+                  <Image src={`/figma/glyph-${f.id}.svg`} alt="" width={24} height={24} className="size-[24px]" />
+                  <span className="text-[18px] leading-[24px] font-semibold text-[#1a1d29]">{f.name}</span>
                   {f.badge && (
-                    <span className="rounded-full border border-line px-2 py-[2px] text-[10px] text-ink-muted">
+                    <span className="rounded-[6px] border border-[#dce5df] bg-[#f4f8f5] px-[10px] py-[3px] text-[12px] leading-[16px] font-medium text-[#676e7c]">
                       {f.badge}
                     </span>
                   )}
-                </p>
-                <h3 className="mt-3 text-2xl font-bold tracking-tight text-ink text-balance sm:text-3xl">
+                </div>
+
+                <h3 className="w-full text-[30px] leading-[38px] font-semibold text-[#1a1d29] lg:text-[40px] lg:leading-[48px]">
                   {f.headline}
                 </h3>
-                <p className="mt-4 max-w-sm text-sm text-ink-muted">{f.body}</p>
-                <span className="mt-6 inline-flex items-center gap-1.5 border-b border-ink pb-0.5 text-sm font-medium text-ink">
-                  Learn more
-                  <ArrowRightIcon className="size-3.5" />
-                </span>
+
+                <p className="w-full text-[16px] leading-[26px] text-[#676e7c] lg:text-[18px] lg:leading-[28px]">
+                  {f.body}
+                </p>
+
+                <div className="flex flex-col items-start gap-[6px] pt-[8px]">
+                  <span className="flex items-center gap-[8px] text-[16px] leading-[24px] font-medium text-[#1a1d29]">
+                    Learn more <span>→</span>
+                  </span>
+                  <span className="h-[2px] w-full bg-[#1a1d29]" />
+                </div>
               </div>
-              <div className="rounded-xl bg-surface-card p-4 sm:p-5">
+
+              {/* Preview — 440×408, bg #e9f3ec */}
+              <div className="flex w-full shrink-0 items-center justify-center overflow-hidden rounded-[16px] bg-[#e9f3ec] p-[20px] lg:h-[408px] lg:w-[440px] lg:p-0">
                 <Preview />
               </div>
             </article>
@@ -137,26 +148,27 @@ export default function FeatureGallery() {
         })}
       </div>
 
-      <div className="mt-8 flex items-center justify-center gap-4">
+      {/* Controls — node 669:9 */}
+      <div className="mt-[32px] flex items-center justify-center gap-[24px]">
         <button
           type="button"
           onClick={() => goTo(active - 1)}
           disabled={active === 0}
           aria-label="Previous feature"
-          className="flex size-8 items-center justify-center rounded-full border border-line bg-white text-ink disabled:opacity-40"
+          className="flex size-[44px] items-center justify-center rounded-[999px] border border-[#dce5df] bg-white text-[18px] font-medium text-[#1a1d29] disabled:opacity-40"
         >
-          <ArrowLeftIcon className="size-4" />
+          ←
         </button>
 
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-[8px]">
           {FEATURES.map((f, i) => (
             <button
               key={f.id}
               type="button"
               onClick={() => goTo(i)}
               aria-label={`Show ${f.name}`}
-              className={`h-1.5 rounded-full transition-all ${
-                i === active ? "w-5 bg-brand" : "w-1.5 bg-line"
+              className={`h-[8px] rounded-[999px] transition-all ${
+                i === active ? "w-[24px] bg-[#2f7d4f]" : "w-[8px] bg-[#dce5df]"
               }`}
             />
           ))}
@@ -167,9 +179,9 @@ export default function FeatureGallery() {
           onClick={() => goTo(active + 1)}
           disabled={active === FEATURES.length - 1}
           aria-label="Next feature"
-          className="flex size-8 items-center justify-center rounded-full border border-line bg-white text-ink disabled:opacity-40"
+          className="flex size-[44px] items-center justify-center rounded-[999px] border border-[#dce5df] bg-white text-[18px] font-medium text-[#1a1d29] disabled:opacity-40"
         >
-          <ArrowRightIcon className="size-4" />
+          →
         </button>
       </div>
     </section>

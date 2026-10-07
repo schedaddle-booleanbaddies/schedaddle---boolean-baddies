@@ -1,94 +1,117 @@
+import Image from "next/image";
 import HeroGrid from "./HeroGrid";
-import { CheckIcon, CopyIcon } from "./icons";
-import { MARKED_HOURS } from "./data";
+import { HERO_HOURS } from "./data";
 
-const fieldLabel = "block text-xs font-medium text-ink";
-const field =
-  "mt-1.5 h-9 w-full rounded-md border border-line bg-white px-3 text-sm text-ink";
+/** Figma node 5:12 — px-80 py-90, gap-56. Pitch 470, Create Column 590. */
+
+const label = "text-[12px] font-medium text-[#1a1d29]";
+const inputBox =
+  "flex items-center rounded-[8px] border border-[#dce5df] bg-white px-[14px] py-[12px] text-[14px] text-[#1a1d29]";
+
+function Select({ value }: { value: string }) {
+  return (
+    <div className={`${inputBox} gap-[8px] font-medium`}>
+      {value}
+      <Image src="/figma/icon-chevron.svg" alt="" width={13} height={13} className="size-[13px]" />
+    </div>
+  );
+}
 
 export default function Hero() {
   return (
     <section className="bg-white">
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-24">
-        <div>
-          <p className="text-sm font-medium text-brand">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-center gap-[56px] px-6 py-[64px] lg:flex-row lg:px-[80px] lg:py-[90px]">
+        {/* Pitch — node 497:2 */}
+        <div className="flex w-full flex-col items-start gap-[20px] lg:w-[470px]">
+          <p className="text-[14px] leading-[20px] font-medium text-[#2f7d4f]">
             Designed for Real Teams &amp; Real Issues.
           </p>
-          <h1 className="mt-4 text-4xl leading-[1.08] font-bold tracking-tight text-ink text-balance sm:text-5xl lg:text-[3.4rem]">
+          <h1 className="text-[40px] leading-[46px] font-semibold text-[#1a1d29] lg:text-[52px] lg:leading-[58px]">
             Stop texting your team.
             <br />
             Start scheduling smarter.
           </h1>
-          <p className="mt-5 max-w-md text-base text-ink-muted">
+          <p className="w-full text-[17px] text-[#676e7c]">
             Find a time that works, share the schedule, and stop chasing people
             across five apps.
           </p>
-          <p className="mt-7 inline-flex items-center gap-2 rounded-full bg-brand-subtle px-3 py-1.5 text-sm font-medium text-brand">
-            <CheckIcon className="size-4" />
-            No account needed to start
-          </p>
+          <div className="flex items-center gap-[9px] rounded-[999px] bg-[#e4f0e8] py-[9px] pr-[16px] pl-[14px]">
+            <Image src="/figma/icon-check.svg" alt="" width={16} height={16} className="size-[16px]" />
+            <span className="text-[14px] font-medium text-[#2f7d4f]">
+              No account needed to start
+            </span>
+          </div>
         </div>
 
-        {/* Presentational preview of the scheduling flow. Controls are inert on
-            the landing page — the live flow is the event page. */}
-        <div className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-6">
-          <div>
-            <span className={fieldLabel}>What are you scheduling?</span>
-            <p className={`${field} flex items-center`}>Scrum 1 standup</p>
-          </div>
-
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <span className={fieldLabel}>Your name</span>
-              <p className={`${field} flex items-center`}>Riley Chen</p>
+        {/* Create Column — node 514:2 */}
+        <div className="flex w-full flex-col items-center gap-[18px] lg:w-[590px]">
+          {/* Availability Creator — node 504:2 */}
+          <div className="flex w-full flex-col items-start gap-[16px] rounded-[16px] border border-[#dce5df] bg-white p-[26px] shadow-[0px_4px_8px_3px_rgba(20,32,26,0.06),0px_1px_3px_0px_rgba(20,32,26,0.08)]">
+            <div className="flex w-full flex-col items-start gap-[6px]">
+              <span className={label}>What are you scheduling?</span>
+              <div className={`${inputBox} w-full`}>Scrum 1 standup</div>
             </div>
-            <div>
-              <span className={fieldLabel}>Which week?</span>
-              <p className={`${field} flex items-center`}>Week of 20 April</p>
-            </div>
-            <div>
-              <span className={fieldLabel}>Slot size</span>
-              <p className={`${field} flex items-center`}>1 hour</p>
-            </div>
-          </div>
 
-          <p className="mt-5 text-sm font-semibold text-ink">
-            Now drag across the times you are free
-          </p>
+            <div className="flex w-full flex-wrap items-start gap-[10px]">
+              <div className="flex min-w-px flex-1 flex-col items-start gap-[6px]">
+                <span className={label}>Your name</span>
+                <div className={`${inputBox} w-full`}>Riley Chen</div>
+              </div>
+              <div className="flex flex-col items-start gap-[6px]">
+                <span className={label}>Which week?</span>
+                <Select value="Week of 20 April" />
+              </div>
+              <div className="flex flex-col items-start gap-[6px]">
+                <span className={label}>Slot size</span>
+                <Select value="1 hour" />
+              </div>
+            </div>
 
-          <div className="mt-3">
+            <p className="text-[15px] font-semibold text-[#1a1d29]">
+              Now drag across the times you are free
+            </p>
+
             <HeroGrid />
+
+            <p className="w-full text-[12px] font-medium text-[#2f7d4f]">
+              {HERO_HOURS} hours marked
+            </p>
+
+            <div className="flex w-full items-center justify-center gap-[9px] rounded-[10px] bg-[#2f7d4f] py-[15px]">
+              <Image src="/figma/icon-copy.svg" alt="" width={17} height={17} className="size-[17px]" />
+              <span className="text-[16px] font-medium text-white">
+                Create &amp; Copy Link
+              </span>
+            </div>
+
+            <p className="w-full text-center text-[12px] text-[#676e7c]">
+              No sign-up. Share the link and everyone adds their times on the
+              same page.
+            </p>
           </div>
 
-          <p className="mt-3 text-sm font-medium text-brand">
-            {MARKED_HOURS} hours marked
-          </p>
-
-          <p className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand text-sm font-medium text-white">
-            <CopyIcon className="size-4" />
-            Create &amp; Copy Link
-          </p>
-          <p className="mt-3 text-center text-xs text-ink-muted">
-            No sign-up. Share the link and everyone adds their times on the same
-            page.
-          </p>
-
-          <div className="mt-6 flex items-center gap-3">
-            <span className="h-px flex-1 bg-line" />
-            <span className="text-xs text-ink-muted">
+          {/* Divider — node 514:3 */}
+          <div className="flex w-full items-center gap-[12px]">
+            <span className="h-px min-w-px flex-1 bg-[#dce5df]" />
+            <span className="text-[12px] text-[#676e7c]">
               or sign up to keep your events
             </span>
-            <span className="h-px flex-1 bg-line" />
+            <span className="h-px min-w-px flex-1 bg-[#dce5df]" />
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {["Sign Up with Google", "Sign Up with Microsoft"].map((l) => (
-              <p
-                key={l}
-                className="flex h-11 items-center justify-center rounded-lg border border-line text-sm font-medium text-ink"
+          {/* SSO — node 514:7 */}
+          <div className="flex w-full items-start gap-[12px]">
+            {[
+              { label: "Sign Up with Google", src: "/figma/sso-google.svg" },
+              { label: "Sign Up with Microsoft", src: "/figma/sso-microsoft.svg" },
+            ].map((b) => (
+              <div
+                key={b.label}
+                className="flex min-w-px flex-1 items-center justify-center gap-[10px] rounded-[10px] border border-[#dce5df] bg-white px-[16px] py-[13px]"
               >
-                {l}
-              </p>
+                <Image src={b.src} alt="" width={18} height={18} className="size-[18px]" />
+                <span className="text-[14px] font-medium text-[#1a1d29]">{b.label}</span>
+              </div>
             ))}
           </div>
         </div>

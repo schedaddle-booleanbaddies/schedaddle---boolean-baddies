@@ -1,51 +1,37 @@
-import { DAYS, TIMES, MARKED } from "./data";
+import { DAYS, HERO_TIMES, HERO_MARKED } from "./data";
 
 /**
- * Static picture of a marked-up availability week.
+ * Static availability week (Figma node 504:11).
+ * Rows 26px, gap 4px, cells rounded-5, marked #7fc894 on #5fa97a.
  *
- * Presentational only — this is the landing page showing what the product does.
- * The real interactive grid is PB-10 and lives on the Availability Input screen;
- * do not extend this one into it.
+ * Presentational. The interactive grid is PB-10 and belongs on the
+ * Availability Input screen — build that separately, do not extend this.
  */
-export default function HeroGrid({ compact = false }: { compact?: boolean }) {
-  const marked = new Set(MARKED.map(([d, t]) => `${d}-${t}`));
-
+export default function HeroGrid() {
   return (
-    <div
-      aria-hidden
-      className="grid gap-[3px] select-none"
-      style={{
-        gridTemplateColumns: `${compact ? "1.4rem" : "2rem"} repeat(${DAYS.length}, minmax(0, 1fr))`,
-      }}
-    >
-      <span />
-      {DAYS.map((d) => (
-        <div key={d.date} className="pb-1 text-center leading-tight">
-          <div className={compact ? "text-[6px] text-ink-muted" : "text-[10px] text-ink-muted"}>
-            {d.label}
+    <div aria-hidden className="flex w-full flex-col gap-[4px]">
+      <div className="flex w-full items-start gap-[4px]">
+        <div className="h-[16px] w-[30px] shrink-0" />
+        {DAYS.map((d) => (
+          <div key={d.date} className="flex min-w-0 flex-1 flex-col items-center">
+            <span className="text-[10px] font-medium text-[#676e7c]">{d.label}</span>
+            <span className="text-[12px] font-semibold text-[#1a1d29]">{d.date}</span>
           </div>
-          <div className={compact ? "text-[7px] font-semibold" : "text-[11px] font-semibold"}>
-            {d.date}
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
 
-      {TIMES.map((t, ti) => (
-        <div key={t} className="contents">
-          <div
-            className={`flex items-center justify-end pr-1 text-ink-muted ${
-              compact ? "text-[6px]" : "text-[10px]"
-            }`}
-          >
-            {t}
+      {HERO_TIMES.map((t, ti) => (
+        <div key={t} className="flex w-full items-center gap-[4px]">
+          <div className="flex h-[26px] w-[30px] shrink-0 items-center">
+            <span className="text-[11px] text-[#676e7c]">{t}</span>
           </div>
           {DAYS.map((d, di) => (
             <div
-              key={`${d.date}-${t}`}
-              className={`rounded-[3px] border ${compact ? "h-[10px]" : "h-[18px]"} ${
-                marked.has(`${di}-${ti}`)
-                  ? "border-slot-marked-border bg-slot-marked"
-                  : "border-line bg-white"
+              key={d.date}
+              className={`h-[26px] min-w-0 flex-1 rounded-[5px] border ${
+                HERO_MARKED[ti].includes(di)
+                  ? "border-[#5fa97a] bg-[#7fc894]"
+                  : "border-[#dce5df] bg-white"
               }`}
             />
           ))}

@@ -2,24 +2,25 @@ import Link from "next/link";
 import Logo from "./Logo";
 import { NAV_LINKS } from "./data";
 
+/** Figma node 5:3 — 1440×96, px-80 py-24, bg white. */
 export default function TopNav() {
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-50 bg-white">
       <nav
         aria-label="Main"
-        className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6"
+        className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-6 py-[24px] lg:px-[80px]"
       >
-        <Link href="/" aria-label="Schedaddle home" className="rounded-md">
+        <Link href="/" aria-label="Schedaddle home">
           <Logo />
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <ul className="mr-1 hidden items-center gap-6 md:flex">
+        <div className="flex items-center gap-[14px]">
+          <ul className="hidden items-center gap-[14px] md:flex">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="text-sm text-ink/80 transition-colors hover:text-brand"
+                  className="px-[7px] text-[16px] leading-[24px] text-[#1a1d29] hover:text-[#2f7d4f]"
                 >
                   {l.label}
                 </Link>
@@ -29,13 +30,13 @@ export default function TopNav() {
 
           <Link
             href="/login"
-            className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-brand hover:text-brand"
+            className="rounded-[999px] border-[1.4px] border-[#2f7d4f] bg-white px-[20px] py-[12px] text-[14px] leading-[24px] font-medium text-[#2f7d4f]"
           >
             Log In
           </Link>
           <Link
             href="/signup"
-            className="rounded-full bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong"
+            className="rounded-[999px] bg-[#2f7d4f] px-[20px] py-[12px] text-[14px] leading-[20px] font-medium text-white"
           >
             Get Started It&rsquo;s Free
           </Link>
