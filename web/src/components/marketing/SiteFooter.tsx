@@ -36,9 +36,8 @@ export default function SiteFooter() {
         </div>
 
         {/* Legal — node 340:26 */}
-        <div className="flex w-full flex-col items-start gap-2 border-t border-[#dce5df] pt-[24px] text-[13px] text-[#676e7c] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex w-full items-center border-t border-[#dce5df] pt-[24px] text-[13px] text-[#676e7c]">
           <p>© 2026 Schedaddle</p>
-          <p>CECS 491B · Team 2 · California State University, Long Beach</p>
         </div>
       </div>
     </footer>
