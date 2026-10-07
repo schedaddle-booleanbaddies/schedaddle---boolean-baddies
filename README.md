@@ -141,9 +141,17 @@ on?" or "did anyone merge anything?", or run `/team-sync`. It reads GitHub and t
 channel and tells you who is waiting on whom. Story owners and dependencies live in
 `.claude/skills/team-sync/team.md`; update that file by PR when the plan changes.
 
-To connect Slack, pull `main`, start Claude Code in the repo, approve the `slack` server when
-asked, then run `/mcp`, choose `slack` and sign in with your own Slack account. Claude only posts
-to Slack after you approve the message.
+One-time setup, about five minutes:
+
+1. Merge `main` into the branch you're working on. The skill only exists on branches that have it.
+2. Install the GitHub CLI (`winget install GitHub.cli`) and run `gh auth login`.
+3. Open the repo in Claude Code and approve the `slack` server when it asks.
+4. Type `/mcp` in the Claude chat box (not the terminal), choose `slack`, and sign in with your
+   own Slack account.
+5. Reload VS Code (**Developer: Reload Window**) so the session picks up Slack.
+
+Messages go out under your own Slack name, and Claude shows you each one and waits for your
+yes before posting. Claude only acts when you ask; it doesn't watch Slack or reply by itself.
 
 ---
 
