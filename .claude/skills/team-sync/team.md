@@ -31,7 +31,8 @@ them the most likely to stall.
 | User accounts and login (Auth.js) | **No owner** | PB-02, PB-05, PB-06, PB-07, PB-09 |
 | A user's saved availability (tables, read and write) | PB-02 (Melanie) | PB-05, PB-09, PB-10, PB-11 |
 | Teams and roles (manager vs member) | PB-18 (Paul), Sprint 2 | PB-05, PB-06 in Sprint 1, so a minimal version is needed early |
-| Design tokens (brand colours, Inter) | Landing page PR #32; design-system PR #30 was closed | Every screen |
+| Design tokens (brand colours, Inter) | Merged with the landing page (#32); design-system PR #30 was closed | Every screen |
+| Signed-in app shell: sidebar, header, `(app)` route group | Merged with the dashboard skeleton (#33, Tasneem) | Every signed-in screen. Sidebar already links `/availability`, `/my-week`, `/teams`, `/shift-swap`, `/announcements`, `/settings` |
 
 ## Story dependencies, Sprint 1
 
@@ -55,6 +56,8 @@ First draft, worked out from each story's acceptance criteria in
 
 - `supabase/migrations/`: migrations run in filename order, so two new files with the same
   number prefix will clash. Agree on the next number before creating one.
-- `web/src/app/globals.css` and `web/src/app/layout.tsx`: theme and fonts.
-- `web/package.json` and `web/package-lock.json`: lockfile conflicts are common. Regenerate the
-  lockfile rather than hand-merging it.
+- `schedaddle/src/app/globals.css` and `schedaddle/src/app/layout.tsx`: theme and fonts.
+- `schedaddle/package.json` and `schedaddle/package-lock.json`: lockfile conflicts are common.
+  Regenerate the lockfile rather than hand-merging it.
+- Dashboard widgets live one per file in `schedaddle/src/components/dashboard/` so several people can work at once. Replace
+  a slot's whole file rather than wrapping `WidgetSlot`.
