@@ -86,9 +86,13 @@ A - Milestone 4/   Digital information architecture, Figma diagram,
 B - Milestone 1/   Features log, broadened design rationale report, competitor
                    audit (Cal.com / Calendly), and 50 Figma screen exports
 B - Milestone 2/   Agile project kickoff and Sprint 1 plan, team calendar
+
+schedaddle/        The application — Next.js, TypeScript, Tailwind
+supabase/          Database migrations
 ```
 
-Application source is added from Sprint 1 onward.
+The application lives in `schedaddle/`. See
+[`schedaddle/README.md`](schedaddle/README.md) for how to run it.
 
 > **Note on `A - Milestone 2/`** — this folder contains signed consent forms and interview
 > transcripts from 18 research participants. The repository must stay private.
