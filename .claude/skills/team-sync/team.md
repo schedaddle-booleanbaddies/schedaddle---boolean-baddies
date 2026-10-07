@@ -5,7 +5,7 @@ and which stories lean on which, so change it through a pull request like any ot
 
 ## Slack
 
-Team channel: _not set yet_
+Team channel: #all-schedaddle
 
 ## People
 
