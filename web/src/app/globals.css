@@ -3,6 +3,21 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Schedaddle brand tokens, from the Figma design system.
+     Deliberately light-only: the marketing landing page is a light design, so
+     these do not change under prefers-color-scheme: dark. Landing sections set
+     their own background rather than inheriting --background. */
+  --brand: #2f7d4f;
+  --brand-strong: #24603c;
+  --brand-subtle: #e7f1eb;
+  --ink: #1a1d29;
+  --ink-muted: #676e7c;
+  --line: #dce5df;
+  --surface-subtle: #f8faf8;
+  --surface-card: #f4f8f5;
+  --slot-marked: #76be92;
+  --slot-marked-border: #4e9e70;
 }
 
 @theme inline {
@@ -10,6 +25,18 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Schedaddle brand — see :root below */
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-card: var(--surface-card);
+  --color-slot-marked: var(--slot-marked);
+  --color-slot-marked-border: var(--slot-marked-border);
 }
 
 @media (prefers-color-scheme: dark) {
