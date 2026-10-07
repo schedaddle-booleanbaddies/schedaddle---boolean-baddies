@@ -70,8 +70,10 @@ user, mentions of their name or story IDs, and announcements that change the pic
 someone picking up login, a schema decision, or a moved deadline. Fold what's relevant into the
 brief and skip the rest.
 
-If no Slack tools are available, do everything else, then end with one line on connecting:
-run `/mcp`, choose `slack`, and sign in. If team.md has no channel set, ask the user which
+If no Slack tools are available, do everything else, then end with the setup steps: approve the
+`slack` server if Claude Code asks, type `/mcp` in the Claude chat box (not a terminal), choose
+`slack`, sign in with their own Slack account, then reload VS Code (**Developer: Reload
+Window**) so the session picks up Slack. If team.md has no channel set, ask the user which
 channel to use and offer to save it there.
 
 ## 5. Brief the user

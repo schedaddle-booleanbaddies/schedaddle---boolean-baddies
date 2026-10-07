@@ -134,25 +134,6 @@ PB-10: store dragged range as time ranges, not cells
 `Closes #<issue>` in the PR description so the issue closes and the card moves to Done on merge.
 One approving review is required before merge.
 
-**Team coordination with Claude**
-
-The repo ships a `team-sync` skill for Claude Code. Ask Claude things like "what am I blocked
-on?" or "did anyone merge anything?", or run `/team-sync`. It reads GitHub and the team Slack
-channel and tells you who is waiting on whom. Story owners and dependencies live in
-`.claude/skills/team-sync/team.md`; update that file by PR when the plan changes.
-
-One-time setup, about five minutes:
-
-1. Merge `main` into the branch you're working on. The skill only exists on branches that have it.
-2. Install the GitHub CLI (`winget install GitHub.cli`) and run `gh auth login`.
-3. Open the repo in Claude Code and approve the `slack` server when it asks.
-4. Type `/mcp` in the Claude chat box (not the terminal), choose `slack`, and sign in with your
-   own Slack account.
-5. Reload VS Code (**Developer: Reload Window**) so the session picks up Slack.
-
-Messages go out under your own Slack name, and Claude shows you each one and waits for your
-yes before posting. Claude only acts when you ask; it doesn't watch Slack or reply by itself.
-
 ---
 
 ## Definition of done
