@@ -134,6 +134,17 @@ PB-10: store dragged range as time ranges, not cells
 `Closes #<issue>` in the PR description so the issue closes and the card moves to Done on merge.
 One approving review is required before merge.
 
+**Team coordination with Claude**
+
+The repo ships a `team-sync` skill for Claude Code. Ask Claude things like "what am I blocked
+on?" or "did anyone merge anything?", or run `/team-sync`. It reads GitHub and the team Slack
+channel and tells you who is waiting on whom. Story owners and dependencies live in
+`.claude/skills/team-sync/team.md`; update that file by PR when the plan changes.
+
+To connect Slack, pull `main`, start Claude Code in the repo, approve the `slack` server when
+asked, then run `/mcp`, choose `slack` and sign in with your own Slack account. Claude only posts
+to Slack after you approve the message.
+
 ---
 
 ## Definition of done
