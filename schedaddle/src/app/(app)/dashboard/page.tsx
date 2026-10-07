@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import AppFooter from "@/components/app/AppFooter";
+import AppHeader from "@/components/app/AppHeader";
+import CalendarCard from "@/components/dashboard/CalendarCard";
+import GreetingRow from "@/components/dashboard/GreetingRow";
+import PendingResponses from "@/components/dashboard/PendingResponses";
+import StatTiles from "@/components/dashboard/StatTiles";
+import ToDoCard from "@/components/dashboard/ToDoCard";
+import WeekAtAGlance from "@/components/dashboard/WeekAtAGlance";
+
+export const metadata: Metadata = { title: "Dashboard" };
+
+/**
+ * Dashboard (Figma node 6:2).
+ *
+ * This is the skeleton: shell, header, greeting, stat tiles and footer are
+ * built; the four widgets are placeholders for other people to replace.
+ *
+ *   This Week at a Glance   PB-15   components/dashboard/WeekAtAGlance.tsx
+ *   To Do                   —       components/dashboard/ToDoCard.tsx
+ *   Calendar                —       components/dashboard/CalendarCard.tsx
+ *   Pending responses       PB-16   components/dashboard/PendingResponses.tsx
+ *
+ * One widget per file on purpose, so three people can work at once without
+ * touching the same file. Replace a whole file; do not wrap WidgetSlot.
+ *
+ * To Do and Calendar have no backlog story behind them. They are designed but
+ * unplanned work — they need stories writing, or dropping from the screen.
+ */
+export default function DashboardPage() {
+  return (
+    <div className="flex min-h-screen flex-col px-[24px] py-[32px] lg:px-[56px] lg:py-[56px]">
+      <AppHeader page="Dashboard" />
+
+      <div className="mt-[24px]">
+        <GreetingRow name="Riley" subline="Friday, 17 April · 3 things need you today" />
+      </div>
+
+      <div className="mt-[24px]">
+        <StatTiles />
+      </div>
+
+      <div className="mt-[24px]">
+        <WeekAtAGlance />
+      </div>
+
+      <div className="mt-[24px] grid gap-[24px] lg:grid-cols-3">
+        <ToDoCard />
+        <CalendarCard />
+        <PendingResponses />
+      </div>
+
+      <div className="flex-1" />
+      <AppFooter />
+    </div>
+  );
+}
