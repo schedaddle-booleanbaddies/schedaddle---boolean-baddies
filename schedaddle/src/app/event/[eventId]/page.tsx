@@ -2,6 +2,13 @@ import GuestAvailabilityForm from "@/components/scheduling/GuestAvailabilityForm
 import { getSupabase } from "@/lib/supabase/client";
 import { notFound } from "next/navigation";
 
+type PublicEvent = {
+  id: string;
+  title: string;
+  start_date: string;
+  end_date: string;
+};
+
 type EventPageProps = {
   params: Promise<{
     eventId: string;
@@ -14,10 +21,10 @@ export default async function EventPage({
   const { eventId } = await params;
 
   const { data: event, error } = await getSupabase()
-    .from("events")
-    .select("id, title, start_date, end_date")
-    .eq("id", eventId)
-    .single();
+    .rpc("get_public_event", {
+      p_event_id: eventId,
+    })
+    .single<PublicEvent>();
 
   if (error || !event) {
     notFound();
@@ -45,7 +52,11 @@ export default async function EventPage({
             No account is required to participate.
           </p>
 
-          <GuestAvailabilityForm eventId={event.id} />
+          <GuestAvailabilityForm
+            eventId={event.id}
+            startDate={event.start_date}
+            endDate={event.end_date}
+          />
         </section>
       </div>
     </main>

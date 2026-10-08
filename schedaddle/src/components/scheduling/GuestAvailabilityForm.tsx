@@ -5,10 +5,14 @@ import { getSupabase } from "@/lib/supabase/client";
 
 type GuestAvailabilityFormProps = {
   eventId: string;
+  startDate: string;
+  endDate: string;
 };
 
 export default function GuestAvailabilityForm({
   eventId,
+  startDate,
+  endDate,
 }: GuestAvailabilityFormProps) {
   const [guestName, setGuestName] = useState("");
   const [submittedName, setSubmittedName] = useState("");
@@ -60,11 +64,6 @@ export default function GuestAvailabilityForm({
       return;
     }
 
-    console.log(
-      "Guest response ID returned by Supabase:",
-      data
-    );
-
     if (!data || typeof data !== "string") {
       console.error(
         "Supabase did not return a valid response ID:",
@@ -109,13 +108,14 @@ export default function GuestAvailabilityForm({
     setIsSavingAvailability(true);
     setAvailabilityMessage("");
 
-    const { error } = await getSupabase()
-      .from("availability_ranges")
-      .insert({
-        response_id: responseId,
-        start_time: start.toISOString(),
-        end_time: end.toISOString(),
-      });
+    const { error } = await getSupabase().rpc(
+      "submit_availability_range",
+      {
+        p_response_id: responseId,
+        p_start_time: start.toISOString(),
+        p_end_time: end.toISOString(),
+      }
+    );
 
     if (error) {
       console.error(
@@ -162,6 +162,7 @@ export default function GuestAvailabilityForm({
                 setGuestName(event.target.value)
               }
               placeholder="Enter your name"
+              maxLength={100}
               disabled={isSubmitting}
               className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 disabled:bg-gray-100"
             />
@@ -205,6 +206,8 @@ export default function GuestAvailabilityForm({
               <input
                 id="availabilityDate"
                 type="date"
+                min={startDate}
+                max={endDate}
                 value={date}
                 onChange={(event) =>
                   setDate(event.target.value)
