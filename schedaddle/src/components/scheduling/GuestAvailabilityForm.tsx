@@ -5,10 +5,14 @@ import { getSupabase } from "@/lib/supabase/client";
 
 type GuestAvailabilityFormProps = {
   eventId: string;
+  startDate: string;
+  endDate: string;
 };
 
 export default function GuestAvailabilityForm({
   eventId,
+  startDate,
+  endDate,
 }: GuestAvailabilityFormProps) {
   const [guestName, setGuestName] = useState("");
   const [submittedName, setSubmittedName] = useState("");
@@ -202,6 +206,8 @@ export default function GuestAvailabilityForm({
               <input
                 id="availabilityDate"
                 type="date"
+                min={startDate}
+                max={endDate}
                 value={date}
                 onChange={(event) =>
                   setDate(event.target.value)

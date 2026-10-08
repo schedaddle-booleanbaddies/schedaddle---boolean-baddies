@@ -52,7 +52,11 @@ export default async function EventPage({
             No account is required to participate.
           </p>
 
-          <GuestAvailabilityForm eventId={event.id} />
+          <GuestAvailabilityForm
+            eventId={event.id}
+            startDate={event.start_date}
+            endDate={event.end_date}
+          />
         </section>
       </div>
     </main>
