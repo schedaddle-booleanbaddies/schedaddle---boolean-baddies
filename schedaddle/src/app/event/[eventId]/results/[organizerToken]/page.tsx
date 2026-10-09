@@ -1,5 +1,11 @@
 import { Fragment } from "react";
 import { getSupabase } from "@/lib/supabase/client";
+import {
+  buildAvailabilityInsights,
+  formatDateKeyUTC,
+  formatHourUTC,
+  type AvailabilityResponse,
+} from "@/lib/scheduling/availability-insights";
 import { notFound } from "next/navigation";
 
 type ResultsPageProps = {
@@ -9,146 +15,36 @@ type ResultsPageProps = {
   }>;
 };
 
-type EventResponse = {
-  response_id: string;
+type EventResponse = AvailabilityResponse & {
   guest_name: string;
-  start_time: string | null;
-  end_time: string | null;
 };
-
-type AvailabilityRange = EventResponse & {
-  start: Date;
-  end: Date;
-};
-
-type HeatMapSlot = {
-  dateKey: string;
-  hour: number;
-  count: number;
-};
-
-const heatMapCellClasses = [
-  "bg-surface-subtle text-ink-muted",
-  "bg-green-100 text-green-950",
-  "bg-green-200 text-green-950",
-  "bg-green-300 text-green-950",
-  "bg-green-500 text-white",
-  "bg-green-700 text-white",
-];
-
-function dateKey(date: Date) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
-}
-
-function dateFromKey(key: string) {
-  const [year, month, day] = key.split("-").map(Number);
-  return new Date(year, month - 1, day, 12);
-}
-
-function formatDateKey(key: string) {
-  return dateFromKey(key).toLocaleDateString([], {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-}
-
-function formatHour(hour: number) {
-  const date = new Date(2000, 0, 1, hour);
-
-  return date.toLocaleTimeString([], {
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
-function getAvailabilityRanges(responses: EventResponse[]) {
-  return responses.flatMap<AvailabilityRange>((response) => {
-    if (!response.start_time || !response.end_time) {
-      return [];
-    }
-
-    const start = new Date(response.start_time);
-    const end = new Date(response.end_time);
-
-    if (
-      Number.isNaN(start.getTime()) ||
-      Number.isNaN(end.getTime()) ||
-      end <= start
-    ) {
-      return [];
-    }
-
-    return [{ ...response, start, end }];
-  });
-}
-
-function getHeatMapSlots(ranges: AvailabilityRange[]) {
-  const dateKeys = Array.from(
-    new Set(ranges.map((range) => dateKey(range.start)))
-  ).sort();
-
-  const firstHour = Math.max(
-    0,
-    Math.min(...ranges.map((range) => range.start.getHours()))
-  );
-  const lastHour = Math.min(
-    24,
-    Math.max(...ranges.map((range) => Math.ceil(range.end.getHours())))
-  );
-  const endHour = Math.max(firstHour + 1, lastHour);
-
-  const slots: HeatMapSlot[] = [];
-
-  for (const currentDateKey of dateKeys) {
-    for (let hour = firstHour; hour < endHour; hour += 1) {
-      const slotStart = dateFromKey(currentDateKey);
-      slotStart.setHours(hour, 0, 0, 0);
-
-      const slotEnd = new Date(slotStart);
-      slotEnd.setHours(hour + 1, 0, 0, 0);
-
-      const guestIds = new Set(
-        ranges
-          .filter(
-            (range) =>
-              range.start < slotEnd && range.end > slotStart
-          )
-          .map((range) => range.response_id)
-      );
-
-      slots.push({
-        dateKey: currentDateKey,
-        hour,
-        count: guestIds.size,
-      });
-    }
-  }
-
-  return { dateKeys, firstHour, endHour, slots };
-}
 
 function AvailabilityInsights({
   responses,
 }: {
-  responses: EventResponse[];
+  responses: AvailabilityResponse[];
 }) {
-  const ranges = getAvailabilityRanges(responses);
+  const insights = buildAvailabilityInsights(responses);
 
-  if (ranges.length === 0) {
+  if (!insights) {
     return null;
   }
 
-  const { dateKeys, firstHour, endHour, slots } =
-    getHeatMapSlots(ranges);
-  const maximumCoverage = Math.max(...slots.map((slot) => slot.count));
-  const suggestedSlot = slots.find(
-    (slot) => slot.count === maximumCoverage
-  );
+  const {
+    dateKeys,
+    hours,
+    slots,
+    maximumCoverage,
+    suggestedSlot,
+  } = insights;
+  const heatMapCellClasses = [
+    "bg-surface-subtle text-ink-muted",
+    "bg-green-100 text-green-950",
+    "bg-green-200 text-green-950",
+    "bg-green-300 text-green-950",
+    "bg-green-500 text-white",
+    "bg-green-700 text-white",
+  ];
 
   return (
     <div className="mt-8 space-y-6">
@@ -158,15 +54,15 @@ function AvailabilityInsights({
         </p>
         <h2 className="mt-2 text-2xl font-semibold text-green-950">
           {suggestedSlot
-            ? `${formatDateKey(suggestedSlot.dateKey)} at ${formatHour(
+            ? `${formatDateKeyUTC(suggestedSlot.dateKey)} at ${formatHourUTC(
                 suggestedSlot.hour
-              )}`
-            : "No shared time found"}
+              )} UTC`
+            : "No shared one-hour slot found"}
         </h2>
         <p className="mt-2 text-sm text-green-900">
           {maximumCoverage === 1
-            ? "1 guest is available during this one-hour slot."
-            : `${maximumCoverage} guests are available during this one-hour slot.`}
+            ? "1 guest is available for the complete one-hour slot."
+            : `${maximumCoverage} guests are available for the complete one-hour slot.`}
         </p>
       </section>
 
@@ -177,7 +73,7 @@ function AvailabilityInsights({
               Availability heat map
             </h2>
             <p className="mt-1 text-sm text-gray-600">
-              Darker cells indicate more guests available during that hour.
+              Darker cells indicate more guests available for the complete UTC hour.
             </p>
           </div>
 
@@ -207,17 +103,14 @@ function AvailabilityInsights({
                 key={currentDateKey}
                 className="border-b border-gray-200 bg-gray-50 p-2 text-center text-xs font-semibold text-gray-700"
               >
-                {formatDateKey(currentDateKey)}
+                {formatDateKeyUTC(currentDateKey)}
               </div>
             ))}
 
-            {Array.from(
-              { length: endHour - firstHour },
-              (_, index) => firstHour + index
-            ).map((hour) => (
+            {hours.map((hour) => (
               <Fragment key={hour}>
                 <div className="border-r border-gray-200 p-2 text-xs text-gray-500">
-                  {formatHour(hour)}
+                  {formatHourUTC(hour)}
                 </div>
                 {dateKeys.map((currentDateKey) => {
                   const slot = slots.find(
@@ -237,9 +130,9 @@ function AvailabilityInsights({
                     <div
                       key={`${currentDateKey}-${hour}`}
                       className={`border-b border-r border-white p-3 text-center text-sm font-medium ${heatMapCellClasses[intensity]}`}
-                      title={`${formatDateKey(currentDateKey)}, ${formatHour(
+                      title={`${formatDateKeyUTC(currentDateKey)}, ${formatHourUTC(
                         hour
-                      )}: ${count} guest${count === 1 ? "" : "s"}`}
+                      )} UTC: ${count} guest${count === 1 ? "" : "s"}`}
                     >
                       {count}
                     </div>
@@ -362,16 +255,19 @@ export default async function ResultsPage({
                                 key={index}
                                 className="text-sm text-gray-700"
                               >
-                                {start.toLocaleDateString()}{" "}
-                                {start.toLocaleTimeString([], {
-                                  hour: "numeric",
-                                  minute: "2-digit",
-                                })}
-                                {" – "}
-                                {end.toLocaleTimeString([], {
-                                  hour: "numeric",
-                                  minute: "2-digit",
-                                })}
+                              {start.toLocaleDateString([], {
+                                timeZone: "UTC",
+                              })}{" "}
+                              {start.toLocaleTimeString([], {
+                                hour: "numeric",
+                                minute: "2-digit",
+                                timeZone: "UTC",
+                              })}{" UTC – "}
+                              {end.toLocaleTimeString([], {
+                                hour: "numeric",
+                                minute: "2-digit",
+                                timeZone: "UTC",
+                              })}{" UTC"}
                               </p>
                             );
                           }
