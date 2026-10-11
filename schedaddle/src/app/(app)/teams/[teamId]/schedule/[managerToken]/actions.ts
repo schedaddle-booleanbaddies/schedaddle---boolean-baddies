@@ -1,0 +1,162 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { getSupabase } from "@/lib/supabase/client";
+import { loadTeamWeek, looksLikeId } from "@/lib/scheduling/schedule-data";
+import { shiftRangeFromForm, summarizeWeek } from "@/lib/scheduling/schedule-week";
+import { validateShiftTimes } from "@/lib/scheduling/shift-conflicts";
+
+/**
+ * PB-05 schedule mutations.
+ *
+ * Server actions can be called with a plain POST, so none of these trust the
+ * page: each one passes the manager token to a database function that checks
+ * it (migration 003). Teams and tokens are bound in by the page.
+ */
+
+export type ActionResult = { ok: boolean; message: string } | null;
+
+const BAD_LINK: ActionResult = {
+  ok: false,
+  message: "This schedule link isn't valid. Ask your manager for a new one.",
+};
+
+/** Messages raised by migration 003 that are safe and useful to show. */
+const KNOWN_ERRORS = [
+  "Position cannot be",
+  "Invalid time range",
+  "A shift cannot be longer",
+  "Member is not on this team",
+  "Too many shifts",
+  "Shift not found",
+];
+
+function failure(error: { message: string }): ActionResult {
+  if (error.message.includes("Team not found")) return BAD_LINK;
+  const known = KNOWN_ERRORS.find((text) => error.message.includes(text));
+  if (!known) console.error("Schedule update failed:", error);
+  return { ok: false, message: known ? `${error.message}.` : "That didn't save. Try again." };
+}
+
+function field(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export async function createShift(
+  teamId: string,
+  managerToken: string,
+  week: string,
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const teamWeek = await loadTeamWeek(teamId, managerToken, week);
+  if (!teamWeek) return BAD_LINK;
+
+  const position = field(formData, "position");
+  if (!position) return { ok: false, message: "Say what the shift covers, like Front Desk." };
+
+  const range = shiftRangeFromForm(
+    field(formData, "day"),
+    field(formData, "start"),
+    field(formData, "end"),
+    teamWeek.team.timeZone,
+  );
+  const invalid = range ? validateShiftTimes(range.start, range.end) : "Enter a start and end time.";
+  if (invalid || !range) return { ok: false, message: invalid ?? "Enter a start and end time." };
+
+  const memberId = field(formData, "memberId");
+  if (memberId && !looksLikeId(memberId)) return { ok: false, message: "Pick someone from the list." };
+
+  const { error } = await getSupabase().rpc("create_shift", {
+    p_team_id: teamId,
+    p_manager_token: managerToken,
+    p_position: position,
+    p_starts_at: range.start.toISOString(),
+    p_ends_at: range.end.toISOString(),
+    p_member_id: memberId || null,
+  });
+  if (error) return failure(error);
+
+  refresh();
+  return { ok: true, message: `Added ${position}.` };
+}
+
+export async function assignShift(
+  teamId: string,
+  managerToken: string,
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const shiftId = field(formData, "shiftId");
+  const memberId = field(formData, "memberId");
+  if (!looksLikeId(shiftId) || (memberId && !looksLikeId(memberId))) {
+    return { ok: false, message: "That shift couldn't be updated." };
+  }
+
+  const { error } = await getSupabase().rpc("assign_shift", {
+    p_team_id: teamId,
+    p_manager_token: managerToken,
+    p_shift_id: shiftId,
+    p_member_id: memberId || null,
+  });
+  if (error) return failure(error);
+
+  refresh();
+  return { ok: true, message: "Saved." };
+}
+
+export async function deleteShift(
+  teamId: string,
+  managerToken: string,
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const shiftId = field(formData, "shiftId");
+  if (!looksLikeId(shiftId)) return { ok: false, message: "That shift couldn't be removed." };
+
+  const { error } = await getSupabase().rpc("delete_shift", {
+    p_team_id: teamId,
+    p_manager_token: managerToken,
+    p_shift_id: shiftId,
+  });
+  if (error) return failure(error);
+
+  refresh();
+  return { ok: true, message: "Removed." };
+}
+
+/**
+ * Publishes the week's drafts, but only once nothing conflicts (AC 3). The
+ * check runs here, on fresh data, rather than trusting what the page showed.
+ */
+export async function publishWeek(
+  teamId: string,
+  managerToken: string,
+  week: string,
+): Promise<ActionResult> {
+  const teamWeek = await loadTeamWeek(teamId, managerToken, week);
+  if (!teamWeek) return BAD_LINK;
+
+  const summary = summarizeWeek(teamWeek.weekShifts, teamWeek.allShifts, teamWeek.availability);
+  if (summary.conflicts.length > 0) {
+    const count = summary.conflicts.length;
+    return {
+      ok: false,
+      message: `Fix ${count} ${count === 1 ? "conflict" : "conflicts"} before publishing.`,
+    };
+  }
+  if (summary.drafts === 0) return { ok: true, message: "Everything this week is already published." };
+
+  const { data, error } = await getSupabase().rpc("publish_shifts", {
+    p_team_id: teamId,
+    p_manager_token: managerToken,
+    p_from: teamWeek.weekStart.toISO(),
+    p_to: teamWeek.weekStart.plus({ weeks: 1 }).toISO(),
+  });
+  if (error) return failure(error);
+
+  refresh();
+  const published = Number(data ?? 0);
+  return { ok: true, message: `Published ${published} ${published === 1 ? "shift" : "shifts"}.` };
+}
