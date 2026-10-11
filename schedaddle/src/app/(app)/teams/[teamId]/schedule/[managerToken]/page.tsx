@@ -7,20 +7,28 @@ import AppHeader from "@/components/app/AppHeader";
 import AddShiftForm from "@/components/schedule/AddShiftForm";
 import PublishButton from "@/components/schedule/PublishButton";
 import ShiftCard, { type MemberOption } from "@/components/schedule/ShiftCard";
+import DecisionButtons from "@/components/swap/DecisionButtons";
+import SwapSummary, { type CheckLine } from "@/components/swap/SwapSummary";
 import { loadTeamWeek } from "@/lib/scheduling/schedule-data";
 import {
   checkAssigned,
   checkMember,
   describeGaps,
+  describeShift,
   formatShiftTime,
   summarizeWeek,
   weekDays,
+  weekStartFor,
   type Shift,
 } from "@/lib/scheduling/schedule-week";
-import { assignShift, createShift, deleteShift, publishWeek } from "./actions";
+import { checkSwap, isOpenSwap } from "@/lib/scheduling/shift-swaps";
+import { loadMemberLinks, loadTeamSwaps, swapInWeek, type Swap } from "@/lib/scheduling/swap-data";
+import { checkSentence, statusText } from "@/lib/scheduling/swap-text";
+import { assignShift, createShift, decideSwap, deleteShift, publishWeek } from "./actions";
 
 /**
  * PB-05: a manager assigns shifts against submitted availability.
+ * PB-06: the same manager approves or declines shift swaps here.
  *
  * Reached through the team's private manager link until login exists (see
  * migration 003). The link carries the token, so keep it out of search
@@ -58,10 +66,43 @@ export default async function SchedulePage({ params, searchParams }: SchedulePag
   const summary = summarizeWeek(weekShifts, allShifts, availability);
   const shiftsById = new Map(allShifts.map((shift) => [shift.id, shift]));
 
+  const [swaps, memberLinks] = await Promise.all([
+    loadTeamSwaps(teamId, managerToken),
+    loadMemberLinks(teamId, managerToken),
+  ]);
+  const openSwaps = swaps.filter((swap) => isOpenSwap(swap.status));
+  const decidedSwaps = swaps.filter((swap) => !isOpenSwap(swap.status));
+  const shiftsInOpenSwaps = new Set(
+    openSwaps.flatMap((swap) => [swap.requesterShift?.id, swap.teammateShift?.id]).filter(Boolean),
+  );
+  const managerName = members.find((member) => member.role === "manager")?.displayName ?? "the manager";
+  const nameOf = (id: string) => members.find((member) => member.id === id)?.displayName ?? "A former member";
+
   const createAction = createShift.bind(null, teamId, managerToken, weekKey);
   const assignAction = assignShift.bind(null, teamId, managerToken);
   const deleteAction = deleteShift.bind(null, teamId, managerToken);
   const publishAction = publishWeek.bind(null, teamId, managerToken, weekKey);
+  const decideAction = decideSwap.bind(null, teamId, managerToken);
+
+  /** Both people's availability after the swap, when it falls in this week. */
+  function swapChecks(swap: Swap): CheckLine[] {
+    if (!swap.requesterShift || !swap.teammateShift || !swapInWeek(swap, weekStart)) return [];
+    const result = checkSwap(swap.requesterShift, swap.teammateShift, allShifts, availability);
+    if (!result) return [];
+    return [
+      checkSentence(nameOf(swap.requesterId), result.requester, zone),
+      checkSentence(nameOf(swap.teammateId), result.teammate, zone),
+    ];
+  }
+
+  function swapRows(swap: Swap) {
+    const describe = (shift: Shift | null) => (shift ? describeShift(shift, zone) : "A shift that's been removed");
+    return [
+      { label: `${nameOf(swap.requesterId)} gives up`, value: describe(swap.requesterShift) },
+      { label: `${nameOf(swap.teammateId)} gives up`, value: describe(swap.teammateShift) },
+      { label: "Reason", value: swap.reason },
+    ];
+  }
 
   /** Why a shift's assignment isn't clear, in words, or null if it is. */
   function detailFor(shift: Shift): string | null {
@@ -131,6 +172,53 @@ export default async function SchedulePage({ params, searchParams }: SchedulePag
         <p className="text-[13px] text-[#676e7c]">{counts.join(" · ")}</p>
       </div>
 
+      {openSwaps.length > 0 && (
+        <section aria-labelledby="swaps-heading" className="mt-[24px]">
+          <h2 id="swaps-heading" className="text-[20px] font-semibold text-[#1a1d29]">
+            Swap requests
+          </h2>
+          <p className="mt-[4px] text-[13px] text-[#676e7c]">
+            The schedule stays as it is until you approve. Approving swaps the people on both shifts.
+          </p>
+          <div className="mt-[12px] grid gap-[12px] lg:grid-cols-2">
+            {openSwaps.map((swap) => {
+              const ready = swap.status === "pending_manager";
+              const swapWeek = swap.requesterShift ? weekStartFor(swap.requesterShift.start.toISOString(), zone) : null;
+              return (
+                <SwapSummary
+                  key={swap.id}
+                  title={`${nameOf(swap.requesterId)} ⇄ ${nameOf(swap.teammateId)}`}
+                  status={statusText(swap.status, nameOf(swap.teammateId), "you")}
+                  rows={swapRows(swap)}
+                  checks={swapChecks(swap)}
+                >
+                  {swapWeek && !swapInWeek(swap, weekStart) && (
+                    <Link
+                      href={`${basePath}?week=${swapWeek.toISODate()}`}
+                      className="text-[13px] text-[#24603c] underline underline-offset-2"
+                    >
+                      Open the week of {swapWeek.toFormat("d MMMM")} to check availability
+                    </Link>
+                  )}
+                  <DecisionButtons
+                    swapId={swap.id}
+                    action={decideAction}
+                    buttons={
+                      ready
+                        ? [
+                            { decision: "approve", label: "Approve swap", tone: "primary" },
+                            { decision: "decline", label: "Decline", tone: "secondary" },
+                          ]
+                        : [{ decision: "decline", label: "Decline", tone: "secondary" }]
+                    }
+                  />
+                </SwapSummary>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <div className="mt-[24px]">
         <AddShiftForm
           days={days.map((day) => ({ value: day.toISODate() ?? "", label: day.toFormat("cccc d MMMM") }))}
@@ -179,6 +267,7 @@ export default async function SchedulePage({ params, searchParams }: SchedulePag
                         status={check ? check.status : "open"}
                         detail={detailFor(shift)}
                         published={shift.publishedAt !== null}
+                        swapPending={shiftsInOpenSwaps.has(shift.id)}
                         options={optionsFor(shift)}
                         assignAction={assignAction}
                         deleteAction={deleteAction}
@@ -191,6 +280,43 @@ export default async function SchedulePage({ params, searchParams }: SchedulePag
           })}
         </ol>
       </section>
+
+      {decidedSwaps.length > 0 && (
+        <details className="mt-[24px] rounded-[12px] border border-[#dce5df] p-[16px]">
+          <summary className="cursor-pointer text-[15px] font-semibold text-[#1a1d29]">
+            Recently decided swaps ({decidedSwaps.length})
+          </summary>
+          <div className="mt-[12px] grid gap-[12px] lg:grid-cols-2">
+            {decidedSwaps.map((swap) => (
+              <SwapSummary
+                key={swap.id}
+                title={`${nameOf(swap.requesterId)} ⇄ ${nameOf(swap.teammateId)}`}
+                status={statusText(swap.status, nameOf(swap.teammateId), managerName)}
+                rows={swapRows(swap)}
+              />
+            ))}
+          </div>
+        </details>
+      )}
+
+      {memberLinks.length > 0 && (
+        <details className="mt-[24px] rounded-[12px] border border-[#dce5df] p-[16px]">
+          <summary className="cursor-pointer text-[15px] font-semibold text-[#1a1d29]">Team members&apos; swap links</summary>
+          <p className="mt-[8px] text-[13px] text-[#676e7c]">
+            Until login exists, each person requests and answers swaps through their own private link. Send each
+            person only their own.
+          </p>
+          <ul className="mt-[8px] flex flex-col gap-[4px] text-[13px]">
+            {memberLinks.map((link) => (
+              <li key={link.memberId}>
+                <Link href={`/shift-swap/${link.token}`} className="text-[#24603c] underline underline-offset-2">
+                  {link.displayName}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       <div className="flex-1" />
       <AppFooter />
