@@ -122,6 +122,12 @@ export function formatShiftTime(range: TimeRange, zone: string): { short: string
   };
 }
 
+/** "Wed 15 Oct, 1–6, Front Desk", for lists and summaries. */
+export function describeShift(shift: Shift, zone: string): string {
+  const day = DateTime.fromJSDate(shift.start, { zone }).toFormat("ccc d LLL");
+  return `${day}, ${formatShiftTime(shift, zone).short}, ${shift.position}`;
+}
+
 /** "1:00 PM–5:00 PM" style gaps for explaining a conflict in words. */
 export function describeGaps(gaps: TimeRange[], zone: string): string {
   return gaps

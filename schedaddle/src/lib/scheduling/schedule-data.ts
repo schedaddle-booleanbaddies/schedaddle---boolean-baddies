@@ -20,23 +20,54 @@ export type TeamWeek = {
   availability: TeamAvailability;
 };
 
-type ScheduleRow = {
-  team: { id: string; name: string; time_zone: string };
-  members: { id: string; display_name: string; title: string | null; role: "manager" | "member" }[];
-  shifts: {
-    id: string;
-    position: string;
-    starts_at: string;
-    ends_at: string;
-    member_id: string | null;
-    published_at: string | null;
-  }[];
+/** A shift as the database functions return it. */
+export type ShiftRow = {
+  id: string;
+  position: string;
+  starts_at: string;
+  ends_at: string;
+  member_id: string | null;
+  published_at: string | null;
 };
+
+export type MemberRow = { id: string; display_name: string; title: string | null; role: "manager" | "member" };
+
+export type TeamRow = { id: string; name: string; time_zone: string };
+
+type ScheduleRow = { team: TeamRow; members: MemberRow[]; shifts: ShiftRow[] };
+
+export function toShift(row: ShiftRow): Shift {
+  return {
+    id: row.id,
+    position: row.position,
+    start: new Date(row.starts_at),
+    end: new Date(row.ends_at),
+    memberId: row.member_id,
+    publishedAt: row.published_at ? new Date(row.published_at) : null,
+  };
+}
+
+export function toMember(row: MemberRow): Member {
+  return { id: row.id, displayName: row.display_name, title: row.title, role: row.role };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function looksLikeId(value: string): boolean {
   return UUID.test(value);
+}
+
+/**
+ * The team's time zone decides where its week starts, and we don't know it
+ * until the first query. This window is wide enough for the week in any zone.
+ */
+export function windowAround(week: string | undefined): { from: string; to: string } {
+  const parsed = week ? DateTime.fromISO(week, { zone: "utc" }) : null;
+  const anchor = (parsed?.isValid ? parsed : DateTime.utc()).startOf("day");
+  return {
+    from: anchor.minus({ days: 8 }).toISO() ?? "",
+    to: anchor.plus({ days: 9 }).toISO() ?? "",
+  };
 }
 
 /**
@@ -50,18 +81,12 @@ export async function loadTeamWeek(
 ): Promise<TeamWeek | null> {
   if (!looksLikeId(teamId) || !looksLikeId(managerToken)) return null;
 
-  // The team's time zone decides where its week starts, and we don't know it
-  // until the first query. Ask for a window wide enough for any zone.
-  const anchor = (week && DateTime.fromISO(week, { zone: "utc" }).isValid
-    ? DateTime.fromISO(week, { zone: "utc" })
-    : DateTime.utc()
-  ).startOf("day");
-
+  const range = windowAround(week);
   const { data, error } = await getSupabase().rpc("get_team_schedule", {
     p_team_id: teamId,
     p_manager_token: managerToken,
-    p_from: anchor.minus({ days: 8 }).toISO(),
-    p_to: anchor.plus({ days: 9 }).toISO(),
+    p_from: range.from,
+    p_to: range.to,
   });
 
   if (error || !data) {
@@ -74,22 +99,8 @@ export async function loadTeamWeek(
   const row = data as ScheduleRow;
   const zone = row.team.time_zone;
   const weekStart = weekStartFor(week, zone);
-
-  const allShifts: Shift[] = row.shifts.map((shift) => ({
-    id: shift.id,
-    position: shift.position,
-    start: new Date(shift.starts_at),
-    end: new Date(shift.ends_at),
-    memberId: shift.member_id,
-    publishedAt: shift.published_at ? new Date(shift.published_at) : null,
-  }));
-
-  const members: Member[] = row.members.map((member) => ({
-    id: member.id,
-    displayName: member.display_name,
-    title: member.title,
-    role: member.role,
-  }));
+  const allShifts = row.shifts.map(toShift);
+  const members = row.members.map(toMember);
 
   return {
     team: { id: row.team.id, name: row.team.name, timeZone: zone },
