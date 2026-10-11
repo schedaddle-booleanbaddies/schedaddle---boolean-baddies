@@ -24,6 +24,10 @@ export default function PublishButton({
   else if (drafts === 0) note = "Nothing new to publish.";
   else note = `${drafts} ${drafts === 1 ? "draft" : "drafts"} ready.`;
 
+  // An error stays until the next try. A success only stays while it's still
+  // true: once a shift is edited back into draft, the live count is what matters.
+  const shown = result && (!result.ok || (drafts === 0 && !blocked)) ? result : null;
+
   return (
     <form action={publish} className="flex flex-col items-start gap-[6px] sm:items-end">
       <button
@@ -36,10 +40,10 @@ export default function PublishButton({
       </button>
       <p
         id="publish-note"
-        role={result ? (result.ok ? "status" : "alert") : undefined}
-        className={`text-[12px] ${blocked || (result && !result.ok) ? "text-[#8a1c1c]" : "text-[#676e7c]"}`}
+        role={shown ? (shown.ok ? "status" : "alert") : undefined}
+        className={`text-[12px] ${blocked || (shown && !shown.ok) ? "text-[#8a1c1c]" : "text-[#676e7c]"}`}
       >
-        {result?.message ?? note}
+        {shown?.message ?? note}
       </p>
     </form>
   );

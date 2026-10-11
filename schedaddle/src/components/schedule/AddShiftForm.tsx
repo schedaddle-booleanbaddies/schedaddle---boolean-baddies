@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { startTransition, useActionState, useMemo, useState } from "react";
 import type { ActionResult } from "@/app/(app)/teams/[teamId]/schedule/[managerToken]/actions";
 import type { TeamAvailability } from "@/lib/scheduling/availability-source";
 import {
@@ -42,11 +42,22 @@ export default function AddShiftForm({
   positions: string[];
   action: Action;
 }) {
-  const [result, submit, saving] = useActionState(action, null);
   const [day, setDay] = useState(days[0]?.value ?? "");
   const [start, setStart] = useState("09:00");
   const [end, setEnd] = useState("12:00");
+  const [position, setPosition] = useState("");
   const [memberId, setMemberId] = useState("");
+
+  // After a save, clear who and what but keep the day and times, so adding
+  // the next shift that day is quick.
+  const [result, submit, saving] = useActionState(async (previous: ActionResult, formData: FormData) => {
+    const outcome = await action(previous, formData);
+    if (outcome?.ok) {
+      setPosition("");
+      setMemberId("");
+    }
+    return outcome;
+  }, null);
 
   const range = useMemo(() => shiftRangeFromForm(day, start, end, zone), [day, start, end, zone]);
   const timeError = range ? validateShiftTimes(range.start, range.end) : "Enter a start and end time.";
@@ -88,7 +99,16 @@ export default function AddShiftForm({
         Add a shift
       </h2>
 
-      <form action={submit} className="mt-[16px] grid gap-[12px] sm:grid-cols-2 lg:grid-cols-[1fr_0.8fr_0.8fr_1.2fr_1.6fr_auto] lg:items-end">
+      <form
+        // Submitted by hand rather than through `action`, because React resets a
+        // form after an action, which left the lists out of step with this
+        // component's state.
+        onSubmit={(event) => {
+          event.preventDefault();
+          const formData = new FormData(event.currentTarget);
+          startTransition(() => submit(formData));
+        }}
+        className="mt-[16px] grid gap-[12px] sm:grid-cols-2 lg:grid-cols-[1fr_0.8fr_0.8fr_1.2fr_1.6fr_auto] lg:items-end">
         <label className="flex flex-col gap-[4px]">
           <span className={labelClass}>Day</span>
           <select name="day" value={day} onChange={(e) => setDay(e.target.value)} className={inputClass}>
@@ -116,6 +136,8 @@ export default function AddShiftForm({
             name="position"
             required
             maxLength={60}
+            value={position}
+            onChange={(e) => setPosition(e.target.value)}
             placeholder="Front Desk"
             list="shift-positions"
             className={inputClass}
