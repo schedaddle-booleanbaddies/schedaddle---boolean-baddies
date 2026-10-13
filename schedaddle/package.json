@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "tsc --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --strict --skipLibCheck --outDir .test-dist src/lib/scheduling/availability-insights.ts tests/availability-insights.test.ts && node --test .test-dist/tests/availability-insights.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.2",
