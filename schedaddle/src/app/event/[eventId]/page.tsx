@@ -31,24 +31,27 @@ export default async function EventPage({
   }
 
   return (
-    <main className="min-h-screen bg-white px-6 py-10 text-gray-900">
+    <main className="min-h-screen bg-background px-6 py-10 text-ink">
       <div className="mx-auto max-w-3xl">
-        <header className="mb-10">
-          <h1 className="text-3xl font-bold text-green-800">
+        <header className="mb-8 border-b border-line pb-6">
+          <p className="text-sm font-medium text-ink-muted">
+            Schedaddle / Public Event
+          </p>
+          <h1 className="mt-2 text-3xl font-bold text-brand-strong">
             Schedaddle
           </h1>
         </header>
 
-        <section className="rounded-xl border border-gray-200 p-6 shadow-sm">
-          <h2 className="text-2xl font-semibold">
+        <section className="rounded-xl border border-line bg-surface-card p-6 shadow-sm">
+          <h2 className="text-2xl font-semibold text-ink">
             {event.title}
           </h2>
 
-          <p className="mt-2 text-gray-600">
-            {event.start_date} through {event.end_date}
+          <p className="mt-2 text-ink-muted">
+            {event.start_date} through {event.end_date} · Times shown in UTC
           </p>
 
-          <p className="mt-6">
+          <p className="mt-6 text-ink-muted">
             No account is required to participate.
           </p>
 

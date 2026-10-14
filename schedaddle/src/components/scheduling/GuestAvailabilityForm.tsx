@@ -9,20 +9,30 @@ type GuestAvailabilityFormProps = {
   endDate: string;
 };
 
+type GuestResponseCredentials = {
+  response_id: string;
+  guest_submission_token: string;
+};
+
 export default function GuestAvailabilityForm({
   eventId,
   startDate,
-  endDate,
+  endDate: eventEndDate,
 }: GuestAvailabilityFormProps) {
   const [guestName, setGuestName] = useState("");
   const [submittedName, setSubmittedName] = useState("");
   const [responseId, setResponseId] = useState("");
+  const [guestSubmissionToken, setGuestSubmissionToken] =
+    useState("");
 
   const [date, setDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
 
   const [errorMessage, setErrorMessage] = useState("");
+  const [availabilityErrorMessage, setAvailabilityErrorMessage] =
+    useState("");
   const [availabilityMessage, setAvailabilityMessage] =
     useState("");
 
@@ -46,7 +56,7 @@ export default function GuestAvailabilityForm({
     setErrorMessage("");
 
     const { data, error } = await getSupabase().rpc(
-      "submit_guest_response",
+      "submit_guest_response_secure",
       {
         p_event_id: eventId,
         p_guest_name: trimmedName,
@@ -64,9 +74,14 @@ export default function GuestAvailabilityForm({
       return;
     }
 
-    if (!data || typeof data !== "string") {
+    const credentials = data as GuestResponseCredentials | null;
+
+    if (
+      !credentials?.response_id ||
+      !credentials.guest_submission_token
+    ) {
       console.error(
-        "Supabase did not return a valid response ID:",
+        "Supabase did not return valid guest credentials:",
         data
       );
 
@@ -78,7 +93,8 @@ export default function GuestAvailabilityForm({
       return;
     }
 
-    setResponseId(data);
+    setResponseId(credentials.response_id);
+    setGuestSubmissionToken(credentials.guest_submission_token);
     setSubmittedName(trimmedName);
     setIsSubmitting(false);
   }
@@ -88,30 +104,34 @@ export default function GuestAvailabilityForm({
   ) {
     event.preventDefault();
 
-    if (!date || !startTime || !endTime) {
-      setAvailabilityMessage(
-        "Please choose a date, start time, and end time."
+    if (!date || !endDate || !startTime || !endTime) {
+      setAvailabilityErrorMessage(
+        "Please choose start and end dates and times."
       );
       return;
     }
 
-    const start = new Date(`${date}T${startTime}`);
-    const end = new Date(`${date}T${endTime}`);
+    // PB-01 uses UTC explicitly until events have an organizer-selected
+    // IANA timezone. The UTC suffix prevents browser-local timezone drift.
+    const start = new Date(`${date}T${startTime}:00Z`);
+    const end = new Date(`${endDate}T${endTime}:00Z`);
 
     if (end <= start) {
-      setAvailabilityMessage(
-        "End time must be after start time."
+      setAvailabilityErrorMessage(
+        "The end date and time must be after the start date and time."
       );
       return;
     }
 
     setIsSavingAvailability(true);
+    setAvailabilityErrorMessage("");
     setAvailabilityMessage("");
 
     const { error } = await getSupabase().rpc(
-      "submit_availability_range",
+      "submit_availability_range_secure",
       {
         p_response_id: responseId,
+        p_guest_submission_token: guestSubmissionToken,
         p_start_time: start.toISOString(),
         p_end_time: end.toISOString(),
       }
@@ -123,7 +143,7 @@ export default function GuestAvailabilityForm({
         error
       );
 
-      setAvailabilityMessage(
+      setAvailabilityErrorMessage(
         "We couldn't save your availability. Please try again."
       );
 
@@ -132,7 +152,7 @@ export default function GuestAvailabilityForm({
     }
 
     setAvailabilityMessage(
-      "Availability saved successfully."
+      "Availability saved successfully. You can add another time range."
     );
 
     setIsSavingAvailability(false);
@@ -148,7 +168,7 @@ export default function GuestAvailabilityForm({
           <div>
             <label
               htmlFor="guestName"
-              className="block text-sm font-medium text-gray-900"
+              className="block text-sm font-medium text-ink"
             >
               Your name
             </label>
@@ -164,12 +184,12 @@ export default function GuestAvailabilityForm({
               placeholder="Enter your name"
               maxLength={100}
               disabled={isSubmitting}
-              className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 disabled:bg-gray-100"
+              className="mt-2 w-full rounded-lg border border-line bg-background px-3 py-2 text-ink disabled:bg-surface-subtle"
             />
           </div>
 
           {errorMessage && (
-            <p className="text-sm text-red-700">
+            <p role="alert" className="text-sm text-red-700">
               {errorMessage}
             </p>
           )}
@@ -177,7 +197,7 @@ export default function GuestAvailabilityForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-lg bg-green-800 px-4 py-2 font-medium text-white hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg bg-brand-strong px-4 py-2 font-medium text-white hover:bg-brand disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? "Saving..." : "Continue"}
           </button>
@@ -186,9 +206,13 @@ export default function GuestAvailabilityForm({
 
       {submittedName && responseId && (
         <div className="mt-6">
-          <p className="text-sm text-green-800">
+          <p role="status" aria-live="polite" className="text-sm text-brand-strong">
             Thanks, {submittedName}. Next, mark the times
             you are available.
+          </p>
+
+          <p className="mt-2 text-sm text-ink-muted">
+            Times are entered in UTC for now.
           </p>
 
           <form
@@ -198,21 +222,46 @@ export default function GuestAvailabilityForm({
             <div>
               <label
                 htmlFor="availabilityDate"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-ink"
               >
-                Date
+                Start date
               </label>
 
               <input
                 id="availabilityDate"
+                aria-label="Availability start date"
                 type="date"
                 min={startDate}
-                max={endDate}
+                max={eventEndDate}
                 value={date}
+                onChange={(event) => {
+                  setDate(event.target.value);
+                  setEndDate((currentEndDate) =>
+                    currentEndDate || event.target.value
+                  );
+                }}
+                className="mt-2 rounded-lg border border-line bg-background px-3 py-2 text-ink"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="availabilityEndDate"
+                className="block text-sm font-medium text-ink"
+              >
+                End date
+              </label>
+
+              <input
+                id="availabilityEndDate"
+                type="date"
+                min={startDate}
+                max={eventEndDate}
+                value={endDate}
                 onChange={(event) =>
-                  setDate(event.target.value)
+                  setEndDate(event.target.value)
                 }
-                className="mt-2 rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+                className="mt-2 rounded-lg border border-line bg-background px-3 py-2 text-ink"
               />
             </div>
 
@@ -220,7 +269,7 @@ export default function GuestAvailabilityForm({
               <div>
                 <label
                   htmlFor="startTime"
-                  className="block text-sm font-medium text-gray-900"
+                  className="block text-sm font-medium text-ink"
                 >
                   Start time
                 </label>
@@ -232,14 +281,14 @@ export default function GuestAvailabilityForm({
                   onChange={(event) =>
                     setStartTime(event.target.value)
                   }
-                  className="mt-2 rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+                className="mt-2 rounded-lg border border-line bg-background px-3 py-2 text-ink"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="endTime"
-                  className="block text-sm font-medium text-gray-900"
+                  className="block text-sm font-medium text-ink"
                 >
                   End time
                 </label>
@@ -251,7 +300,7 @@ export default function GuestAvailabilityForm({
                   onChange={(event) =>
                     setEndTime(event.target.value)
                   }
-                  className="mt-2 rounded-lg border border-gray-300 px-3 py-2 text-gray-900"
+                className="mt-2 rounded-lg border border-line bg-background px-3 py-2 text-ink"
                 />
               </div>
             </div>
@@ -259,15 +308,25 @@ export default function GuestAvailabilityForm({
             <button
               type="submit"
               disabled={isSavingAvailability}
-              className="rounded-lg bg-green-800 px-4 py-2 font-medium text-white hover:bg-green-900 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg bg-brand-strong px-4 py-2 font-medium text-white hover:bg-brand disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSavingAvailability
                 ? "Saving..."
                 : "Submit Availability"}
             </button>
 
+            {availabilityErrorMessage && (
+              <p role="alert" className="text-sm text-red-700">
+                {availabilityErrorMessage}
+              </p>
+            )}
+
             {availabilityMessage && (
-              <p className="text-sm text-green-800">
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-sm text-brand-strong"
+              >
                 {availabilityMessage}
               </p>
             )}

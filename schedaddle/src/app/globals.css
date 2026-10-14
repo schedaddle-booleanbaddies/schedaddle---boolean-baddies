@@ -2,7 +2,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1a1d29;
 
   /* Schedaddle brand tokens, from the Figma design system.
      Deliberately light-only: the marketing landing page is a light design, so
@@ -37,13 +37,6 @@
   --color-surface-card: var(--surface-card);
   --color-slot-marked: var(--slot-marked);
   --color-slot-marked-border: var(--slot-marked-border);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
