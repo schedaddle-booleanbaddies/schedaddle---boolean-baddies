@@ -35,6 +35,7 @@ export default function ShiftCard({
   status,
   detail,
   published,
+  swapPending = false,
   options,
   assignAction,
   deleteAction,
@@ -47,6 +48,8 @@ export default function ShiftCard({
   /** Why it conflicts, in words, e.g. "Not available 1:00 PM–5:00 PM". */
   detail: string | null;
   published: boolean;
+  /** In an open swap request, so the assignment may change once approved. */
+  swapPending?: boolean;
   options: MemberOption[];
   assignAction: Action;
   deleteAction: Action;
@@ -76,6 +79,12 @@ export default function ShiftCard({
       </div>
 
       <span className="text-[11px] leading-[14px] text-[#1a1d29]">{position}</span>
+      {swapPending && (
+        // PB-06 AC 4: the assignment below stays until the swap is approved.
+        <span className="w-fit rounded-[4px] bg-white/80 px-[5px] py-px text-[10px] font-medium text-[#1a1d29]">
+          ⇄ Swap pending
+        </span>
+      )}
 
       <div>
         <StatusBadge status={status} />
