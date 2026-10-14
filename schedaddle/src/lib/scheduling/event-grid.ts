@@ -1,0 +1,224 @@
+import { DateTime } from "luxon";
+import type { TimeRange } from "./shift-conflicts";
+
+/**
+ * PB-01 / PB-03 / PB-10 / PB-12: the event page's week grid.
+ *
+ * One column per event day and one row per slot (15, 30 or 60 minutes)
+ * between the event's start and end hour, all in the event's time zone.
+ * Guests paint cells; the page saves them as time ranges, so consecutive
+ * cells on a day become one range. The same grid counts everyone's
+ * availability for the heat map and picks the best time.
+ *
+ * Ranges are half-open, [start, end), like shift-conflicts. A cell counts as
+ * free only when someone's ranges cover the whole slot.
+ */
+
+export type SlotMinutes = 15 | 30 | 60;
+
+export type GridEvent = {
+  startDate: string;
+  endDate: string;
+  dayStartHour: number;
+  dayEndHour: number;
+  slotMinutes: SlotMinutes;
+  timeZone: string;
+};
+
+export type GridDay = { key: string; label: string; date: DateTime };
+
+export type EventGrid = {
+  timeZone: string;
+  slotMinutes: SlotMinutes;
+  days: GridDay[];
+  /** Start of each slot in minutes after midnight, e.g. [480, 510, ...] for 8:00, 8:30. */
+  slots: number[];
+};
+
+/** "dayIndex-slotIndex", so a set of cells is a Set<string>. */
+export type CellKey = `${number}-${number}`;
+
+export const cellKey = (day: number, slot: number): CellKey => `${day}-${slot}`;
+
+/** Longest event the grid will lay out, so a bad date range can't hang the page. */
+const MAX_DAYS = 31;
+
+export function buildGrid(event: GridEvent): EventGrid {
+  const first = DateTime.fromISO(event.startDate, { zone: event.timeZone });
+  const last = DateTime.fromISO(event.endDate, { zone: event.timeZone });
+  const days: GridDay[] = [];
+
+  for (
+    let date = first;
+    date.isValid && date <= last && days.length < MAX_DAYS;
+    date = date.plus({ days: 1 })
+  ) {
+    days.push({ key: date.toISODate()!, label: date.toFormat("ccc d"), date });
+  }
+
+  const slots: number[] = [];
+  for (
+    let minute = event.dayStartHour * 60;
+    minute < event.dayEndHour * 60;
+    minute += event.slotMinutes
+  ) {
+    slots.push(minute);
+  }
+
+  return { timeZone: event.timeZone, slotMinutes: event.slotMinutes, days, slots };
+}
+
+export function cellRange(grid: EventGrid, day: number, slot: number): TimeRange {
+  const minute = grid.slots[slot];
+  // Set the wall-clock time, then add the length, so a daylight saving change
+  // on the day still gives 8:00 AM local and a slot of the right length.
+  const start = grid.days[day].date.set({ hour: Math.floor(minute / 60), minute: minute % 60 });
+  return {
+    start: start.toJSDate(),
+    end: start.plus({ minutes: grid.slotMinutes }).toJSDate(),
+  };
+}
+
+/** Painted cells as ranges, joining consecutive slots on the same day. */
+export function rangesFromCells(grid: EventGrid, cells: Set<string>): TimeRange[] {
+  const ranges: TimeRange[] = [];
+
+  grid.days.forEach((_, day) => {
+    let open: TimeRange | null = null;
+
+    grid.slots.forEach((_, slot) => {
+      if (cells.has(cellKey(day, slot))) {
+        const cell = cellRange(grid, day, slot);
+        if (open && open.end.getTime() === cell.start.getTime()) {
+          open.end = cell.end;
+        } else {
+          open = cell;
+          ranges.push(open);
+        }
+      } else {
+        open = null;
+      }
+    });
+  });
+
+  return ranges;
+}
+
+function covers(ranges: TimeRange[], cell: TimeRange): boolean {
+  // Walk the sorted ranges, extending how far the cell is covered.
+  let reached = cell.start.getTime();
+  const sorted = [...ranges].sort((a, b) => a.start.getTime() - b.start.getTime());
+
+  for (const range of sorted) {
+    if (range.start.getTime() > reached) break;
+    reached = Math.max(reached, range.end.getTime());
+    if (reached >= cell.end.getTime()) return true;
+  }
+  return false;
+}
+
+/** The cells a set of ranges fully covers. */
+export function cellsFromRanges(grid: EventGrid, ranges: TimeRange[]): Set<string> {
+  const cells = new Set<string>();
+  grid.days.forEach((_, day) => {
+    grid.slots.forEach((_, slot) => {
+      if (covers(ranges, cellRange(grid, day, slot))) cells.add(cellKey(day, slot));
+    });
+  });
+  return cells;
+}
+
+/** How many people are free in each cell, as counts[day][slot]. */
+export function countAvailability(grid: EventGrid, people: TimeRange[][]): number[][] {
+  return grid.days.map((_, day) =>
+    grid.slots.map(
+      (_, slot) =>
+        people.filter((ranges) => covers(ranges, cellRange(grid, day, slot))).length
+    )
+  );
+}
+
+/**
+ * Heat map shade, 0 (nobody) to 5 (everyone), for `count` of `total` people.
+ * Only "everyone" gets the darkest shade, so it always means the same thing.
+ */
+export function heatStep(count: number, total: number): number {
+  if (count <= 0 || total <= 0) return 0;
+  if (count >= total) return 5;
+  return Math.min(4, 1 + Math.floor(((count - 1) * 4) / (total - 1)));
+}
+
+export type BestTime = {
+  day: number;
+  slot: number;
+  count: number;
+  /** Another slot just as good, on a different day, if there is one. */
+  alternative: { day: number; slot: number } | null;
+};
+
+/** The earliest cell the most people are free for, or null if nobody is. */
+export function findBestTime(counts: number[][]): BestTime | null {
+  let best: { day: number; slot: number; count: number } | null = null;
+
+  for (let day = 0; day < counts.length; day++) {
+    for (let slot = 0; slot < counts[day].length; slot++) {
+      const count = counts[day][slot];
+      if (count > 0 && (!best || count > best.count)) best = { day, slot, count };
+    }
+  }
+
+  if (!best) return null;
+
+  for (let day = 0; day < counts.length; day++) {
+    if (day === best.day) continue;
+    const slot = counts[day].indexOf(best.count);
+    if (slot !== -1) return { ...best, alternative: { day, slot } };
+  }
+
+  return { ...best, alternative: null };
+}
+
+/** "8a", "12p", "11:30a": the grid's row labels and short times. */
+export function shortTimeLabel(minute: number): string {
+  const hour = Math.floor(minute / 60) % 24;
+  const suffix = hour < 12 ? "a" : "p";
+  const clock = hour % 12 === 0 ? 12 : hour % 12;
+  return minute % 60 === 0 ? `${clock}${suffix}` : `${clock}:${String(minute % 60).padStart(2, "0")}${suffix}`;
+}
+
+/** "8:00 AM", "11:30 AM" */
+export function clockLabel(minute: number): string {
+  return DateTime.fromObject({ hour: Math.floor(minute / 60) % 24, minute: minute % 60 }).toFormat(
+    "h:mm a"
+  );
+}
+
+/** "16 hours", "1 hour", "2.5 hours" for `cells` cells of the grid's slot size. */
+export function hoursLabel(cells: number, slotMinutes: SlotMinutes): string {
+  const hours = (cells * slotMinutes) / 60;
+  const shown = Number.isInteger(hours) ? String(hours) : String(Math.round(hours * 100) / 100);
+  return `${shown} ${hours === 1 ? "hour" : "hours"}`;
+}
+
+/** "Pacific Time", falling back to the zone name. */
+export function zoneLabel(timeZone: string): string {
+  try {
+    const part = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      timeZoneName: "longGeneric",
+    })
+      .formatToParts(new Date())
+      .find((p) => p.type === "timeZoneName");
+    return part?.value ?? timeZone;
+  } catch {
+    return timeZone;
+  }
+}
+
+/** "Mon 20 to Fri 24 · 8:00 AM – 6:00 PM · Pacific Time" */
+export function eventSummary(grid: EventGrid, event: GridEvent): string {
+  const first = grid.days[0]?.label ?? "";
+  const last = grid.days[grid.days.length - 1]?.label ?? "";
+  const dates = first === last ? first : `${first} to ${last}`;
+  return `${dates} · ${clockLabel(event.dayStartHour * 60)} – ${clockLabel(event.dayEndHour * 60)} · ${zoneLabel(event.timeZone)}`;
+}
