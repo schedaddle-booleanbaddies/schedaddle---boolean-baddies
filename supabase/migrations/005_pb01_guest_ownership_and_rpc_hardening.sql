@@ -1,6 +1,9 @@
 -- =========================================================
 -- SCHEDADDLE PB-01 / PB-03
 -- Guest ownership and public RPC hardening
+--
+-- Migration numbering is coordinated with PB-05 (003) and PB-06 (004).
+-- Apply after those migrations when they are present in the shared project.
 -- =========================================================
 
 begin;
@@ -12,6 +15,10 @@ alter table public.event_responses
 add column if not exists guest_submission_token uuid
 not null
 default gen_random_uuid();
+
+-- Existing responses keep their rows and availability ranges. A guest page
+-- opened before this migration will not have the new token, so it must start
+-- a new response before adding additional ranges.
 
 create unique index if not exists event_responses_guest_submission_token_key
 on public.event_responses (guest_submission_token);
@@ -49,11 +56,11 @@ declare
   new_response_id uuid;
   new_guest_submission_token uuid;
 begin
-  if p_guest_name is null or pg_catalog.trim(p_guest_name) = '' then
+  if p_guest_name is null or trim(p_guest_name) = '' then
     raise exception 'Guest name cannot be blank';
   end if;
 
-  if pg_catalog.char_length(pg_catalog.trim(p_guest_name)) > 100 then
+  if char_length(trim(p_guest_name)) > 100 then
     raise exception 'Guest name cannot be longer than 100 characters';
   end if;
 
@@ -85,7 +92,7 @@ begin
   )
   values (
     p_event_id,
-    pg_catalog.trim(p_guest_name)
+    trim(p_guest_name)
   )
   returning id, guest_submission_token
   into new_response_id, new_guest_submission_token;
