@@ -42,7 +42,8 @@ export default function Sidebar() {
 
       <nav aria-label="Main" className="flex flex-col gap-[5px]">
         {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href;
+          // Sub-pages count too, so /teams/.../schedule highlights Teams.
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <Link
               key={item.href}
