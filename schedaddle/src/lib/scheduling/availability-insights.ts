@@ -136,6 +136,25 @@ function getTouchedDateKeys(ranges: AvailabilityRange[]) {
   return Array.from(dateKeys).sort();
 }
 
+function getTouchedHours(ranges: AvailabilityRange[]) {
+  const hours = new Set<number>();
+
+  for (const range of ranges) {
+    const firstHour = new Date(range.start);
+    firstHour.setUTCMinutes(0, 0, 0);
+
+    for (
+      let currentHour = firstHour;
+      currentHour < range.end;
+      currentHour = new Date(currentHour.getTime() + 60 * 60 * 1000)
+    ) {
+      hours.add(currentHour.getUTCHours());
+    }
+  }
+
+  return Array.from(hours).sort((left, right) => left - right);
+}
+
 export function buildAvailabilityInsights(
   responses: AvailabilityResponse[]
 ): AvailabilityInsights | null {
@@ -146,7 +165,7 @@ export function buildAvailabilityInsights(
   }
 
   const dateKeys = getTouchedDateKeys(ranges);
-  const hours = Array.from({ length: 24 }, (_, hour) => hour);
+  const hours = getTouchedHours(ranges);
   const slots = dateKeys.flatMap((dateKey) =>
     hours.map((hour) => {
       const slotStart = dateFromKeyUTC(dateKey);
