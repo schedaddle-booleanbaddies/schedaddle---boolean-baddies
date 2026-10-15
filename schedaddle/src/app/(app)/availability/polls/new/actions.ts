@@ -3,7 +3,6 @@
 import { DateTime } from "luxon";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loadMyTeam } from "@/lib/polls/poll-data";
-import { describePollDates } from "@/lib/polls/polls";
 import { looksLikeId } from "@/lib/scheduling/schedule-data";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -12,7 +11,9 @@ import { getSupabase } from "@/lib/supabase/client";
  *
  * Server actions can be called with a plain POST, so this re-reads the
  * team rather than trusting the page, and create_poll checks the member
- * token and that everyone asked is on the team (migration 007).
+ * token and that everyone asked is on the team (migrations 007 and 009).
+ * Poll hours are whole hours, as the event's day_start_hour and
+ * day_end_hour (008).
  */
 
 export type CreatePollResult =
@@ -45,9 +46,9 @@ function field(formData: FormData, name: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function minutes(formData: FormData, name: string): number | null {
+function hour(formData: FormData, name: string): number | null {
   const value = Number(field(formData, name));
-  return field(formData, name) !== "" && Number.isInteger(value) ? value : null;
+  return field(formData, name) !== "" && Number.isInteger(value) && value >= 0 && value <= 24 ? value : null;
 }
 
 export async function createPoll(_previous: CreatePollResult, formData: FormData): Promise<CreatePollResult> {
@@ -63,8 +64,8 @@ export async function createPoll(_previous: CreatePollResult, formData: FormData
   const startDate = weekStart.toISODate() ?? "";
   const endDate = weekStart.plus({ days: 6 }).toISODate() ?? "";
 
-  const earliest = minutes(formData, "earliest");
-  const latest = minutes(formData, "latest");
+  const earliest = hour(formData, "earliest");
+  const latest = hour(formData, "latest");
   if (earliest === null || latest === null || latest <= earliest) {
     return { ok: false, message: "The latest time has to be after the earliest time." };
   }
@@ -76,6 +77,9 @@ export async function createPoll(_previous: CreatePollResult, formData: FormData
   const invitees = formData.getAll("invitee").filter((value): value is string => typeof value === "string");
   if (invitees.length === 0) return { ok: false, message: "Choose at least one person to ask." };
   if (!invitees.every(looksLikeId)) return { ok: false, message: "Pick people from the list." };
+  const required = formData
+    .getAll("required")
+    .filter((value): value is string => typeof value === "string" && invitees.includes(value));
 
   const user = await getCurrentUser();
   const { data, error } = await getSupabase().rpc("create_poll", {
@@ -84,10 +88,11 @@ export async function createPoll(_previous: CreatePollResult, formData: FormData
     p_title: title,
     p_start_date: startDate,
     p_end_date: endDate,
-    p_earliest_minute: earliest,
-    p_latest_minute: latest,
+    p_day_start_hour: earliest,
+    p_day_end_hour: latest,
     p_closes_at: closesAt.toISO(),
     p_invitee_member_ids: invitees,
+    p_required_member_ids: required,
   });
 
   if (error || !data) {
@@ -103,13 +108,10 @@ export async function createPoll(_previous: CreatePollResult, formData: FormData
     organizerToken: created.organizer_token,
     teamName: myTeam.team.name,
     asked: new Set(invitees).size,
-    weekLabel: `Week of ${weekStart.toFormat("d MMMM")} · ${describePollDates({
-      startDate,
-      endDate,
-      earliestMinute: earliest,
-      latestMinute: latest,
-      timeZone: zone,
-    })}`,
+    // "Week of 20 April · Mon 20 to Sun 26" (Figma 578:11).
+    weekLabel: `Week of ${weekStart.toFormat("d MMMM")} · ${weekStart.toFormat("ccc d")} to ${weekStart
+      .plus({ days: 6 })
+      .toFormat("ccc d")}`,
     closesLabel: closesAt.toFormat("cccc d MMMM 'at' h:mm a"),
   };
 }

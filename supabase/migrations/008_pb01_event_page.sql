@@ -15,8 +15,11 @@
 --     the page replaces a guest's whole set of ranges at once,
 --     and guests can change their name.
 --
--- Apply after 005. Same rules as 002 and 005: nobody touches
--- the tables directly, every call checks its input first.
+-- Numbered 008 because PB-02 (006) and PB-04 (007) landed
+-- first. It doesn't depend on either, and was applied to the
+-- shared database under its earlier name, 006_pb01_event_page.
+-- Same rules as 002 and 005: nobody touches the tables
+-- directly, every call checks its input first.
 -- =========================================================
 
 begin;
