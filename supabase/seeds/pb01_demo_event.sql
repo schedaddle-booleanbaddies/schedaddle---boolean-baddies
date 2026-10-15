@@ -7,7 +7,7 @@
 -- heat map and best time have something to show. Their times
 -- put everyone free on Tue 21 at 10 AM and Wed 22 at 12 PM.
 --
--- Demo data only. Run after 006_pb01_event_page.sql. Safe to
+-- Demo data only. Run after 008_pb01_event_page.sql. Safe to
 -- re-run: it resets the event to these four guests.
 --
 -- Event link once applied:

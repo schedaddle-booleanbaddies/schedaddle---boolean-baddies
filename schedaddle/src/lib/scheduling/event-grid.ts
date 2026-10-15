@@ -23,6 +23,8 @@ export type GridEvent = {
   dayEndHour: number;
   slotMinutes: SlotMinutes;
   timeZone: string;
+  /** Column heading, as a luxon format. "ccc d" ("Mon 20") unless set; polls use "ccc". */
+  dayLabel?: string;
 };
 
 export type GridDay = { key: string; label: string; date: DateTime };
@@ -53,7 +55,7 @@ export function buildGrid(event: GridEvent): EventGrid {
     date.isValid && date <= last && days.length < MAX_DAYS;
     date = date.plus({ days: 1 })
   ) {
-    days.push({ key: date.toISODate()!, label: date.toFormat("ccc d"), date });
+    days.push({ key: date.toISODate()!, label: date.toFormat(event.dayLabel ?? "ccc d"), date });
   }
 
   const slots: number[] = [];
@@ -156,26 +158,52 @@ export type BestTime = {
   alternative: { day: number; slot: number } | null;
 };
 
-/** The earliest cell the most people are free for, or null if nobody is. */
-export function findBestTime(counts: number[][]): BestTime | null {
-  let best: { day: number; slot: number; count: number } | null = null;
+/**
+ * The earliest cell the most people are free for, or null if nobody is.
+ *
+ * `scores` ranks cells instead of the plain counts when some people matter
+ * more, e.g. a poll's Required people (scoreAvailability). `count` is still
+ * how many people are free there.
+ */
+export function findBestTime(counts: number[][], scores: number[][] = counts): BestTime | null {
+  let best: { day: number; slot: number; score: number } | null = null;
 
-  for (let day = 0; day < counts.length; day++) {
-    for (let slot = 0; slot < counts[day].length; slot++) {
-      const count = counts[day][slot];
-      if (count > 0 && (!best || count > best.count)) best = { day, slot, count };
+  for (let day = 0; day < scores.length; day++) {
+    for (let slot = 0; slot < scores[day].length; slot++) {
+      const score = scores[day][slot];
+      if (score > 0 && (!best || score > best.score)) best = { day, slot, score };
     }
   }
 
   if (!best) return null;
+  const { day: bestDay, slot: bestSlot, score: bestScore } = best;
+  const result = { day: bestDay, slot: bestSlot, count: counts[bestDay][bestSlot] };
 
-  for (let day = 0; day < counts.length; day++) {
-    if (day === best.day) continue;
-    const slot = counts[day].indexOf(best.count);
-    if (slot !== -1) return { ...best, alternative: { day, slot } };
+  for (let day = 0; day < scores.length; day++) {
+    if (day === bestDay) continue;
+    const slot = scores[day].indexOf(bestScore);
+    if (slot !== -1) return { ...result, alternative: { day, slot } };
   }
 
-  return { ...best, alternative: null };
+  return { ...result, alternative: null };
+}
+
+/** Required people count this much towards the best time (Figma "Create Poll"). */
+export const REQUIRED_WEIGHT = 2;
+
+/** Like countAvailability, but each person adds their weight rather than 1. */
+export function scoreAvailability(
+  grid: EventGrid,
+  people: { ranges: TimeRange[]; weight: number }[]
+): number[][] {
+  return grid.days.map((_, day) =>
+    grid.slots.map((_, slot) =>
+      people.reduce(
+        (sum, person) => (covers(person.ranges, cellRange(grid, day, slot)) ? sum + person.weight : sum),
+        0
+      )
+    )
+  );
 }
 
 /** "8a", "12p", "11:30a": the grid's row labels and short times. */

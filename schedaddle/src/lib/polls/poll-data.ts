@@ -4,12 +4,15 @@ import { getSupabase } from "@/lib/supabase/client";
 import { looksLikeId } from "@/lib/scheduling/schedule-data";
 import { windowsFromRows, type WeeklyWindow, type WindowRow } from "@/lib/availability/weekly";
 import type { TimeRange } from "@/lib/scheduling/shift-conflicts";
+import type { SlotMinutes } from "@/lib/scheduling/event-grid";
 import type { PollBounds } from "./polls";
 
 /**
- * PB-04 reads. Each goes through a migration 007 function that checks a
- * member, invite or organizer token. All return null when the poll or team
+ * PB-04 reads. Each goes through a migration 007/009 function that checks
+ * a member, invite or organizer token. All return null when the poll or team
  * can't be loaded, so pages can 404 or explain without saying which.
+ *
+ * A poll's hours, slot size and time zone are the event's (008, 009).
  */
 
 export type TeamMember = { id: string; displayName: string; title: string | null };
@@ -30,63 +33,115 @@ export type PollSummary = {
   organizerToken: string | null;
 };
 
+/** A poll as every read returns it (009's pb04_poll_json). */
+export type PollInfo = PollBounds & {
+  title: string;
+  slotMinutes: SlotMinutes;
+  closesAt: string;
+  closedAt: string | null;
+  isClosed: boolean;
+  teamName: string;
+  invited: number;
+  responded: number;
+};
+
 export type InvitePoll = {
-  poll: PollBounds & { title: string; closesAt: string; isClosed: boolean; teamName: string };
-  invitee: { displayName: string; title: string | null };
+  poll: PollInfo;
+  invitee: { displayName: string; title: string | null; isRequired: boolean };
   respondedAt: string | null;
   ranges: TimeRange[];
   savedWindows: WeeklyWindow[];
+  /** Everyone else still to answer. */
+  waiting: string[];
+};
+
+/** Someone a poll asked, and what they answered. */
+export type PollAnswer = {
+  memberId: string;
+  displayName: string;
+  title: string | null;
+  isRequired: boolean;
+  /** Only for the organizer. */
+  inviteToken: string | null;
+  respondedAt: string | null;
+  ranges: TimeRange[];
 };
 
 export type PollStatus = {
-  poll: PollBounds & {
-    id: string;
-    title: string;
-    closesAt: string;
-    closedAt: string | null;
-    isClosed: boolean;
-    teamName: string;
-  };
-  invitees: {
-    memberId: string;
-    displayName: string;
-    title: string | null;
-    inviteToken: string;
-    respondedAt: string | null;
-    ranges: TimeRange[];
-  }[];
+  poll: PollInfo & { id: string };
+  invitees: PollAnswer[];
+};
+
+export type InviteResults = {
+  poll: PollInfo;
+  invitees: PollAnswer[];
 };
 
 type RangeRow = { start_time: string; end_time: string };
 
 type PollRow = {
+  id?: string;
   title: string;
   start_date: string;
   end_date: string;
-  earliest_minute: number;
-  latest_minute: number;
+  day_start_hour: number;
+  day_end_hour: number;
+  slot_minutes: number;
+  time_zone: string;
   closes_at: string;
+  closed_at: string | null;
   is_closed: boolean;
   team_name: string;
-  time_zone: string;
+  invited: number;
+  responded: number;
+};
+
+type AnswerRow = {
+  member_id: string;
+  display_name: string;
+  title: string | null;
+  is_required: boolean;
+  invite_token: string | null;
+  responded_at: string | null;
+  ranges: RangeRow[];
 };
 
 function toRanges(rows: RangeRow[] | null | undefined): TimeRange[] {
   return (rows ?? []).map((row) => ({ start: new Date(row.start_time), end: new Date(row.end_time) }));
 }
 
-function toPoll(row: PollRow) {
+function toSlotMinutes(value: number): SlotMinutes {
+  return value === 15 || value === 60 ? value : 30;
+}
+
+function toPoll(row: PollRow): PollInfo {
   return {
     title: row.title,
     startDate: row.start_date,
     endDate: row.end_date,
-    earliestMinute: row.earliest_minute,
-    latestMinute: row.latest_minute,
+    earliestMinute: row.day_start_hour * 60,
+    latestMinute: row.day_end_hour * 60,
+    slotMinutes: toSlotMinutes(row.slot_minutes),
     timeZone: row.time_zone,
     closesAt: row.closes_at,
+    closedAt: row.closed_at,
     isClosed: row.is_closed,
     teamName: row.team_name,
+    invited: Number(row.invited),
+    responded: Number(row.responded),
   };
+}
+
+function toAnswers(rows: AnswerRow[] | null | undefined): PollAnswer[] {
+  return (rows ?? []).map((row) => ({
+    memberId: row.member_id,
+    displayName: row.display_name,
+    title: row.title,
+    isRequired: row.is_required,
+    inviteToken: row.invite_token,
+    respondedAt: row.responded_at,
+    ranges: toRanges(row.ranges),
+  }));
 }
 
 export async function loadMyTeam(): Promise<MyTeam | null> {
@@ -157,18 +212,39 @@ export async function loadInvitePoll(inviteToken: string): Promise<InvitePoll | 
 
   const row = data as {
     poll: PollRow;
-    invitee: { display_name: string; title: string | null };
+    invitee: { display_name: string; title: string | null; is_required: boolean };
     responded_at: string | null;
     ranges: RangeRow[];
     saved_windows: WindowRow[];
+    waiting: string[];
   };
   return {
     poll: toPoll(row.poll),
-    invitee: { displayName: row.invitee.display_name, title: row.invitee.title },
+    invitee: {
+      displayName: row.invitee.display_name,
+      title: row.invitee.title,
+      isRequired: row.invitee.is_required,
+    },
     respondedAt: row.responded_at,
     ranges: toRanges(row.ranges),
     savedWindows: windowsFromRows(row.saved_windows),
+    waiting: row.waiting ?? [],
   };
+}
+
+/** Everyone's answers, for someone the poll asked ("View Results"). */
+export async function loadInviteResults(inviteToken: string): Promise<InviteResults | null> {
+  if (!looksLikeId(inviteToken)) return null;
+  const { data, error } = await getSupabase().rpc("get_poll_results_for_invitee", {
+    p_invite_token: inviteToken,
+  });
+  if (error || !data) {
+    if (error && !error.message.includes("Poll not found")) console.error("Failed to load poll results:", error);
+    return null;
+  }
+
+  const row = data as { poll: PollRow; invitees: AnswerRow[] };
+  return { poll: toPoll(row.poll), invitees: toAnswers(row.invitees) };
 }
 
 export async function loadPollStatus(eventId: string, organizerToken: string): Promise<PollStatus | null> {
@@ -182,26 +258,9 @@ export async function loadPollStatus(eventId: string, organizerToken: string): P
     return null;
   }
 
-  const row = data as {
-    poll: PollRow & { id: string; closed_at: string | null };
-    invitees: {
-      member_id: string;
-      display_name: string;
-      title: string | null;
-      invite_token: string;
-      responded_at: string | null;
-      ranges: RangeRow[];
-    }[];
-  };
+  const row = data as { poll: PollRow & { id: string }; invitees: AnswerRow[] };
   return {
-    poll: { ...toPoll(row.poll), id: row.poll.id, closedAt: row.poll.closed_at },
-    invitees: row.invitees.map((invitee) => ({
-      memberId: invitee.member_id,
-      displayName: invitee.display_name,
-      title: invitee.title,
-      inviteToken: invitee.invite_token,
-      respondedAt: invitee.responded_at,
-      ranges: toRanges(invitee.ranges),
-    })),
+    poll: { ...toPoll(row.poll), id: row.poll.id },
+    invitees: toAnswers(row.invitees),
   };
 }

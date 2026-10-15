@@ -1,9 +1,16 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import type { AvailabilityInputResult } from "@/components/availability/AvailabilityInput";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getSupabase } from "@/lib/supabase/client";
-import { validateWindows, windowsToRows, type Weekday, type WeeklyWindow } from "@/lib/availability/weekly";
+import {
+  formatHours,
+  totalMinutes,
+  validateWindows,
+  windowsToRows,
+  type Weekday,
+  type WeeklyWindow,
+} from "@/lib/availability/weekly";
 
 /**
  * PB-02: save the signed-in member's weekly availability.
@@ -12,8 +19,6 @@ import { validateWindows, windowsToRows, type Weekday, type WeeklyWindow } from 
  * form: it re-checks the windows, and save_my_availability checks them again
  * along with the member token (migration 006).
  */
-
-export type SaveResult = { ok: false; message: string } | null;
 
 /** Messages raised by migration 006 that are safe and useful to show. */
 const KNOWN_ERRORS = [
@@ -44,7 +49,10 @@ function readWindows(raw: FormDataEntryValue | null): WeeklyWindow[] | null {
   return windows;
 }
 
-export async function saveAvailability(_previous: SaveResult, formData: FormData): Promise<SaveResult> {
+export async function saveAvailability(
+  _previous: AvailabilityInputResult,
+  formData: FormData,
+): Promise<AvailabilityInputResult> {
   const windows = readWindows(formData.get("windows"));
   if (!windows) return { ok: false, message: "That didn't save. Try again." };
 
@@ -64,5 +72,14 @@ export async function saveAvailability(_previous: SaveResult, formData: FormData
     return { ok: false, message: known ? `${error.message}.` : "That didn't save. Try again." };
   }
 
-  redirect("/availability");
+  return {
+    ok: true,
+    title: "Availability saved",
+    body:
+      windows.length > 0
+        ? `${formatHours(totalMinutes(windows))} hours a week saved. Polls and booking links fill themselves in from these, and you can change them any time.`
+        : "Your saved hours are cleared. Add some any time and polls will fill themselves in from them.",
+    secondary: { label: "Back to Dashboard", href: "/dashboard" },
+    primary: { label: "Back to Availability", href: "/availability" },
+  };
 }

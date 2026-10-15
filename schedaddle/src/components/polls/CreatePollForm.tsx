@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type ReactNode } from "react";
 import type { CreatePollResult } from "@/app/(app)/availability/polls/new/actions";
+import SuccessModal from "@/components/app/SuccessModal";
 import { formatMinute } from "@/lib/availability/weekly";
 import type { TeamMember } from "@/lib/polls/poll-data";
 
@@ -10,12 +12,27 @@ type Action = (previous: CreatePollResult, formData: FormData) => Promise<Create
 
 type Option = { value: string; label: string };
 
-const inputClass =
-  "w-full rounded-[8px] border border-line bg-white px-[14px] py-[10px] text-[15px] text-ink disabled:bg-surface-subtle";
-const labelClass = "text-[14px] font-medium text-ink";
-const cardClass = "rounded-[16px] bg-surface-card p-[24px]";
+const SECTION =
+  "flex flex-col gap-[16px] rounded-[12px] bg-[#f4f8f5] px-[26px] py-[24px] shadow-[0px_1px_3px_1px_rgba(20,32,26,0.04),0px_1px_2px_0px_rgba(20,32,26,0.06)]";
+const FIELD = "flex min-w-0 flex-1 flex-col gap-[7px]";
+const LABEL = "text-[13px] font-medium text-[#1a1d29]";
+const CONTROL =
+  "w-full appearance-none rounded-[8px] border border-[#dce5df] bg-white px-[14px] py-[12px] text-[14px] text-[#1a1d29] disabled:text-[#1a1d29]";
 
-const HOURS = Array.from({ length: 25 }, (_, hour) => ({ value: String(hour * 60), label: formatMinute(hour * 60) }));
+/** Whole hours, as 009's create_poll takes them. */
+const HOURS = Array.from({ length: 25 }, (_, hour) => ({
+  value: String(hour),
+  label: hour === 24 ? "Midnight" : formatMinute(hour * 60),
+}));
+
+/** Deadline times, every half hour. */
+const TIMES = Array.from({ length: 48 }, (_, index) => {
+  const minute = index * 30;
+  return {
+    value: `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`,
+    label: formatMinute(minute),
+  };
+});
 
 function initials(name: string): string {
   return name
@@ -26,11 +43,29 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
+/** A select drawn like the Figma's: value on the left, chevron on the right. */
+function Select({ children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { children: ReactNode }) {
+  return (
+    <div className="relative">
+      <select {...props} className={`${CONTROL} pr-[36px]`}>
+        {children}
+      </select>
+      <Image
+        src="/figma/icon-chevron-down.svg"
+        alt=""
+        width={14}
+        height={14}
+        className="pointer-events-none absolute top-1/2 right-[14px] -translate-y-1/2"
+      />
+    </div>
+  );
+}
+
 /**
- * PB-04 AC 1 (Figma "Create Poll", "Poll Sent"). Asks teammates when they
- * are free during one week. Required/Optional weighting and reminder emails
- * from the design aren't in Sprint 1's acceptance criteria, so they're left
- * out for now.
+ * PB-04 AC 1 (Figma "Create Poll" 438:2, "Poll Sent" 578:3). Asks teammates
+ * when they are free during one week. Required people count double towards
+ * the best time on Results. Reminder emails need email, which isn't set up,
+ * so that switch is shown off.
  */
 export default function CreatePollForm({
   teamName,
@@ -51,9 +86,10 @@ export default function CreatePollForm({
   action: Action;
 }) {
   const [week, setWeek] = useState(weeks[0]?.value ?? "");
-  const [earliest, setEarliest] = useState(String(8 * 60));
-  const [latest, setLatest] = useState(String(18 * 60));
+  const [earliest, setEarliest] = useState("8");
+  const [latest, setLatest] = useState("18");
   const [asked, setAsked] = useState<Set<string>>(() => new Set(members.map((member) => member.id)));
+  const [required, setRequired] = useState<Set<string>>(new Set());
 
   // Close by the Friday before the polled week, or today if that has passed.
   const weekIndex = days.findIndex((day) => day.value === week);
@@ -71,13 +107,11 @@ export default function CreatePollForm({
         ? "Choose at least one person to ask."
         : null;
 
-  function toggle(id: string) {
-    setAsked((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  function toggle(set: Set<string>, id: string): Set<string> {
+    const next = new Set(set);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
   }
 
   return (
@@ -89,36 +123,31 @@ export default function CreatePollForm({
           event.preventDefault();
           if (problem) return;
           const formData = new FormData(event.currentTarget);
+          for (const id of required) if (asked.has(id)) formData.append("required", id);
           startTransition(() => submit(formData));
         }}
-        className="flex flex-col gap-[24px]"
+        className="flex flex-col gap-[22px]"
       >
-        <section aria-labelledby="poll-basics" className={cardClass}>
-          <h2 id="poll-basics" className="text-[20px] leading-[28px] font-semibold text-ink">
+        <section aria-labelledby="poll-basics" className={SECTION}>
+          <h2 id="poll-basics" className="text-[18px] font-semibold text-[#1a1d29]">
             Poll Basics
           </h2>
-          <div className="mt-[16px] grid gap-[16px] md:grid-cols-2">
-            <label className="flex flex-col gap-[8px]">
-              <span className={labelClass}>Poll name</span>
-              <input
-                name="title"
-                required
-                maxLength={100}
-                defaultValue={defaultTitle}
-                className={inputClass}
-              />
+          <div className="flex flex-col gap-[16px] md:flex-row">
+            <label className={FIELD}>
+              <span className={LABEL}>Poll name</span>
+              <input name="title" required maxLength={100} defaultValue={defaultTitle} className={CONTROL} />
             </label>
-            <label className="flex flex-col gap-[8px]">
-              <span className={labelClass}>Team</span>
-              <select disabled className={inputClass} value={teamName}>
+            <label className={FIELD}>
+              <span className={LABEL}>Team</span>
+              <Select disabled value={teamName}>
                 <option value={teamName}>{teamName}</option>
-              </select>
+              </Select>
             </label>
           </div>
-          <div className="mt-[16px] grid gap-[16px] md:grid-cols-3">
-            <label className="flex flex-col gap-[8px]">
-              <span className={labelClass}>Week to poll</span>
-              <select
+          <div className="flex flex-col gap-[16px] md:flex-row">
+            <label className={FIELD}>
+              <span className={LABEL}>Week to poll</span>
+              <Select
                 name="week"
                 value={week}
                 onChange={(event) => {
@@ -126,108 +155,145 @@ export default function CreatePollForm({
                   const index = days.findIndex((day) => day.value === event.target.value);
                   setClosesOn(days[index - 3]?.value ?? days[0]?.value ?? "");
                 }}
-                className={inputClass}
               >
                 {weeks.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
-            <label className="flex flex-col gap-[8px]">
-              <span className={labelClass}>Earliest time</span>
-              <select name="earliest" value={earliest} onChange={(e) => setEarliest(e.target.value)} className={inputClass}>
+            <label className={FIELD}>
+              <span className={LABEL}>Earliest time</span>
+              <Select name="earliest" value={earliest} onChange={(e) => setEarliest(e.target.value)}>
                 {HOURS.slice(0, 24).map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
-            <label className="flex flex-col gap-[8px]">
-              <span className={labelClass}>Latest time</span>
-              <select name="latest" value={latest} onChange={(e) => setLatest(e.target.value)} className={inputClass}>
+            <label className={FIELD}>
+              <span className={LABEL}>Latest time</span>
+              <Select name="latest" value={latest} onChange={(e) => setLatest(e.target.value)}>
                 {HOURS.slice(1).map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.value === "1440" ? "Midnight" : option.label}
+                    {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </div>
         </section>
 
-        <section aria-labelledby="who-to-ask" className={cardClass}>
-          <h2 id="who-to-ask" className="text-[20px] leading-[28px] font-semibold text-ink">
-            Who to Ask
-          </h2>
-          <p className="mt-[2px] text-[14px] text-ink-muted">Everyone checked gets their own link to answer.</p>
+        <section aria-labelledby="who-to-ask" className={SECTION}>
+          <div className="flex flex-col gap-[3px]">
+            <h2 id="who-to-ask" className="text-[18px] font-semibold text-[#1a1d29]">
+              Who to Ask
+            </h2>
+            <p className="text-[13px] text-[#676e7c]">
+              Mark someone Required and their availability is weighted more heavily in the result.
+            </p>
+          </div>
           {members.length === 0 ? (
-            <p className="mt-[16px] text-[14px] text-ink-muted">Nobody else is on {teamName} yet.</p>
+            <p className="border-t border-[#dce5df] pt-[12px] text-[14px] text-[#676e7c]">
+              Nobody else is on {teamName} yet.
+            </p>
           ) : (
-            <ul className="mt-[12px] divide-y divide-line border-t border-line">
-              {members.map((member) => (
-                <li key={member.id}>
-                  <label className="flex cursor-pointer items-center gap-[12px] py-[12px]">
+            <ul className="flex flex-col gap-[12px]">
+              {members.map((member) => {
+                const isAsked = asked.has(member.id);
+                const isRequired = required.has(member.id);
+                return (
+                  <li key={member.id} className="flex items-center gap-[12px] border-t border-[#dce5df] pt-[12px]">
                     <input
                       type="checkbox"
                       name="invitee"
                       value={member.id}
-                      checked={asked.has(member.id)}
-                      onChange={() => toggle(member.id)}
-                      className="size-[18px] accent-[#2f7d4f]"
+                      checked={isAsked}
+                      onChange={() => setAsked((current) => toggle(current, member.id))}
+                      aria-label={`Ask ${member.displayName}`}
+                      className="size-[18px] shrink-0 cursor-pointer appearance-none rounded-[5px] border-[1.4px] border-[#dce5df] bg-white checked:border-[#2f7d4f] checked:bg-[#2f7d4f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2f7d4f]"
                     />
                     <span
                       aria-hidden="true"
-                      className="flex size-[30px] shrink-0 items-center justify-center rounded-[999px] bg-brand text-[11px] font-semibold text-white"
+                      className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-[#2f7d4f] text-[11px] font-semibold text-white"
                     >
                       {initials(member.displayName)}
                     </span>
-                    <span className="flex flex-col">
-                      <span className="text-[15px] font-medium text-ink">{member.displayName}</span>
-                      {member.title && <span className="text-[13px] text-ink-muted">{member.title}</span>}
+                    <span className="flex min-w-0 flex-1 flex-col gap-px">
+                      <span className="text-[15px] font-medium text-[#1a1d29]">{member.displayName}</span>
+                      {member.title && <span className="text-[12px] text-[#676e7c]">{member.title}</span>}
                     </span>
-                  </label>
-                </li>
-              ))}
+                    <button
+                      type="button"
+                      aria-pressed={isRequired}
+                      disabled={!isAsked}
+                      onClick={() => setRequired((current) => toggle(current, member.id))}
+                      aria-label={`${member.displayName}: ${isRequired ? "required" : "optional"}. Change.`}
+                      className={`shrink-0 rounded-full px-[11px] py-[5px] text-[12px] font-medium disabled:opacity-50 ${
+                        isRequired ? "bg-[#dcefe3] text-[#1f5637]" : "bg-[#edf2ef] text-[#55635a]"
+                      }`}
+                    >
+                      {isRequired ? "Required" : "Optional"}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
 
-        <section aria-labelledby="response-deadline" className={cardClass}>
-          <h2 id="response-deadline" className="text-[20px] leading-[28px] font-semibold text-ink">
-            Response Deadline
-          </h2>
-          <p className="mt-[2px] text-[14px] text-ink-muted">
-            The poll closes automatically. You can also close it early from the poll page.
-          </p>
-          <div className="mt-[16px] grid gap-[16px] md:grid-cols-3">
-            <label className="flex flex-col gap-[8px]">
-              <span className={labelClass}>Closes on</span>
-              <select name="closesOn" value={closesOn} onChange={(e) => setClosesOn(e.target.value)} className={inputClass}>
+        <section aria-labelledby="response-deadline" className={SECTION}>
+          <div className="flex flex-col gap-[3px]">
+            <h2 id="response-deadline" className="text-[18px] font-semibold text-[#1a1d29]">
+              Response Deadline
+            </h2>
+            <p className="text-[13px] text-[#676e7c]">
+              The poll closes automatically and we surface the best time from whoever replied.
+            </p>
+          </div>
+          <div className="flex flex-col gap-[16px] md:flex-row md:items-end">
+            <label className={FIELD}>
+              <span className={LABEL}>Closes on</span>
+              <Select name="closesOn" value={closesOn} onChange={(e) => setClosesOn(e.target.value)}>
                 {closeOptions.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
-            <label className="flex flex-col gap-[8px]">
-              <span className={labelClass}>At</span>
-              <input
-                type="time"
-                name="closesAt"
-                required
-                value={closesAt}
-                onChange={(e) => setClosesAt(e.target.value)}
-                className={inputClass}
-              />
+            <label className={FIELD}>
+              <span className={LABEL}>At</span>
+              <Select name="closesAt" value={closesAt} onChange={(e) => setClosesAt(e.target.value)}>
+                {TIMES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
             </label>
+            <div className="flex min-w-0 flex-1 items-center gap-[12px] pb-[6px]">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={false}
+                aria-labelledby="remind-label"
+                disabled
+                title="Reminder emails aren't set up yet"
+                className="flex h-[24px] w-[42px] shrink-0 cursor-not-allowed items-center justify-start rounded-[12px] bg-[#dce5df] px-[3px]"
+              >
+                <span className="size-[18px] rounded-full bg-white" />
+              </button>
+              <span id="remind-label" className="text-[13px] text-[#676e7c]">
+                Remind non-responders a day before
+              </span>
+            </div>
           </div>
         </section>
 
-        <div className="flex flex-wrap items-center justify-end gap-[12px]">
+        <div className="flex flex-wrap items-center justify-end gap-[12px] pt-[4px]">
           <div aria-live="polite" className="mr-auto min-h-[20px] text-[14px]">
             {problem ? (
               <p className="text-[#8a1c1c]">{problem}</p>
@@ -239,59 +305,28 @@ export default function CreatePollForm({
           </div>
           <Link
             href="/availability"
-            className="rounded-[10px] border border-line bg-white px-[20px] py-[11px] text-[15px] font-medium text-ink"
+            className="rounded-[8px] border border-[#dce5df] bg-white px-[22px] py-[13px] text-[14px] font-medium text-[#1a1d29] hover:bg-[#f8faf8]"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={saving || Boolean(problem)}
-            className="rounded-[10px] bg-brand px-[22px] py-[11px] text-[15px] font-semibold text-white hover:bg-brand-strong disabled:opacity-50"
+            className="rounded-[8px] bg-[#2f7d4f] px-[22px] py-[13px] text-[14px] font-medium text-white hover:bg-[#24603c] disabled:opacity-50"
           >
-            {saving ? "Sending…" : "Create & Send Poll"}
+            {saving ? "Sending..." : "Create & Send Poll"}
           </button>
         </div>
       </form>
 
       {result?.ok && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1a1d29]/45 px-[16px]">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="poll-sent-heading"
-            className="flex w-full max-w-[480px] flex-col items-center gap-[16px] rounded-[16px] bg-white px-[32px] py-[40px] text-center shadow-lg"
-          >
-            <span
-              aria-hidden="true"
-              className="flex size-[62px] items-center justify-center rounded-[999px] bg-brand-subtle text-[26px] text-brand"
-            >
-              ✓
-            </span>
-            <h2 id="poll-sent-heading" className="text-[24px] font-semibold text-ink">
-              Poll sent to {result.teamName}
-            </h2>
-            <p className="text-[14px] text-ink-muted">
-              {result.asked} {result.asked === 1 ? "teammate was" : "teammates were"} asked. The poll closes{" "}
-              {result.closesLabel}. Copy each person&apos;s link from the poll page to send it to them.
-            </p>
-            <p className="rounded-[10px] bg-surface-card px-[18px] py-[10px] text-[14px] text-ink">{result.weekLabel}</p>
-            <div className="flex gap-[12px]">
-              <Link
-                href="/availability"
-                className="rounded-[10px] border border-line bg-white px-[20px] py-[10px] text-[15px] font-medium text-ink"
-              >
-                Back to Availability
-              </Link>
-              <Link
-                href={`/availability/polls/${result.eventId}/${result.organizerToken}`}
-                autoFocus
-                className="rounded-[10px] bg-brand px-[20px] py-[10px] text-[15px] font-semibold text-white hover:bg-brand-strong"
-              >
-                View Poll
-              </Link>
-            </div>
-          </div>
-        </div>
+        <SuccessModal
+          title={`Poll sent to ${result.teamName}`}
+          body={`${result.asked} ${result.asked === 1 ? "teammate was" : "teammates were"} asked. The poll closes ${result.closesLabel}, and the best time surfaces as soon as everyone replies. Send each person their link from the poll page.`}
+          recap={result.weekLabel}
+          secondary={{ label: "Back to Availability", href: "/availability" }}
+          primary={{ label: "View Poll", href: `/availability/polls/${result.eventId}/${result.organizerToken}` }}
+        />
       )}
     </>
   );
