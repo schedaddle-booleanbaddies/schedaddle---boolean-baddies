@@ -3,9 +3,11 @@ import Link from "next/link";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
 import LoadError from "@/components/availability/LoadError";
+import TeamPollsCard from "@/components/availability/TeamPollsCard";
 import WidgetSlot from "@/components/dashboard/WidgetSlot";
 import { loadMyAvailability } from "@/lib/availability/availability-data";
 import { formatHours, summarize, totalMinutes } from "@/lib/availability/weekly";
+import { loadTeamPolls } from "@/lib/polls/poll-data";
 
 export const metadata: Metadata = { title: "Availability" };
 
@@ -15,11 +17,11 @@ export const metadata: Metadata = { title: "Availability" };
  * PB-02: your saved hours, reloaded on every visit (AC 2). The two cards
  * below are where those hours get reused:
  *
- *   Team Polls      PB-04   (slot until PB-04 lands)
+ *   Team Polls      PB-04
  *   Booking Links   PB-09   (slot for Kimberly)
  */
 export default async function AvailabilityPage() {
-  const availability = await loadMyAvailability();
+  const [availability, polls] = await Promise.all([loadMyAvailability(), loadTeamPolls()]);
   const hasWindows = Boolean(availability && availability.windows.length > 0);
 
   return (
@@ -77,12 +79,7 @@ export default async function AvailabilityPage() {
       </div>
 
       <div className="mt-[24px] grid gap-[24px] lg:grid-cols-2">
-        <WidgetSlot
-          title="Team Polls"
-          figmaNode="Availability Overview"
-          story="PB-04"
-          contains="Ask a group when they are free. Each poll with how many have responded, open or closed, and a New Poll button."
-        />
+        <TeamPollsCard polls={polls} timeZone={availability?.team.timeZone ?? "UTC"} />
         <WidgetSlot
           title="Booking Links"
           figmaNode="Availability Overview"
