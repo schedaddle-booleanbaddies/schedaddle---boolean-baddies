@@ -17,7 +17,8 @@ export function OutputTag({ children }: { children: string }) {
 /**
  * Team Polls on the Availability Overview (Figma 474:17). PB-04: each poll
  * with how many have answered (AC 2) and whether it is still open (AC 3).
- * Polls you created open their Results page.
+ * Polls you created open their Results page; polls you were asked to answer
+ * open your own invite link, so a sent poll reaches you here (AC 1).
  *
  * Send Reminder needs email, which isn't set up yet, so it's disabled.
  */
@@ -40,9 +41,18 @@ export default function TeamPollsCard({ polls, timeZone }: { polls: PollSummary[
         <ul className="flex w-full flex-col gap-[14px]">
           {polls.map((poll) => {
             const closes = DateTime.fromISO(poll.closesAt, { zone: timeZone });
+            const askedMe = !poll.organizerToken && poll.myInviteToken;
             const detail = `${poll.responded} of ${poll.invited} responded · ${
               poll.isClosed ? "closed" : `closes ${closes.toFormat("cccc HH:mm")}`
-            }`;
+            }${askedMe && !poll.isClosed ? (poll.iResponded ? " · you answered" : " · waiting on you") : ""}`;
+            // Organizers open Results; people asked open their own invite link.
+            const href = poll.organizerToken
+              ? `/availability/polls/${poll.id}/${poll.organizerToken}`
+              : poll.myInviteToken
+                ? poll.isClosed
+                  ? `/poll/${poll.myInviteToken}/results`
+                  : `/poll/${poll.myInviteToken}`
+                : null;
             const body = (
               <>
                 <span className="flex min-w-0 flex-1 flex-col gap-[2px] text-left">
@@ -60,9 +70,14 @@ export default function TeamPollsCard({ polls, timeZone }: { polls: PollSummary[
             );
             return (
               <li key={poll.id} className="border-t border-[#dce5df] pt-[12px]">
-                {poll.organizerToken ? (
+                {href ? (
                   <Link
-                    href={`/availability/polls/${poll.id}/${poll.organizerToken}`}
+                    href={href}
+                    aria-label={
+                      askedMe && !poll.isClosed
+                        ? `${poll.iResponded ? "Change your answer to" : "Answer"} ${poll.title}`
+                        : undefined
+                    }
                     className="flex items-center gap-[12px] rounded-[6px] hover:bg-[#edf4ef]"
                   >
                     {body}

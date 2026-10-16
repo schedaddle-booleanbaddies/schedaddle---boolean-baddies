@@ -2,7 +2,7 @@
 
 import { DateTime } from "luxon";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { loadMyTeam } from "@/lib/polls/poll-data";
+import { loadMyTeam, loadPollStatus } from "@/lib/polls/poll-data";
 import { looksLikeId } from "@/lib/scheduling/schedule-data";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -14,6 +14,10 @@ import { getSupabase } from "@/lib/supabase/client";
  * token and that everyone asked is on the team (migrations 007 and 009).
  * Poll hours are whole hours, as the event's day_start_hour and
  * day_end_hour (008).
+ *
+ * Email isn't set up, so "sent" means the organizer gets every invitee's
+ * private link to pass on, and invitees also find the poll on their own
+ * Availability Overview (010).
  */
 
 export type CreatePollResult =
@@ -26,6 +30,8 @@ export type CreatePollResult =
       asked: number;
       weekLabel: string;
       closesLabel: string;
+      /** Each invitee's private poll link, to send them. */
+      links: { name: string; path: string }[];
     }
   | null;
 
@@ -102,6 +108,12 @@ export async function createPoll(_previous: CreatePollResult, formData: FormData
   }
 
   const created = data as { event_id: string; organizer_token: string };
+  // If this fails the poll still exists; its links are on the poll page too.
+  const status = await loadPollStatus(created.event_id, created.organizer_token);
+  const links = (status?.invitees ?? []).flatMap((invitee) =>
+    invitee.inviteToken ? [{ name: invitee.displayName, path: `/poll/${invitee.inviteToken}` }] : []
+  );
+
   return {
     ok: true,
     eventId: created.event_id,
@@ -113,5 +125,6 @@ export async function createPoll(_previous: CreatePollResult, formData: FormData
       .plus({ days: 6 })
       .toFormat("ccc d")}`,
     closesLabel: closesAt.toFormat("cccc d MMMM 'at' HH:mm"),
+    links,
   };
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState, type ReactNode } from "react";
 import type { CreatePollResult } from "@/app/(app)/availability/polls/new/actions";
 import SuccessModal from "@/components/app/SuccessModal";
+import InviteLinks from "@/components/polls/InviteLinks";
 import { formatMinute } from "@/lib/availability/weekly";
 import type { TeamMember } from "@/lib/polls/poll-data";
 
@@ -322,11 +323,13 @@ export default function CreatePollForm({
       {result?.ok && (
         <SuccessModal
           title={`Poll sent to ${result.teamName}`}
-          body={`${result.asked} ${result.asked === 1 ? "teammate was" : "teammates were"} asked. The poll closes ${result.closesLabel}, and the best time surfaces as soon as everyone replies. Send each person their link from the poll page.`}
+          body={`${result.asked} ${result.asked === 1 ? "teammate was" : "teammates were"} asked. The poll closes ${result.closesLabel}, and the best time surfaces as soon as everyone replies. They'll also find it on their Availability page.`}
           recap={result.weekLabel}
           secondary={{ label: "Back to Availability", href: "/availability" }}
           primary={{ label: "View Poll", href: `/availability/polls/${result.eventId}/${result.organizerToken}` }}
-        />
+        >
+          <InviteLinks links={result.links} />
+        </SuccessModal>
       )}
     </>
   );
