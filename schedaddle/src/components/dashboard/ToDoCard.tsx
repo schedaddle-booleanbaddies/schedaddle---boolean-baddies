@@ -4,7 +4,7 @@ export default function ToDoCard() {
     [false, "Approve next week’s schedule"],
     [false, "Reply to Jordan's availability poll"],
     [false, "Add New Shift for Thursday"],
-    [true, "Meeting w/ Marcus @ Downtown 2pm"],
+    [true, "Meeting w/ Marcus @ Downtown 14:00"],
   ] as const;
 
   return (

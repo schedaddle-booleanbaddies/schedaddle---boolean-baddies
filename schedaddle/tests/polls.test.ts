@@ -61,7 +61,7 @@ describe("validatePollRanges", () => {
   });
 
   it("rejects times outside the poll's hours", () => {
-    expect(validatePollRanges([range("2026-10-20", "07:00", "09:00")], poll)).toMatch(/between 8:00 AM and 6:00 PM/);
+    expect(validatePollRanges([range("2026-10-20", "07:00", "09:00")], poll)).toMatch(/between 08:00 and 18:00/);
     expect(validatePollRanges([range("2026-10-20", "17:00", "19:00")], poll)).toMatch(/between/);
   });
 

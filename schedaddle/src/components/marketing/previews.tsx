@@ -122,8 +122,8 @@ export function SwapPreview() {
 
       <div className="flex w-full items-center gap-[10px]">
         {[
-          { who: "Maya’s shift", when: "Tue 21 · 9a–1p" },
-          { who: "Your shift", when: "Thu 23 · 2p–6p" },
+          { who: "Maya’s shift", when: "Tue 21 · 09:00–13:00" },
+          { who: "Your shift", when: "Thu 23 · 14:00–18:00" },
         ].map((s, i) => (
           <div key={s.who} className="contents">
             {i === 1 && (
@@ -166,7 +166,7 @@ export function AnnouncementPreview() {
       </div>
 
       <p className="w-full text-[14px] leading-[20px] text-[#1a1d29]">
-        Closing early Friday for inventory. Last shift ends at 6pm, so please
+        Closing early Friday for inventory. Last shift ends at 18:00, so please
         plan pickups and closing tasks around it. Thanks all!
       </p>
 

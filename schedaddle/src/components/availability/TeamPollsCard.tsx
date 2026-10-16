@@ -41,7 +41,7 @@ export default function TeamPollsCard({ polls, timeZone }: { polls: PollSummary[
           {polls.map((poll) => {
             const closes = DateTime.fromISO(poll.closesAt, { zone: timeZone });
             const detail = `${poll.responded} of ${poll.invited} responded · ${
-              poll.isClosed ? "closed" : `closes ${closes.toFormat("cccc h:mm a")}`
+              poll.isClosed ? "closed" : `closes ${closes.toFormat("cccc HH:mm")}`
             }`;
             const body = (
               <>

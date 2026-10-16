@@ -68,7 +68,7 @@ describe("typed entry (PB-11)", () => {
 
   it("rejects an overlap and names the block it hits (AC 3)", () => {
     expect(validateBlock(grid, marked, { day: 0, start: 5, end: 8 })).toBe(
-      "That overlaps 9:00 AM – 11:00 AM, which you already marked. Change the times so they don't overlap."
+      "That overlaps 09:00 – 11:00, which you already marked. Change the times so they don't overlap."
     );
   });
 

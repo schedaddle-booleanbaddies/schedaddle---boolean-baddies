@@ -42,10 +42,10 @@ describe("reading time inputs", () => {
   });
 
   it("formats minutes for people", () => {
-    expect(formatMinute(0)).toBe("12:00 AM");
-    expect(formatMinute(570)).toBe("9:30 AM");
-    expect(formatMinute(780)).toBe("1:00 PM");
-    expect(formatMinute(1440)).toBe("12:00 AM");
+    expect(formatMinute(0)).toBe("00:00");
+    expect(formatMinute(570)).toBe("09:30");
+    expect(formatMinute(780)).toBe("13:00");
+    expect(formatMinute(1440)).toBe("00:00");
   });
 });
 

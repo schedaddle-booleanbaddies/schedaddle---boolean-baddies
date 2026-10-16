@@ -112,6 +112,6 @@ export async function createPoll(_previous: CreatePollResult, formData: FormData
     weekLabel: `Week of ${weekStart.toFormat("d MMMM")} · ${weekStart.toFormat("ccc d")} to ${weekStart
       .plus({ days: 6 })
       .toFormat("ccc d")}`,
-    closesLabel: closesAt.toFormat("cccc d MMMM 'at' h:mm a"),
+    closesLabel: closesAt.toFormat("cccc d MMMM 'at' HH:mm"),
   };
 }

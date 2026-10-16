@@ -116,16 +116,16 @@ export function zoneName(bounds: PollBounds): string {
   return DateTime.fromISO(bounds.startDate, { zone: bounds.timeZone }).offsetNameLong ?? bounds.timeZone;
 }
 
-/** "Friday 17 April, 5:00 PM" in the team's zone. */
+/** "Friday 17 April, 17:00" in the team's zone. */
 export function formatDeadline(iso: string, zone: string): string {
-  return DateTime.fromISO(iso, { zone }).toFormat("cccc d MMMM, h:mm a");
+  return DateTime.fromISO(iso, { zone }).toFormat("cccc d MMMM, HH:mm");
 }
 
-/** "Tue 20 Oct, 9:00 AM – 12:00 PM" in the team's zone. */
+/** "Tue 20 Oct, 09:00 – 12:00" in the team's zone. */
 export function formatRange(range: TimeRange, zone: string): string {
   const start = DateTime.fromJSDate(range.start, { zone });
   const end = DateTime.fromJSDate(range.end, { zone });
-  return `${start.toFormat("ccc d MMM, h:mm a")} – ${end.toFormat("h:mm a")}`;
+  return `${start.toFormat("ccc d MMM, HH:mm")} – ${end.toFormat("HH:mm")}`;
 }
 
 /**

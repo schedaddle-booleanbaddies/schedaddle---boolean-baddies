@@ -16,14 +16,14 @@ export const DAYS = [
   { label: "Sun", date: "26" },
 ] as const;
 
-/** Hero grid runs 8a–5p (node 504:11). */
+/** Hero grid runs 08:00–17:00 (node 504:11). */
 export const HERO_TIMES = [
-  "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p", "5p",
+  "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00",
 ] as const;
 
-/** Poll-preview grid runs 8a–3p only (node 680:6). */
+/** Poll-preview grid runs 08:00–15:00 only (node 680:6). */
 export const PREVIEW_TIMES = [
-  "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p",
+  "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00",
 ] as const;
 
 /** Marked day indices per row. Hero totals 16 — the "16 hours marked" label. */

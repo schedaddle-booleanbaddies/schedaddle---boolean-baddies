@@ -1,8 +1,8 @@
 /** PB-15 — presentational dashboard data until real queries are available. */
 export default function WeekAtAGlance() {
   const days = [
-    ["Mon", "13", "9–12"], ["Tue", "14", "8–2"], ["Wed", "15", "12–5"],
-    ["Thu", "16", "Off"], ["Fri", "17", "1–6"], ["Sat", "18", "9–1"], ["Sun", "19", "Off"],
+    ["Mon", "13", "09:00–12:00"], ["Tue", "14", "08:00–14:00"], ["Wed", "15", "12:00–17:00"],
+    ["Thu", "16", "Off"], ["Fri", "17", "13:00–18:00"], ["Sat", "18", "09:00–13:00"], ["Sun", "19", "Off"],
   ];
 
   return (
