@@ -79,7 +79,7 @@ export function boundaryMinute(grid: EventGrid, index: number): number {
     : grid.slots[grid.slots.length - 1] + grid.slotMinutes;
 }
 
-/** "9:00 AM – 11:30 AM" */
+/** "09:00 – 11:30" */
 export function describeBlock(grid: EventGrid, block: Block): string {
   return `${clockLabel(boundaryMinute(grid, block.start))} – ${clockLabel(boundaryMinute(grid, block.end))}`;
 }

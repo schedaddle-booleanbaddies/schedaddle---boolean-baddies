@@ -206,18 +206,15 @@ export function scoreAvailability(
   );
 }
 
-/** "8a", "12p", "11:30a": the grid's row labels and short times. */
+/** "08:00", "12:00", "11:30": the grid's row labels and short times. */
 export function shortTimeLabel(minute: number): string {
-  const hour = Math.floor(minute / 60) % 24;
-  const suffix = hour < 12 ? "a" : "p";
-  const clock = hour % 12 === 0 ? 12 : hour % 12;
-  return minute % 60 === 0 ? `${clock}${suffix}` : `${clock}:${String(minute % 60).padStart(2, "0")}${suffix}`;
+  return clockLabel(minute);
 }
 
-/** "8:00 AM", "11:30 AM" */
+/** "08:00", "11:30", "17:00" (24-hour) */
 export function clockLabel(minute: number): string {
   return DateTime.fromObject({ hour: Math.floor(minute / 60) % 24, minute: minute % 60 }).toFormat(
-    "h:mm a"
+    "HH:mm"
   );
 }
 
@@ -243,7 +240,7 @@ export function zoneLabel(timeZone: string): string {
   }
 }
 
-/** "Mon 20 to Fri 24 · 8:00 AM – 6:00 PM · Pacific Time" */
+/** "Mon 20 to Fri 24 · 08:00 – 18:00 · Pacific Time" */
 export function eventSummary(grid: EventGrid, event: GridEvent): string {
   const first = grid.days[0]?.label ?? "";
   const last = grid.days[grid.days.length - 1]?.label ?? "";

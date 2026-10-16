@@ -51,8 +51,9 @@ export function formatDateKeyUTC(key: string) {
 
 export function formatHourUTC(hour: number) {
   return new Date(Date.UTC(2000, 0, 1, hour)).toLocaleTimeString([], {
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
     timeZone: "UTC",
   });
 }

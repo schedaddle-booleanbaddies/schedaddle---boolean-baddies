@@ -67,13 +67,9 @@ export function toClock(minutes: number): string {
   return `${String(hours).padStart(2, "0")}:${String(wrapped % 60).padStart(2, "0")}`;
 }
 
-/** 570 → "9:30 AM", 1440 → "12:00 AM". */
+/** 570 → "09:30", 780 → "13:00", 1440 → "00:00". 24-hour, like the rest of the app. */
 export function formatMinute(minutes: number): string {
-  const wrapped = minutes % MINUTES_PER_DAY;
-  const hours = Math.floor(wrapped / 60);
-  const suffix = hours < 12 ? "AM" : "PM";
-  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
-  return `${hour12}:${String(wrapped % 60).padStart(2, "0")} ${suffix}`;
+  return toClock(minutes);
 }
 
 export function formatWindow(window: WeeklyWindow): string {

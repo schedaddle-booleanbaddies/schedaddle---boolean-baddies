@@ -45,13 +45,13 @@ describe("buildGrid", () => {
       "Fri 24",
     ]);
     expect(grid.slots.map(shortTimeLabel)).toEqual([
-      "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p", "5p",
+      "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00",
     ]);
   });
 
   it("describes the event the way the Figma does", () => {
     expect(eventSummary(grid, event)).toBe(
-      "Mon 20 to Fri 24 · 8:00 AM – 6:00 PM · Pacific Time"
+      "Mon 20 to Fri 24 · 08:00 – 18:00 · Pacific Time"
     );
   });
 
@@ -141,7 +141,7 @@ describe("30-minute slots (PB-12)", () => {
 
   it("has a row every half hour", () => {
     expect(halfHours.slots).toHaveLength(20);
-    expect(halfHours.slots.slice(0, 4).map(shortTimeLabel)).toEqual(["8a", "8:30a", "9a", "9:30a"]);
+    expect(halfHours.slots.slice(0, 4).map(shortTimeLabel)).toEqual(["08:00", "08:30", "09:00", "09:30"]);
   });
 
   it("can mark 11:30 to 1:00", () => {

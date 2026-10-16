@@ -45,7 +45,7 @@ export default function ShiftCard({
   position: string;
   memberId: string | null;
   status: ShiftCheckStatus | "open";
-  /** Why it conflicts, in words, e.g. "Not available 1:00 PM–5:00 PM". */
+  /** Why it conflicts, in words, e.g. "Not available 13:00–17:00". */
   detail: string | null;
   published: boolean;
   /** In an open swap request, so the assignment may change once approved. */
