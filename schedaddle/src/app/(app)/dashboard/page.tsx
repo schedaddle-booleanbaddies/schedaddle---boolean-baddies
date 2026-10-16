@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "Dashboard" };
 /**
  * Dashboard (Figma node 6:2).
  *
- * This is the skeleton: shell, header, greeting, stat tiles and footer are
- * built; the four widgets are placeholders for other people to replace.
+ * Shell, header, greeting, stat tiles and footer are built. The four widgets
+ * show the Figma's sample content until their stories add real data.
  *
  *   This Week at a Glance   PB-15   components/dashboard/WeekAtAGlance.tsx
  *   To Do                   —       components/dashboard/ToDoCard.tsx
@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Dashboard" };
  *   Pending responses       PB-16   components/dashboard/PendingResponses.tsx
  *
  * One widget per file on purpose, so three people can work at once without
- * touching the same file. Replace a whole file; do not wrap WidgetSlot.
+ * touching the same file.
  *
  * To Do and Calendar have no backlog story behind them. They are designed but
  * unplanned work — they need stories writing, or dropping from the screen.
@@ -50,7 +50,8 @@ export default function DashboardPage() {
         <PendingResponses />
       </div>
 
-      <div className="flex-1" />
+      {/* At least the Figma's 24px above the footer, more on tall screens. */}
+      <div className="min-h-[24px] flex-1" />
       <AppFooter />
     </div>
   );

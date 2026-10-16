@@ -244,11 +244,6 @@ export default function ResultsView({ event, people, onSetRequired }: ResultsVie
                     {out ? ", left out of the results" : ""}
                   </span>
                 </button>
-                {!person.responded && (
-                  <span aria-hidden="true" className="shrink-0 text-[11px] text-[#676e7c]">
-                    No reply yet
-                  </span>
-                )}
                 {person.isRequired && (
                   <span className="rounded-full bg-[#dcefe3] px-[8px] py-[2px] text-[11px] font-medium text-[#1f5637]">
                     Required

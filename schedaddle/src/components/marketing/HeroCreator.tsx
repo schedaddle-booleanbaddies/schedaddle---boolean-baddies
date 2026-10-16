@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { DateTime } from "luxon";
-import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useMemo, useState, useSyncExternalStore, type ComponentProps, type FormEvent } from "react";
 import PaintGrid from "@/components/event/PaintGrid";
 import { rememberGuest, rememberOrganizer } from "@/components/event/useGuestIdentity";
 import { buildGrid, hoursLabel, rangesFromCells, type SlotMinutes } from "@/lib/scheduling/event-grid";
@@ -13,7 +13,7 @@ const label = "text-[12px] font-medium text-[#1a1d29]";
 const inputBox =
   "rounded-[8px] border border-[#dce5df] bg-white px-[14px] py-[12px] text-[14px] text-[#1a1d29] placeholder:text-[#676e7c]";
 
-/** The Figma's 8:00 to 18:00, Monday to Friday. */
+/** The Figma's 8:00 to 18:00, Monday to Sunday. */
 const DAY_START_HOUR = 8;
 const DAY_END_HOUR = 18;
 
@@ -34,6 +34,24 @@ const KNOWN_ERRORS = [
 
 const noSubscribe = () => () => {};
 
+/** A select drawn like the Figma's (504:2): no native arrow, the Figma chevron. */
+function Select({ children, ...props }: ComponentProps<"select">) {
+  return (
+    <span className="relative flex">
+      <select {...props} className={`${inputBox} appearance-none pr-[36px] font-medium`}>
+        {children}
+      </select>
+      <Image
+        src="/figma/icon-chevron.svg"
+        alt=""
+        width={13}
+        height={13}
+        className="pointer-events-none absolute top-1/2 right-[14px] size-[13px] -translate-y-1/2"
+      />
+    </span>
+  );
+}
+
 /** The visitor's own zone, so "9:00" means 9:00 where they are. */
 function useTimeZone(): string {
   return useSyncExternalStore(
@@ -43,7 +61,7 @@ function useTimeZone(): string {
   );
 }
 
-/** This week (until it's the weekend) and the five after it, Monday to Friday. */
+/** This week (until it's the weekend) and the five after it, Monday to Sunday. */
 function upcomingWeeks(zone: string) {
   const now = DateTime.now().setZone(zone);
   const first = now.weekday >= 6 ? now.startOf("week").plus({ weeks: 1 }) : now.startOf("week");
@@ -52,7 +70,7 @@ function upcomingWeeks(zone: string) {
     return {
       value: monday.toISODate() ?? "",
       label: `Week of ${monday.toFormat("d MMMM")}`,
-      endDate: monday.plus({ days: 4 }).toISODate() ?? "",
+      endDate: monday.plus({ days: 6 }).toISODate() ?? "",
     };
   });
 }
@@ -194,45 +212,43 @@ export default function HeroCreator() {
         </label>
         <label className="flex flex-col items-start gap-[6px]">
           <span className={label}>Which week?</span>
-          <select
+          <Select
             value={week.value}
             onChange={(e) => {
               setWeekValue(e.target.value);
               setCells(new Set());
             }}
             disabled={creating}
-            className={`${inputBox} font-medium`}
           >
             {weeks.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="flex flex-col items-start gap-[6px]">
           <span className={label}>Slot size</span>
-          <select
+          <Select
             value={slotMinutes}
             onChange={(e) => {
               setSlotMinutes(Number(e.target.value) as SlotMinutes);
               setCells(new Set());
             }}
             disabled={creating}
-            className={`${inputBox} font-medium`}
           >
             {SLOT_SIZES.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
 
       <p className="text-[15px] font-semibold text-[#1a1d29]">Now drag across the times you are free</p>
 
-      <PaintGrid grid={grid} cells={cells} locked={creating} onChange={setCells} onCommit={setCells} />
+      <PaintGrid grid={grid} cells={cells} locked={creating} onChange={setCells} onCommit={setCells} size="hero" />
 
       <p className="w-full text-[12px] font-medium text-[#2f7d4f]">{hoursLabel(cells.size, slotMinutes)} marked</p>
 

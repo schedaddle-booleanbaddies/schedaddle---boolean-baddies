@@ -146,13 +146,21 @@ export default function PaintGrid({
       <div className="mb-[4px] flex w-full items-center gap-[4px]">
         <div className="shrink-0" style={{ width: sizes.timeColumn, height: sizes.dayRow }} />
         {grid.days.map((day) => (
-          <div key={day.key} className="flex min-w-0 flex-1 justify-center">
-            <span
-              className={`whitespace-nowrap ${size === "event" ? "font-medium" : ""} ${labelTone}`}
-              style={{ fontSize: sizes.dayText }}
-            >
-              {day.label}
-            </span>
+          <div key={day.key} className="flex min-w-0 flex-1 flex-col items-center justify-center">
+            {size === "hero" ? (
+              // Figma 504:11: "Mon" over a bold "20".
+              <>
+                <span className={`text-[10px] font-medium ${labelTone}`}>{day.date.toFormat("ccc")}</span>
+                <span className="text-[12px] font-semibold text-[#1a1d29]">{day.date.toFormat("d")}</span>
+              </>
+            ) : (
+              <span
+                className={`whitespace-nowrap ${size === "event" ? "font-medium" : ""} ${labelTone}`}
+                style={{ fontSize: sizes.dayText }}
+              >
+                {day.label}
+              </span>
+            )}
           </div>
         ))}
       </div>

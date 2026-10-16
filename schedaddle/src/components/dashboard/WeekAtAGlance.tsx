@@ -10,7 +10,7 @@ export default function WeekAtAGlance() {
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-baseline gap-3">
           <h2 className="text-xl font-semibold text-ink">This Week at a Glance</h2>
-          <span className="text-sm text-ink-muted">13 — 19 April</span>
+          <span className="text-sm text-ink-muted">13 – 19 April</span>
         </div>
         <span className="text-sm font-medium text-brand-strong">View My Week →</span>
       </div>

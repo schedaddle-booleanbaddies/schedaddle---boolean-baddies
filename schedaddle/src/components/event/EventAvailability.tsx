@@ -112,12 +112,13 @@ function CreatorBanner({ eventId, organizerToken }: { eventId: string; organizer
             {justCreated ? "Link copied - save it somewhere" : "Your event links - save them somewhere"}
           </h2>
           <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[4px]">
-            <p className="font-mono text-[14px] font-medium break-all text-[#6b4e0f]">{shareLink}</p>
-            <CopyButton text={shareLink} label="Copy share link" />
+            {/* Shown without "https://", like the Figma; the copied link has it. */}
+            <p className="font-mono text-[14px] font-medium break-all text-[#6b4e0f]">
+              {shareLink.replace(/^https?:\/\//, "")}
+            </p>
+            <p className="text-[12px] text-[#8f6a14]">Without an account this link is the only way back to your event.</p>
+            <CopyButton text={shareLink} label="Copy link" />
           </div>
-          <p className="text-[12px] text-[#8f6a14]">
-            Send this to everyone. Without an account this link is the only way back to your event.
-          </p>
         </div>
         {/* Accounts (PB-07) and email don't exist yet, so these don't do anything. */}
         <div className="flex shrink-0 items-center gap-[10px]">
