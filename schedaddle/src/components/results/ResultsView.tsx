@@ -1,5 +1,6 @@
 "use client";
 
+import { DateTime } from "luxon";
 import { useMemo, useState, useTransition, type MouseEvent } from "react";
 import HeatMap, { SHADES } from "@/components/event/HeatMap";
 import {
@@ -46,6 +47,18 @@ function initials(name: string): string {
     .join("");
 }
 
+/** "Mon 20 Apr · 09:00–12:00, 13:00–15:00", one line per day, in the event's zone. */
+function describeTimes(ranges: ResultsPerson["ranges"], timeZone: string): string[] {
+  const days = new Map<string, string[]>();
+  for (const range of [...ranges].sort((a, b) => a.start.localeCompare(b.start))) {
+    const start = DateTime.fromISO(range.start, { zone: timeZone });
+    const end = DateTime.fromISO(range.end, { zone: timeZone });
+    const day = start.toFormat("ccc d LLL");
+    days.set(day, [...(days.get(day) ?? []), `${start.toFormat("HH:mm")}–${end.toFormat("HH:mm")}`]);
+  }
+  return [...days].map(([day, times]) => `${day} · ${times.join(", ")}`);
+}
+
 function bestTimeDetail(grid: EventGrid, best: NonNullable<ReturnType<typeof findBestTime>>, total: number) {
   const who =
     best.count >= total
@@ -62,13 +75,15 @@ function bestTimeDetail(grid: EventGrid, best: NonNullable<ReturnType<typeof fin
  * PB-03 Results (Figma 57:2): everyone's availability as a heat map, the
  * best time, and who has responded. Required people count double towards
  * the best time. Right-click a responder (or use their ⋯ button) to set
- * priority or leave them out of the results for now.
+ * priority or leave them out of the results for now. Select a responder's
+ * name to see just their times (PB-01 AC 3).
  */
 export default function ResultsView({ event, people, onSetRequired }: ResultsViewProps) {
   const grid = useMemo(() => buildGrid({ ...event, dayLabel: "ccc" }), [event]);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const [focusKey, setFocusKey] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const counted = useMemo(
@@ -85,6 +100,19 @@ export default function ResultsView({ event, people, onSetRequired }: ResultsVie
   const scores = useMemo(() => scoreAvailability(grid, counted), [grid, counted]);
   const best = findBestTime(counts, scores);
   const responded = people.filter((person) => person.responded).length;
+
+  // One person's times on the heat map instead of everyone's. The best time
+  // stays the group's.
+  const focused = people.find((person) => person.key === focusKey && person.responded) ?? null;
+  const focusedCounts = useMemo(
+    () =>
+      focused
+        ? countAvailability(grid, [
+            focused.ranges.map((range) => ({ start: new Date(range.start), end: new Date(range.end) })),
+          ])
+        : null,
+    [grid, focused]
+  );
 
   function openMenu(event: MouseEvent, key: string) {
     event.preventDefault();
@@ -105,17 +133,50 @@ export default function ResultsView({ event, people, onSetRequired }: ResultsVie
   return (
     <div className="flex w-full flex-col items-start gap-[24px] lg:flex-row">
       <section className={`${CARD} flex w-full min-w-0 flex-1 flex-col gap-[12px] p-[20px]`}>
-        <div className="flex flex-wrap items-center justify-between gap-[8px]">
-          <p className="text-[12px] leading-[16px] text-[#676e7c]">Darker green = more people available</p>
-          <div className="flex items-center gap-[4px]" aria-hidden="true">
-            <span className="text-[12px] leading-[16px] text-[#676e7c]">0</span>
-            {SHADES.slice(1).map((shade) => (
-              <span key={shade} className="h-[12px] w-[20px] rounded-[3px]" style={{ backgroundColor: shade }} />
-            ))}
-            <span className="text-[12px] leading-[16px] text-[#676e7c]">{counted.length}</span>
+        {focused ? (
+          <div className="flex flex-wrap items-center justify-between gap-[8px]" aria-live="polite">
+            <p className="text-[12px] leading-[16px] font-medium text-[#1a1d29]">Showing {focused.name}&apos;s times</p>
+            <button
+              type="button"
+              onClick={() => setFocusKey(null)}
+              className="text-[12px] leading-[16px] font-medium text-[#2f7d4f] hover:underline"
+            >
+              Show everyone
+            </button>
           </div>
-        </div>
-        <HeatMap grid={grid} counts={counts} total={counted.length} size="results" legend={false} />
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-[8px]">
+            <p className="text-[12px] leading-[16px] text-[#676e7c]">Darker green = more people available</p>
+            <div className="flex items-center gap-[4px]" aria-hidden="true">
+              <span className="text-[12px] leading-[16px] text-[#676e7c]">0</span>
+              {SHADES.slice(1).map((shade) => (
+                <span key={shade} className="h-[12px] w-[20px] rounded-[3px]" style={{ backgroundColor: shade }} />
+              ))}
+              <span className="text-[12px] leading-[16px] text-[#676e7c]">{counted.length}</span>
+            </div>
+          </div>
+        )}
+        <HeatMap
+          grid={grid}
+          counts={focusedCounts ?? counts}
+          total={focused ? 1 : counted.length}
+          size="results"
+          legend={false}
+        />
+        {focused && (
+          <div className="flex flex-col gap-[4px] border-t border-[#dce5df] pt-[10px]">
+            <h3 className="text-[12px] font-semibold text-[#1a1d29]">{focused.name} is free</h3>
+            {focused.ranges.length === 0 ? (
+              <p className="text-[12px] text-[#676e7c]">No times marked.</p>
+            ) : (
+              <ul className="flex flex-col gap-[2px] text-[12px] text-[#1a1d29]">
+                {describeTimes(focused.ranges, event.timeZone).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </section>
 
       <section
@@ -167,17 +228,27 @@ export default function ResultsView({ event, people, onSetRequired }: ResultsVie
                 >
                   {initials(person.name)}
                 </span>
-                <span
-                  className={`min-w-0 flex-1 truncate text-[14px] leading-[20px] ${
+                <button
+                  type="button"
+                  onClick={() => setFocusKey((current) => (current === person.key ? null : person.key))}
+                  disabled={!person.responded}
+                  aria-pressed={focusKey === person.key}
+                  title={person.responded ? `Show only ${person.name}'s times` : undefined}
+                  className={`min-w-0 flex-1 truncate text-left text-[14px] leading-[20px] enabled:hover:underline ${
                     faded ? "text-[#676e7c]" : "text-[#1a1d29]"
-                  } ${out ? "line-through" : ""}`}
+                  } ${out ? "line-through" : ""} ${focusKey === person.key ? "font-semibold" : ""}`}
                 >
                   {person.name}
                   <span className="sr-only">
                     {person.responded ? ", responded" : ", hasn't responded"}
                     {out ? ", left out of the results" : ""}
                   </span>
-                </span>
+                </button>
+                {!person.responded && (
+                  <span aria-hidden="true" className="shrink-0 text-[11px] text-[#676e7c]">
+                    No reply yet
+                  </span>
+                )}
                 {person.isRequired && (
                   <span className="rounded-full bg-[#dcefe3] px-[8px] py-[2px] text-[11px] font-medium text-[#1f5637]">
                     Required
@@ -252,8 +323,8 @@ export default function ResultsView({ event, people, onSetRequired }: ResultsVie
 
         <p className="text-[12px] leading-[16px] text-[#676e7c]">
           {onSetRequired
-            ? "Right-click a responder to set priority or remove from results."
-            : "Right-click a responder to leave them out of the results."}
+            ? "Select a name to see their times. Right-click a responder to set priority or remove from results."
+            : "Select a name to see their times. Right-click a responder to leave them out of the results."}
         </p>
         {message && (
           <p role="status" className="text-[12px] leading-[16px] text-[#2f7d4f]">
