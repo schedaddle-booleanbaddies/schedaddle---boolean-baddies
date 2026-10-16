@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "npm run test:unit && npm run test:insights",
     "test:unit": "vitest run --exclude tests/availability-insights.test.ts --exclude '.test-dist/**'",
-    "test:insights": "tsc --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --strict --skipLibCheck --outDir .test-dist src/lib/scheduling/availability-insights.ts tests/availability-insights.test.ts && node --test .test-dist/tests/availability-insights.test.js"
+    "test:insights": "tsc --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --strict --skipLibCheck --outDir .test-dist src/lib/scheduling/availability-insights.ts tests/availability-insights.test.ts && node --test .test-dist/tests/availability-insights.test.js",
+    "test:db": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f ../supabase/tests/pb06_shift_swaps_test.sql"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.2",

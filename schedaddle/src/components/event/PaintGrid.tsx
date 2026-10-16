@@ -4,7 +4,10 @@ import { useRef, type PointerEvent } from "react";
 import {
   cellKey,
   clockLabel,
+  dragPaints,
+  paintRectangle,
   shortTimeLabel,
+  type Cell,
   type EventGrid,
 } from "@/lib/scheduling/event-grid";
 import { gridSize, rowGap, rowHeight, rowLabelled, type GridSize } from "./gridRows";
@@ -29,14 +32,14 @@ type PaintGridProps = {
 };
 
 type Drag = {
-  anchor: [number, number];
+  anchor: Cell;
   /** Whether the drag fills cells or erases them. */
   paint: boolean;
   before: Set<string>;
   current: Set<string>;
 };
 
-function cellAt(x: number, y: number): [number, number] | null {
+function cellAt(x: number, y: number): Cell | null {
   const element = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-cell]");
   if (!element?.dataset.cell) return null;
   const [day, slot] = element.dataset.cell.split("-").map(Number);
@@ -63,22 +66,13 @@ export default function PaintGrid({
   dayNameFormat = "cccc d LLLL",
 }: PaintGridProps) {
   const drag = useRef<Drag | null>(null);
-  const lastCell = useRef<[number, number] | null>(null);
+  const lastCell = useRef<Cell | null>(null);
 
-  function fill(to: [number, number]) {
+  function fill(to: Cell) {
     const current = drag.current;
     if (!current) return;
 
-    const [fromDay, fromSlot] = current.anchor;
-    const next = new Set(current.before);
-
-    for (let day = Math.min(fromDay, to[0]); day <= Math.max(fromDay, to[0]); day++) {
-      for (let slot = Math.min(fromSlot, to[1]); slot <= Math.max(fromSlot, to[1]); slot++) {
-        if (current.paint) next.add(cellKey(day, slot));
-        else next.delete(cellKey(day, slot));
-      }
-    }
-
+    const next = paintRectangle(current.before, current.anchor, to, current.paint);
     current.current = next;
     onChange(next);
   }
@@ -96,7 +90,7 @@ export default function PaintGrid({
     const anchor = event.shiftKey && lastCell.current ? lastCell.current : start;
     drag.current = {
       anchor,
-      paint: mode === "auto" ? !cells.has(cellKey(anchor[0], anchor[1])) : mode === "paint",
+      paint: dragPaints(mode, cells, anchor),
       before: new Set(cells),
       current: cells,
     };
@@ -110,7 +104,7 @@ export default function PaintGrid({
     if (over) fill(over);
   }
 
-  function remember(cell: [number, number]) {
+  function remember(cell: Cell) {
     lastCell.current = cell;
   }
 
