@@ -2,7 +2,8 @@ import Link from "next/link";
 import { DateTime } from "luxon";
 import type { PollSummary } from "@/lib/polls/poll-data";
 
-const CARD =
+/** The Availability Overview card style; Booking Links (components/booking) uses it too. */
+export const CARD =
   "flex min-w-0 flex-1 flex-col items-start gap-[14px] rounded-[12px] bg-[#f4f8f5] p-[22px] shadow-[0px_1px_3px_1px_rgba(20,32,26,0.04),0px_1px_2px_0px_rgba(20,32,26,0.06)]";
 
 /** "OUTPUT 1" — the small white tag on each Availability Overview card. */
@@ -105,33 +106,6 @@ export default function TeamPollsCard({ polls, timeZone }: { polls: PollSummary[
           className="cursor-not-allowed rounded-[8px] border border-[#dce5df] bg-white px-[16px] py-[10px] text-[13px] font-medium text-[#1a1d29] opacity-60"
         >
           Send Reminder
-        </button>
-      </div>
-    </section>
-  );
-}
-
-/**
- * Booking Links on the Availability Overview (Figma 474:41). PB-09 builds
- * them; until then the card says there are none.
- */
-export function BookingLinksCard() {
-  return (
-    <section aria-labelledby="booking-links-heading" className={CARD}>
-      <OutputTag>OUTPUT 2</OutputTag>
-      <h2 id="booking-links-heading" className="text-[19px] font-semibold text-[#1a1d29]">
-        Booking Links
-      </h2>
-      <p className="text-[13px] text-[#676e7c]">Share a link. People pick a slot from your free hours.</p>
-      <p className="w-full border-t border-[#dce5df] pt-[12px] text-[13px] text-[#676e7c]">No booking links yet.</p>
-      <div className="flex pt-[6px]">
-        <button
-          type="button"
-          disabled
-          title="Coming soon"
-          className="cursor-not-allowed rounded-[8px] bg-[#2f7d4f] px-[16px] py-[10px] text-[13px] font-medium text-white opacity-60"
-        >
-          + New Booking Link
         </button>
       </div>
     </section>

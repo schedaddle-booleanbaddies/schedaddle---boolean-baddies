@@ -3,8 +3,11 @@ import Link from "next/link";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
 import LoadError from "@/components/availability/LoadError";
-import TeamPollsCard, { BookingLinksCard } from "@/components/availability/TeamPollsCard";
+import TeamPollsCard from "@/components/availability/TeamPollsCard";
+import BookingLinksCard from "@/components/booking/BookingLinksCard";
 import { loadMyAvailability } from "@/lib/availability/availability-data";
+import { loadMyBookingLinks } from "@/lib/booking/booking-data";
+import { publicOrigin } from "@/lib/booking/public-origin";
 import { formatHours, summarize, totalMinutes } from "@/lib/availability/weekly";
 import { loadTeamPolls } from "@/lib/polls/poll-data";
 
@@ -17,10 +20,15 @@ export const metadata: Metadata = { title: "Availability" };
  * below are where those hours get reused:
  *
  *   Team Polls      PB-04
- *   Booking Links   PB-09   (empty until it's built)
+ *   Booking Links   PB-09
  */
 export default async function AvailabilityPage() {
-  const [availability, polls] = await Promise.all([loadMyAvailability(), loadTeamPolls()]);
+  const [availability, polls, bookingLinks, origin] = await Promise.all([
+    loadMyAvailability(),
+    loadTeamPolls(),
+    loadMyBookingLinks(),
+    publicOrigin(),
+  ]);
   const hasWindows = Boolean(availability && availability.windows.length > 0);
 
   return (
@@ -73,7 +81,7 @@ export default async function AvailabilityPage() {
 
       <div className="flex flex-col items-start gap-[20px] lg:flex-row">
         <TeamPollsCard polls={polls} timeZone={availability?.team.timeZone ?? "UTC"} />
-        <BookingLinksCard />
+        <BookingLinksCard data={bookingLinks} origin={origin} />
       </div>
 
       <div className="flex-1" />
