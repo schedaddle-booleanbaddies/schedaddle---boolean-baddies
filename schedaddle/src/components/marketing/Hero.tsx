@@ -1,4 +1,6 @@
 import Image from "next/image";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
+import MicrosoftSignInButton from "@/components/auth/MicrosoftSignInButton";
 import HeroCreator from "./HeroCreator";
 
 /** Figma node 5:12 — px-80 py-90, gap-56. Pitch 470, Create Column 590. */
@@ -45,18 +47,8 @@ export default function Hero() {
 
           {/* SSO — node 514:7 */}
           <div className="flex w-full items-start gap-[12px]">
-            {[
-              { label: "Sign Up with Google", src: "/figma/sso-google.svg" },
-              { label: "Sign Up with Microsoft", src: "/figma/sso-microsoft.svg" },
-            ].map((b) => (
-              <div
-                key={b.label}
-                className="flex min-w-px flex-1 items-center justify-center gap-[10px] rounded-[10px] border border-[#dce5df] bg-white px-[16px] py-[13px]"
-              >
-                <Image src={b.src} alt="" width={18} height={18} className="size-[18px]" />
-                <span className="text-[14px] font-medium text-[#1a1d29]">{b.label}</span>
-              </div>
-            ))}
+            <GoogleSignInButton className="min-w-px flex-1" />
+            <MicrosoftSignInButton className="min-w-px flex-1" />
           </div>
         </div>
       </div>

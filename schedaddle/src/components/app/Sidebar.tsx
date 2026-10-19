@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { DisplayUser } from "@/lib/auth/display-user";
 import { NAV_ITEMS, CURRENT_USER } from "./navigation";
 
 /** Figma node 6:3 — 240 wide, bg #e9f3ec, px-20 py-32, gap-5. */
-export default function Sidebar() {
+export default function Sidebar({ user }: { user: DisplayUser }) {
   const pathname = usePathname();
 
   return (
@@ -78,10 +79,10 @@ export default function Sidebar() {
 
       <div className="flex w-full items-center gap-[10px] rounded-[12px] bg-[#f4f8f5] px-[12px] py-[10px]">
         <span className="flex size-[30px] shrink-0 items-center justify-center rounded-[999px] bg-[#2f7d4f] text-[11px] font-semibold text-white">
-          {CURRENT_USER.initials}
+          {user.initials}
         </span>
         <span className="flex flex-col gap-px">
-          <span className="text-[13px] font-medium text-[#1a1d29]">{CURRENT_USER.name}</span>
+          <span className="text-[13px] font-medium text-[#1a1d29]">{user.name}</span>
           <span className="text-[11px] text-[#676e7c]">{CURRENT_USER.role}</span>
         </span>
       </div>

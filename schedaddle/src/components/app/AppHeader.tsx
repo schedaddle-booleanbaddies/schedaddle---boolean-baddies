@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
+import { getDisplayUser } from "@/lib/auth/display-user";
 import { CURRENT_USER } from "./navigation";
 
 type Crumb = { label: string; href: string };
@@ -9,7 +10,9 @@ type Crumb = { label: string; href: string };
  * `trail` is the pages between Schedaddle and this one, e.g. Availability
  * on "Schedaddle / Availability / Results".
  */
-export default function AppHeader({ page, trail = [] }: { page: string; trail?: Crumb[] }) {
+export default async function AppHeader({ page, trail = [] }: { page: string; trail?: Crumb[] }) {
+  const user = await getDisplayUser();
+
   return (
     <div className="flex items-center justify-between border-b border-[#dce5df] pb-[16px]">
       <nav aria-label="Breadcrumb" className="flex items-center gap-[7px] text-[13px]">
@@ -35,9 +38,9 @@ export default function AppHeader({ page, trail = [] }: { page: string; trail?: 
         </span>
         <span className="flex items-center gap-[9px]">
           <span className="flex size-[30px] items-center justify-center rounded-[999px] bg-[#2f7d4f] text-[11px] font-semibold text-white">
-            {CURRENT_USER.initials}
+            {user.initials}
           </span>
-          <span className="text-[13px] font-medium text-[#1a1d29]">{CURRENT_USER.name}</span>
+          <span className="text-[13px] font-medium text-[#1a1d29]">{user.name}</span>
         </span>
       </div>
     </div>

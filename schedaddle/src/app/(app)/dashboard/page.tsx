@@ -7,6 +7,9 @@ import PendingResponses from "@/components/dashboard/PendingResponses";
 import StatTiles from "@/components/dashboard/StatTiles";
 import ToDoCard from "@/components/dashboard/ToDoCard";
 import WeekAtAGlance from "@/components/dashboard/WeekAtAGlance";
+import ConnectCalendar from "@/components/calendar/ConnectCalendar";
+import { getDisplayUser } from "@/lib/auth/display-user";
+import { getCalendarConnection } from "@/lib/calendar/calendar-access";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -27,14 +30,27 @@ export const metadata: Metadata = { title: "Dashboard" };
  * To Do and Calendar have no backlog story behind them. They are designed but
  * unplanned work — they need stories writing, or dropping from the screen.
  */
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const [user, connection] = await Promise.all([getDisplayUser(), getCalendarConnection()]);
+
   return (
     <div className="flex min-h-screen flex-col px-[24px] py-[32px] lg:px-[56px] lg:py-[56px]">
       <AppHeader page="Dashboard" />
 
       <div className="mt-[24px]">
-        <GreetingRow name="Riley" subline="Friday, 17 April · 3 things need you today" />
+        <GreetingRow name={user.firstName} subline="Friday, 17 April · 3 things need you today" />
       </div>
+
+      {/* PB-07: signed in but skipped (or refused) calendar access. */}
+      {connection && !connection.connected && (
+        <div className="mt-[24px]">
+          <ConnectCalendar
+            connection={connection}
+            next="/dashboard"
+            message="Connect your calendar to see your events in Schedaddle."
+          />
+        </div>
+      )}
 
       <div className="mt-[24px]">
         <StatTiles />
