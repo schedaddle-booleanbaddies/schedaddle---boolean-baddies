@@ -42,6 +42,35 @@ export type CellKey = `${number}-${number}`;
 
 export const cellKey = (day: number, slot: number): CellKey => `${day}-${slot}`;
 
+/** A cell as [dayIndex, slotIndex]. */
+export type Cell = [number, number];
+
+/**
+ * PB-10: what a drag does. "auto" (the event page) fills, unless the drag
+ * starts on a cell that is already filled, which erases. Add Availability
+ * picks "paint" or "erase" explicitly.
+ */
+export function dragPaints(mode: "auto" | "paint" | "erase", cells: Set<string>, anchor: Cell): boolean {
+  return mode === "auto" ? !cells.has(cellKey(anchor[0], anchor[1])) : mode === "paint";
+}
+
+/**
+ * PB-10: the cells after dragging from `anchor` to `to`. Every cell in the
+ * rectangle between them is filled (or erased), so a fast drag can't skip
+ * cells, and cells outside it keep whatever `before` had, so a second drag
+ * leaves the first one's times alone.
+ */
+export function paintRectangle(before: Set<string>, anchor: Cell, to: Cell, paint: boolean): Set<string> {
+  const next = new Set(before);
+  for (let day = Math.min(anchor[0], to[0]); day <= Math.max(anchor[0], to[0]); day++) {
+    for (let slot = Math.min(anchor[1], to[1]); slot <= Math.max(anchor[1], to[1]); slot++) {
+      if (paint) next.add(cellKey(day, slot));
+      else next.delete(cellKey(day, slot));
+    }
+  }
+  return next;
+}
+
 /** Longest event the grid will lay out, so a bad date range can't hang the page. */
 const MAX_DAYS = 31;
 

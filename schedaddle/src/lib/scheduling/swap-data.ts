@@ -108,7 +108,7 @@ export async function loadMemberSwapWeek(
     allShifts,
     swaps: row.swaps.map(toSwap),
     shiftsInOpenSwaps: new Set(row.shifts_in_open_swaps),
-    availability: await getTeamAvailability(row.team.id, members.map((member) => member.id), weekStart),
+    availability: await getTeamAvailability({ memberToken }, members.map((member) => member.id), weekStart),
   };
 }
 

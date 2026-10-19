@@ -109,7 +109,7 @@ export async function loadTeamWeek(
     weekShifts: shiftsInWeek(allShifts, weekStart),
     allShifts,
     availability: await getTeamAvailability(
-      row.team.id,
+      { teamId: row.team.id, managerToken },
       members.map((member) => member.id),
       weekStart,
     ),

@@ -5,10 +5,9 @@
 -- Gives Riley Chen, the signed-in stand-in user, a fixed
 -- member token so the app can act as Riley until login
 -- exists (schedaddle/src/lib/auth/current-user.ts), and
--- saves the same weekly patterns PB-05's stand-in uses
--- (schedaddle/src/lib/scheduling/availability-source.ts),
--- so the shift schedule demo looks the same once it reads
--- from the database. Priya has none on purpose.
+-- saves each member's weekly hours, which the shift
+-- schedule (PB-05) and swaps (PB-06) check against. Priya
+-- has none on purpose.
 --
 -- Demo data only: don't run this on a database real teams
 -- use, because the member token below is in the repo.
