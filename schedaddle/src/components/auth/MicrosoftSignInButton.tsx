@@ -3,21 +3,28 @@ import { signIn } from "@/auth";
 
 /**
  * Starts Microsoft sign-in for personal Outlook / Hotmail / Live accounts.
- * Like Google, signing up and logging in are the same flow.
+ * Like Google, signing up and logging in are the same flow, followed by the
+ * calendar consent step, then the user lands on `next`.
  */
 export default function MicrosoftSignInButton({
   label = "Sign Up with Microsoft",
   className = "",
+  next = "/dashboard",
 }: {
   label?: string;
   className?: string;
+  next?: string;
 }) {
   return (
     <form
       className={className}
       action={async () => {
         "use server";
-        await signIn("microsoft-entra-id", { redirectTo: "/dashboard" });
+        await signIn(
+          "microsoft-entra-id",
+          { redirectTo: `/api/calendar/connect?next=${encodeURIComponent(next)}` },
+          { prompt: "select_account" },
+        );
       }}
     >
       <button

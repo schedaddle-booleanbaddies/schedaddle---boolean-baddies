@@ -4,20 +4,27 @@ import { signIn } from "@/auth";
 /**
  * Starts Google sign-in. Signing up and logging in are the same flow:
  * a first-time Google user gets a session just like a returning one.
+ * Afterwards the calendar consent step runs, then the user lands on `next`.
  */
 export default function GoogleSignInButton({
   label = "Sign Up with Google",
   className = "",
+  next = "/dashboard",
 }: {
   label?: string;
   className?: string;
+  next?: string;
 }) {
   return (
     <form
       className={className}
       action={async () => {
         "use server";
-        await signIn("google", { redirectTo: "/dashboard" });
+        await signIn(
+          "google",
+          { redirectTo: `/api/calendar/connect?next=${encodeURIComponent(next)}` },
+          { prompt: "select_account" },
+        );
       }}
     >
       <button
