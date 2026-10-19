@@ -29,6 +29,9 @@ const KNOWN_ERRORS = [
   "Member is not on this team",
   "Too many shifts",
   "Shift not found",
+  "no longer open",
+  "has not approved this swap yet",
+  "have changed since the swap was requested",
 ];
 
 function failure(error: { message: string }): ActionResult {
@@ -159,4 +162,30 @@ export async function publishWeek(
   refresh();
   const published = Number(data ?? 0);
   return { ok: true, message: `Published ${published} ${published === 1 ? "shift" : "shifts"}.` };
+}
+
+/**
+ * PB-06 AC 3: the manager's answer to a swap. Approving swaps the people on
+ * both shifts; the database refuses unless the teammate approved first.
+ */
+export async function decideSwap(
+  teamId: string,
+  managerToken: string,
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const swapId = field(formData, "swapId");
+  const approve = field(formData, "decision") === "approve";
+  if (!looksLikeId(swapId)) return { ok: false, message: "That request couldn't be found." };
+
+  const { error } = await getSupabase().rpc("decide_swap", {
+    p_team_id: teamId,
+    p_manager_token: managerToken,
+    p_swap_id: swapId,
+    p_approve: approve,
+  });
+  if (error) return failure(error);
+
+  refresh();
+  return { ok: true, message: approve ? "Approved. The shifts have swapped." : "Declined." };
 }

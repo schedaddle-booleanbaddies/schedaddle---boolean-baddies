@@ -16,29 +16,12 @@ export const DAYS = [
   { label: "Sun", date: "26" },
 ] as const;
 
-/** Hero grid runs 8a–5p (node 504:11). */
-export const HERO_TIMES = [
-  "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p", "5p",
-] as const;
-
-/** Poll-preview grid runs 8a–3p only (node 680:6). */
+/** Poll-preview grid runs 08:00–15:00 only (node 680:6). */
 export const PREVIEW_TIMES = [
-  "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p",
+  "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00",
 ] as const;
 
-/** Marked day indices per row. Hero totals 16 — the "16 hours marked" label. */
-export const HERO_MARKED: readonly (readonly number[])[] = [
-  [0, 1, 4],    // 8a
-  [0, 1, 2, 4], // 9a
-  [0, 1, 2],    // 10a
-  [1, 2],       // 11a
-  [2, 3],       // 12p
-  [3],          // 1p
-  [3],          // 2p
-  [], [], [],   // 3p 4p 5p
-];
-
-/** Poll preview totals 18 — a different dataset from the hero. */
+/** Poll preview totals 18. */
 export const PREVIEW_MARKED: readonly (readonly number[])[] = [
   [0, 1, 2, 4], // 8a
   [0, 1, 2, 4], // 9a
@@ -50,7 +33,6 @@ export const PREVIEW_MARKED: readonly (readonly number[])[] = [
   [],           // 3p
 ];
 
-export const HERO_HOURS = HERO_MARKED.flat().length;       // 16
 export const PREVIEW_HOURS = PREVIEW_MARKED.flat().length; // 18
 
 /** Rota preview (node 672:34). Columns are Mon–Fri. */

@@ -1,13 +1,31 @@
+import Link from "next/link";
+import { Fragment } from "react";
 import { CURRENT_USER } from "./navigation";
 
-/** Figma node 337:2 — breadcrumb left, team pill + user right, hairline under. */
-export default function AppHeader({ page }: { page: string }) {
+type Crumb = { label: string; href: string };
+
+/**
+ * Figma node 337:2 — breadcrumb left, team pill + user right, hairline under.
+ * `trail` is the pages between Schedaddle and this one, e.g. Availability
+ * on "Schedaddle / Availability / Results".
+ */
+export default function AppHeader({ page, trail = [] }: { page: string; trail?: Crumb[] }) {
   return (
     <div className="flex items-center justify-between border-b border-[#dce5df] pb-[16px]">
       <nav aria-label="Breadcrumb" className="flex items-center gap-[7px] text-[13px]">
         <span className="text-[#676e7c]">Schedaddle</span>
+        {trail.map((crumb) => (
+          <Fragment key={crumb.href}>
+            <span className="text-[#676e7c]">/</span>
+            <Link href={crumb.href} className="text-[#676e7c] hover:text-[#1a1d29]">
+              {crumb.label}
+            </Link>
+          </Fragment>
+        ))}
         <span className="text-[#676e7c]">/</span>
-        <span className="font-medium text-[#1a1d29]">{page}</span>
+        <span aria-current="page" className="font-medium text-[#1a1d29]">
+          {page}
+        </span>
       </nav>
 
       <div className="flex items-center gap-[14px]">

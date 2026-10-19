@@ -1,9 +1,9 @@
 /**
  * Sidebar navigation (Figma node 6:3).
  *
- * Routes other than /dashboard do not exist yet — they are the screens other
- * backlog items will add. Links are here so the shell is complete; they will
- * 404 until those pages land.
+ * Dashboard, Availability and Shift Swap exist (/shift-swap sends you to your
+ * own swap link). The rest are screens other backlog items will add. Links
+ * are here so the shell is complete; they will 404 until those pages land.
  */
 export const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: "/figma/nav-dashboard.svg" },

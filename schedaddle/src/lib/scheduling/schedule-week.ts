@@ -108,27 +108,29 @@ export function shiftRangeFromForm(
   return { start: start.toJSDate(), end: end.toJSDate(), overnight };
 }
 
-function compactTime(time: DateTime): string {
-  return time.toFormat(time.minute === 0 ? "h" : "h:mm");
-}
-
-/** "9–12", like the Figma's shift cards, and a full label for screen readers. */
+/** "09:00–12:00" (24-hour) for the shift cards, and a full label for screen readers. */
 export function formatShiftTime(range: TimeRange, zone: string): { short: string; full: string } {
   const start = DateTime.fromJSDate(range.start, { zone });
   const end = DateTime.fromJSDate(range.end, { zone });
   return {
-    short: `${compactTime(start)}–${compactTime(end)}`,
-    full: `${start.toFormat("h:mm a")} to ${end.toFormat("h:mm a")}${end.hasSame(start, "day") ? "" : " the next day"}`,
+    short: `${start.toFormat("HH:mm")}–${end.toFormat("HH:mm")}`,
+    full: `${start.toFormat("HH:mm")} to ${end.toFormat("HH:mm")}${end.hasSame(start, "day") ? "" : " the next day"}`,
   };
 }
 
-/** "1:00 PM–5:00 PM" style gaps for explaining a conflict in words. */
+/** "Wed 15 Oct, 13:00–18:00, Front Desk", for lists and summaries. */
+export function describeShift(shift: Shift, zone: string): string {
+  const day = DateTime.fromJSDate(shift.start, { zone }).toFormat("ccc d LLL");
+  return `${day}, ${formatShiftTime(shift, zone).short}, ${shift.position}`;
+}
+
+/** "13:00–17:00" style gaps for explaining a conflict in words. */
 export function describeGaps(gaps: TimeRange[], zone: string): string {
   return gaps
     .map((gap) => {
       const start = DateTime.fromJSDate(gap.start, { zone });
       const end = DateTime.fromJSDate(gap.end, { zone });
-      return `${start.toFormat("h:mm a")}–${end.toFormat("h:mm a")}`;
+      return `${start.toFormat("HH:mm")}–${end.toFormat("HH:mm")}`;
     })
     .join(", ");
 }
