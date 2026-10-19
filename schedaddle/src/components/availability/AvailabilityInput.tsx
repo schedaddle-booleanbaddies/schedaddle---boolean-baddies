@@ -5,23 +5,12 @@ import Link from "next/link";
 import { startTransition, useActionState, useMemo, useState } from "react";
 import PaintGrid from "@/components/event/PaintGrid";
 import SuccessModal from "@/components/app/SuccessModal";
-import {
-  addBlock,
-  blocksForDay,
-  boundaryMinute,
-  cellsFromWindows,
-  describeBlock,
-  removeBlock,
-  validateBlock,
-  weeklyGrid,
-  windowsFromCells,
-  type Block,
-} from "@/lib/availability/grid-input";
+import ManualEntry from "./ManualEntry";
+import { cellsFromWindows, weeklyGrid, windowsFromCells } from "@/lib/availability/grid-input";
 import { MAX_WINDOWS, type WeeklyWindow } from "@/lib/availability/weekly";
 import {
   buildGrid,
   cellsFromRanges,
-  clockLabel,
   hoursLabel,
   rangesFromCells,
   type EventGrid,
@@ -352,160 +341,5 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
         />
       )}
     </div>
-  );
-}
-
-/** PB-11: add a time block by day, for anyone who can't drag (Figma 56:2, "Add Manually"). */
-function ManualEntry({
-  grid,
-  cells,
-  disabled,
-  onChange,
-}: {
-  grid: EventGrid;
-  cells: Set<string>;
-  disabled: boolean;
-  onChange: (cells: Set<string>) => void;
-}) {
-  const [openDay, setOpenDay] = useState<number | null>(null);
-  const [start, setStart] = useState(0);
-  const [end, setEnd] = useState(2);
-  const [error, setError] = useState("");
-  const boundaries = grid.slots.length;
-
-  function open(day: number) {
-    setOpenDay(day);
-    setStart(0);
-    setEnd(Math.min(boundaries, Math.round(60 / grid.slotMinutes)));
-    setError("");
-  }
-
-  function add() {
-    if (openDay === null) return;
-    const block: Block = { day: openDay, start, end };
-    const problem = validateBlock(grid, cells, block);
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    onChange(addBlock(cells, block));
-    setOpenDay(null);
-  }
-
-  return (
-    <section className={`${CARD} flex flex-col gap-[12px] p-[20px]`}>
-      <h2 className="text-[14px] leading-[20px] font-medium text-[#1a1d29]">Add Manually</h2>
-      <p className="text-[12px] leading-[16px] text-[#676e7c]">
-        If drag-select doesn&apos;t work, add a time block by day.
-      </p>
-
-      <ul className="flex flex-col gap-[10px]">
-        {grid.days.map((day, dayIndex) => {
-          const blocks = blocksForDay(grid, cells, dayIndex);
-          const dayName = day.date.toFormat("cccc");
-          return (
-            <li key={day.key} className="flex flex-col gap-[6px]">
-              <div className="flex items-center gap-[8px]">
-                <span className="text-[12px] leading-[16px] text-[#1a1d29]">{dayName}</span>
-                <span className="flex-1" />
-                {openDay !== dayIndex && (
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => open(dayIndex)}
-                    aria-label={`Add a time on ${dayName}`}
-                    className="rounded-[6px] border border-[#1a1d29] px-[10px] py-[4px] text-[12px] leading-[16px] text-[#1a1d29] hover:bg-white disabled:opacity-40"
-                  >
-                    + Add Time
-                  </button>
-                )}
-              </div>
-
-              {blocks.length > 0 && (
-                <ul className="flex flex-wrap gap-[6px]">
-                  {blocks.map((block) => (
-                    <li
-                      key={block.start}
-                      className="flex items-center gap-[6px] rounded-full bg-white px-[10px] py-[3px] text-[12px] text-[#1a1d29]"
-                    >
-                      {describeBlock(grid, block)}
-                      {!disabled && (
-                        <button
-                          type="button"
-                          onClick={() => onChange(removeBlock(cells, block))}
-                          aria-label={`Remove ${dayName} ${describeBlock(grid, block)}`}
-                          className="text-[#676e7c] hover:text-[#8a1c1c]"
-                        >
-                          ×
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {openDay === dayIndex && (
-                <div className="flex flex-col gap-[6px] rounded-[10px] bg-white p-[10px]">
-                  <div className="flex items-center gap-[6px] text-[12px]">
-                    <label className="sr-only" htmlFor={`manual-start-${dayIndex}`}>
-                      Start time
-                    </label>
-                    <select
-                      id={`manual-start-${dayIndex}`}
-                      value={start}
-                      onChange={(event) => setStart(Number(event.target.value))}
-                      className="min-w-0 flex-1 rounded-[6px] border border-[#dce5df] px-[6px] py-[4px]"
-                    >
-                      {Array.from({ length: boundaries }, (_, index) => (
-                        <option key={index} value={index}>
-                          {clockLabel(boundaryMinute(grid, index))}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="text-[#676e7c]">to</span>
-                    <label className="sr-only" htmlFor={`manual-end-${dayIndex}`}>
-                      End time
-                    </label>
-                    <select
-                      id={`manual-end-${dayIndex}`}
-                      value={end}
-                      onChange={(event) => setEnd(Number(event.target.value))}
-                      className="min-w-0 flex-1 rounded-[6px] border border-[#dce5df] px-[6px] py-[4px]"
-                    >
-                      {Array.from({ length: boundaries }, (_, index) => (
-                        <option key={index + 1} value={index + 1}>
-                          {clockLabel(boundaryMinute(grid, index + 1))}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  {error && (
-                    <p role="alert" className="text-[12px] text-[#8a1c1c]">
-                      {error}
-                    </p>
-                  )}
-                  <div className="flex justify-end gap-[6px]">
-                    <button
-                      type="button"
-                      onClick={() => setOpenDay(null)}
-                      className="rounded-[6px] px-[10px] py-[4px] text-[12px] text-[#676e7c]"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={add}
-                      className="rounded-[6px] bg-[#2f7d4f] px-[10px] py-[4px] text-[12px] font-medium text-white"
-                    >
-                      Add
-                    </button>
-                  </div>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
