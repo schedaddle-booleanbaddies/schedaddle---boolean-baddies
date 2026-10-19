@@ -13,7 +13,27 @@ import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
  * calendar tokens saved; roles come with PB-18.
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  providers: [Google, MicrosoftEntraID],
+  // Both ask for read-only calendar access at sign-in (PB-07), and always
+  // let the user pick which account to use.
+  providers: [
+    Google({
+      authorization: {
+        params: {
+          scope: "openid email profile https://www.googleapis.com/auth/calendar.readonly",
+          prompt: "select_account consent",
+          access_type: "offline",
+        },
+      },
+    }),
+    MicrosoftEntraID({
+      authorization: {
+        params: {
+          scope: "openid profile email User.Read Calendars.Read offline_access",
+          prompt: "select_account",
+        },
+      },
+    }),
+  ],
   pages: {
     signIn: "/login",
     error: "/login",
