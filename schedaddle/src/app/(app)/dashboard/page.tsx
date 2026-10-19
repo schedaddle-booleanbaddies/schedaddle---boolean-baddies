@@ -7,6 +7,7 @@ import PendingResponses from "@/components/dashboard/PendingResponses";
 import StatTiles from "@/components/dashboard/StatTiles";
 import ToDoCard from "@/components/dashboard/ToDoCard";
 import WeekAtAGlance from "@/components/dashboard/WeekAtAGlance";
+import { getDisplayUser } from "@/lib/auth/display-user";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -27,13 +28,15 @@ export const metadata: Metadata = { title: "Dashboard" };
  * To Do and Calendar have no backlog story behind them. They are designed but
  * unplanned work — they need stories writing, or dropping from the screen.
  */
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const user = await getDisplayUser();
+
   return (
     <div className="flex min-h-screen flex-col px-[24px] py-[32px] lg:px-[56px] lg:py-[56px]">
       <AppHeader page="Dashboard" />
 
       <div className="mt-[24px]">
-        <GreetingRow name="Riley" subline="Friday, 17 April · 3 things need you today" />
+        <GreetingRow name={user.firstName}subline="Friday, 17 April · 3 things need you today" />
       </div>
 
       <div className="mt-[24px]">
