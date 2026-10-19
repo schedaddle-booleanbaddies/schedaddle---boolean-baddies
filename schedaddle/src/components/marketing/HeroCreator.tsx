@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { DateTime } from "luxon";
 import { useMemo, useState, useSyncExternalStore, type ComponentProps, type FormEvent } from "react";
+import ManualEntry from "@/components/availability/ManualEntry";
 import PaintGrid from "@/components/event/PaintGrid";
 import { rememberGuest, rememberOrganizer } from "@/components/event/useGuestIdentity";
 import { buildGrid, hoursLabel, rangesFromCells, type SlotMinutes } from "@/lib/scheduling/event-grid";
@@ -29,6 +30,7 @@ const KNOWN_ERRORS = [
   "Invalid event dates",
   "An event can cover at most",
   "Invalid event hours",
+  "Invalid slot size",
   "Invalid time zone",
 ];
 
@@ -94,6 +96,8 @@ export default function HeroCreator() {
   const [cells, setCells] = useState<Set<string>>(new Set());
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
+  // PB-11: typed entry for anyone who can't drag.
+  const [showManual, setShowManual] = useState(false);
 
   // Until the visitor picks a week, use the first one for their zone.
   const week = weeks.find((option) => option.value === weekValue) ?? weeks[0];
@@ -250,7 +254,31 @@ export default function HeroCreator() {
 
       <PaintGrid grid={grid} cells={cells} locked={creating} onChange={setCells} onCommit={setCells} size="hero" />
 
-      <p className="w-full text-[12px] font-medium text-[#2f7d4f]">{hoursLabel(cells.size, slotMinutes)} marked</p>
+      <div className="flex w-full flex-wrap items-center justify-between gap-[8px]">
+        <p className="text-[12px] font-medium text-[#2f7d4f]">{hoursLabel(cells.size, slotMinutes)} marked</p>
+        <button
+          type="button"
+          aria-expanded={showManual}
+          aria-controls="hero-manual-entry"
+          onClick={() => setShowManual((open) => !open)}
+          className="text-[12px] font-medium text-[#2f7d4f] underline-offset-2 hover:underline"
+        >
+          {showManual ? "Hide typed times" : "Can't drag? Add times by day"}
+        </button>
+      </div>
+
+      {showManual && (
+        <div id="hero-manual-entry" className="w-full">
+          <ManualEntry
+            grid={grid}
+            cells={cells}
+            disabled={creating}
+            onChange={setCells}
+            variant="inline"
+            dayNameFormat="cccc d"
+          />
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="text-[13px] text-[#8a1c1c]">

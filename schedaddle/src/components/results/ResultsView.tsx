@@ -162,6 +162,12 @@ export default function ResultsView({ event, people, onSetRequired }: ResultsVie
           total={focused ? 1 : counted.length}
           size="results"
           legend={false}
+          noun="responders"
+          countText={
+            focused
+              ? (count) => (count > 0 ? `${focused.name} is free` : `${focused.name} isn't free`)
+              : undefined
+          }
         />
         {focused && (
           <div className="flex flex-col gap-[4px] border-t border-[#dce5df] pt-[10px]">

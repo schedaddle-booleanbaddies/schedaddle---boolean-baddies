@@ -9,6 +9,7 @@ import {
   findBestTime,
   heatStep,
   hoursLabel,
+  moveCell,
   rangesFromCells,
   shortTimeLabel,
 } from "../src/lib/scheduling/event-grid";
@@ -167,5 +168,26 @@ describe("30-minute slots (PB-12)", () => {
     expect(hoursLabel(33, 30)).toBe("16.5 hours");
     expect(hoursLabel(2, 30)).toBe("1 hour");
     expect(hoursLabel(3, 15)).toBe("0.75 hours");
+  });
+});
+
+describe("moving around the heat map with arrow keys (PB-03)", () => {
+  it("moves one cell at a time", () => {
+    expect(moveCell(grid, [1, 2], "ArrowRight")).toEqual([2, 2]);
+    expect(moveCell(grid, [1, 2], "ArrowLeft")).toEqual([0, 2]);
+    expect(moveCell(grid, [1, 2], "ArrowDown")).toEqual([1, 3]);
+    expect(moveCell(grid, [1, 2], "ArrowUp")).toEqual([1, 1]);
+  });
+
+  it("stops at the edges instead of leaving the grid", () => {
+    expect(moveCell(grid, [0, 0], "ArrowLeft")).toEqual([0, 0]);
+    expect(moveCell(grid, [0, 0], "ArrowUp")).toEqual([0, 0]);
+    const last: [number, number] = [grid.days.length - 1, grid.slots.length - 1];
+    expect(moveCell(grid, last, "ArrowRight")).toEqual(last);
+    expect(moveCell(grid, last, "ArrowDown")).toEqual(last);
+  });
+
+  it("ignores other keys", () => {
+    expect(moveCell(grid, [1, 2], "Enter")).toBeNull();
   });
 });

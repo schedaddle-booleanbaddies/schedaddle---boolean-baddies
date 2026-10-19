@@ -276,3 +276,23 @@ export function eventSummary(grid: EventGrid, event: GridEvent): string {
   const dates = first === last ? first : `${first} to ${last}`;
   return `${dates} · ${clockLabel(event.dayStartHour * 60)} – ${clockLabel(event.dayEndHour * 60)} · ${zoneLabel(event.timeZone)}`;
 }
+
+/**
+ * Where an arrow key moves from [day, slot] on the grid, staying on the
+ * grid; null for any other key. The heat map uses it so the whole grid is
+ * one tab stop (PB-03).
+ */
+export function moveCell(grid: EventGrid, [day, slot]: [number, number], key: string): [number, number] | null {
+  switch (key) {
+    case "ArrowLeft":
+      return [Math.max(0, day - 1), slot];
+    case "ArrowRight":
+      return [Math.min(grid.days.length - 1, day + 1), slot];
+    case "ArrowUp":
+      return [day, Math.max(0, slot - 1)];
+    case "ArrowDown":
+      return [day, Math.min(grid.slots.length - 1, slot + 1)];
+    default:
+      return null;
+  }
+}

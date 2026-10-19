@@ -15,6 +15,7 @@ import {
 } from "@/lib/scheduling/event-grid";
 import type { TimeRange } from "@/lib/scheduling/shift-conflicts";
 import { getSupabase } from "@/lib/supabase/client";
+import ManualEntry from "@/components/availability/ManualEntry";
 import EventRail from "./EventRail";
 import HeatMap from "./HeatMap";
 import PaintGrid from "./PaintGrid";
@@ -188,6 +189,8 @@ export default function EventAvailability({
   const [isStarting, setIsStarting] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
+  // PB-11: typed entry for guests who can't drag, opened from under the grid.
+  const [showManual, setShowManual] = useState(false);
 
   const people = useMemo(() => groupRows(rows), [rows]);
   const me = identity ? people.find((p) => p.responseId === identity.responseId) : undefined;
@@ -272,6 +275,9 @@ export default function EventAvailability({
 
   function commit(cells: Set<string>) {
     setDraft(cells);
+    // Say it's saving straight away, not only once the wait below is over,
+    // so nobody leaves thinking an unsaved change is in.
+    setSaveState("saving");
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => void save(cells), SAVE_DELAY_MS);
   }
@@ -555,6 +561,32 @@ export default function EventAvailability({
                     </button>
                   )}
                 </>
+              )}
+            </div>
+          )}
+
+          {identity && (
+            <div className="flex flex-col gap-[10px] border-t border-[#dce5df] pt-[12px]">
+              <button
+                type="button"
+                aria-expanded={showManual}
+                aria-controls="event-manual-entry"
+                onClick={() => setShowManual((open) => !open)}
+                className="self-start text-[12px] font-medium text-[#2f7d4f] underline-offset-2 hover:underline"
+              >
+                {showManual ? "Hide typed times" : "Can't drag? Add times by day"}
+              </button>
+              {showManual && (
+                <div id="event-manual-entry">
+                  <ManualEntry
+                    grid={grid}
+                    cells={myCells}
+                    disabled={false}
+                    onChange={commit}
+                    variant="inline"
+                    dayNameFormat="cccc d"
+                  />
+                </div>
               )}
             </div>
           )}
