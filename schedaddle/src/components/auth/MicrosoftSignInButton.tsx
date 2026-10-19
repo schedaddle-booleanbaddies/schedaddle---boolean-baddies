@@ -10,10 +10,13 @@ export default function MicrosoftSignInButton({
   label = "Sign Up with Microsoft",
   className = "",
   next = "/dashboard",
+  shape = "rounded-[10px] py-[13px]",
 }: {
   label?: string;
   className?: string;
   next?: string;
+  /** Corner radius and height: the homepage and the auth pages differ slightly in Figma. */
+  shape?: string;
 }) {
   return (
     <form
@@ -29,7 +32,7 @@ export default function MicrosoftSignInButton({
     >
       <button
         type="submit"
-        className="flex w-full items-center justify-center gap-[10px] rounded-[10px] border border-[#dce5df] bg-white px-[16px] py-[13px] hover:bg-[#f4f8f5]"
+        className={`flex w-full items-center justify-center gap-[10px] border border-[#dce5df] bg-white px-[16px] hover:bg-[#f4f8f5] ${shape}`}
       >
         <Image src="/figma/sso-microsoft.svg" alt="" width={18} height={18} className="size-[18px]" />
         <span className="text-[14px] font-medium text-[#1a1d29]">{label}</span>
