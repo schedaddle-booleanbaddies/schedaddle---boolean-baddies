@@ -31,6 +31,9 @@ export type PollSummary = {
   responded: number;
   /** Only for polls the current user created. */
   organizerToken: string | null;
+  /** The current user's own link, for polls they were asked to answer (010). */
+  myInviteToken: string | null;
+  iResponded: boolean;
 };
 
 /** A poll as every read returns it (009's pb04_poll_json). */
@@ -190,6 +193,9 @@ export async function loadTeamPolls(): Promise<PollSummary[] | null> {
       invited: number;
       responded: number;
       organizer_token: string | null;
+      // Added in 010. Missing if that migration hasn't been run yet.
+      my_invite_token?: string | null;
+      i_responded?: boolean;
     }[]
   ).map((poll) => ({
     id: poll.id,
@@ -199,6 +205,8 @@ export async function loadTeamPolls(): Promise<PollSummary[] | null> {
     invited: poll.invited,
     responded: poll.responded,
     organizerToken: poll.organizer_token,
+    myInviteToken: poll.my_invite_token ?? null,
+    iResponded: poll.i_responded ?? false,
   }));
 }
 

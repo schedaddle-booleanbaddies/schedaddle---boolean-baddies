@@ -14,7 +14,6 @@ export default function ToDoCard() {
         {tasks.map(([complete, label]) => (
           <li key={label} className="flex items-center gap-3 text-sm text-ink">
             <span className={`flex size-5 shrink-0 items-center justify-center rounded-md border ${complete ? "border-brand bg-brand text-white" : "border-ink"}`}>
-              {complete ? "✓" : ""}
             </span>
             <span className={complete ? "text-ink-muted line-through" : ""}>{label}</span>
           </li>

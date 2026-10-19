@@ -12,9 +12,8 @@
 -- Manager link once applied:
 --   /teams/a0000000-0000-4000-8000-000000000001/schedule/a9410eed-657f-431d-a84b-204f6194b2a0
 --
--- The member IDs are fixed because the stand-in availability
--- in schedaddle/src/lib/scheduling/availability-source.ts is
--- keyed by them until PB-02 stores real availability.
+-- The member IDs are fixed so pb02_demo_availability.sql can
+-- save their weekly hours, which the schedule checks against.
 -- =========================================================
 
 begin;

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   buildGrid,
@@ -17,7 +18,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import EventRail from "./EventRail";
 import HeatMap from "./HeatMap";
 import PaintGrid from "./PaintGrid";
-import { useGuestIdentity } from "./useGuestIdentity";
+import { useGuestIdentity, useOrganizerToken } from "./useGuestIdentity";
 
 /** One row of get_public_event_availability (006). */
 export type AvailabilityRow = {
@@ -68,6 +69,93 @@ function initials(name: string): string {
     .join("");
 }
 
+/** Copies `text`, or says what to copy by hand if the clipboard is blocked. */
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [status, setStatus] = useState("");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("Copied");
+      setTimeout(() => setStatus(""), 2000);
+    } catch {
+      setStatus("Select the link and copy it");
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className="rounded-[6px] border border-[#c9a867] bg-white px-[10px] py-[4px] text-[12px] font-medium whitespace-nowrap text-[#6b4e0f] hover:bg-[#fffaf0]"
+    >
+      {status || label}
+    </button>
+  );
+}
+
+/**
+ * Figma Event Page - Creator (505:2): the share link to send, and, since this
+ * browser created the event, the private results link only the organizer has.
+ */
+function CreatorBanner({ eventId, organizerToken }: { eventId: string; organizerToken: string }) {
+  const shareLink = `${window.location.origin}/event/${eventId}`;
+  const resultsPath = `/event/${eventId}/results/${organizerToken}`;
+  const justCreated = new URLSearchParams(window.location.search).has("created");
+
+  return (
+    <section className="flex w-full flex-col gap-[14px] rounded-[12px] border-[1.5px] border-[#e8d3b6] bg-[#fbf0da] py-[16px] pr-[18px] pl-[20px]">
+      <div className="flex flex-col gap-[18px] md:flex-row md:items-center">
+        <Image src="/figma/icon-warning.svg" alt="" width={20} height={20} className="shrink-0" />
+        <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+          <h2 className="text-[15px] font-semibold text-[#6b4e0f]">
+            {justCreated ? "Link copied - save it somewhere" : "Your event links - save them somewhere"}
+          </h2>
+          <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[4px]">
+            {/* Shown without "https://", like the Figma; the copied link has it. */}
+            <p className="font-mono text-[14px] font-medium break-all text-[#6b4e0f]">
+              {shareLink.replace(/^https?:\/\//, "")}
+            </p>
+            <p className="text-[12px] text-[#8f6a14]">Without an account this link is the only way back to your event.</p>
+            <CopyButton text={shareLink} label="Copy link" />
+          </div>
+        </div>
+        {/* Accounts (PB-07) and email don't exist yet, so these don't do anything. */}
+        <div className="flex shrink-0 items-center gap-[10px]">
+          <button
+            type="button"
+            disabled
+            title="Coming soon"
+            className="rounded-[8px] border border-[#c9a867] bg-white px-[18px] py-[11px] text-[13px] font-medium whitespace-nowrap text-[#6b4e0f]"
+          >
+            Email It to Me
+          </button>
+          <button
+            type="button"
+            disabled
+            title="Coming soon"
+            className="rounded-[8px] bg-[#6b4e0f] px-[18px] py-[11px] text-[13px] font-medium whitespace-nowrap text-white"
+          >
+            Create a Free Account
+          </button>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-[10px] border-t border-[#e8d3b6] pt-[12px] md:pl-[38px]">
+        <p className="text-[13px] text-[#6b4e0f]">
+          <span className="font-semibold">Your private results link.</span> Only you have it, so don&apos;t share it.
+        </p>
+        <CopyButton text={`${window.location.origin}${resultsPath}`} label="Copy results link" />
+        <Link
+          href={resultsPath}
+          className="rounded-[6px] bg-[#6b4e0f] px-[10px] py-[5px] text-[12px] font-medium whitespace-nowrap text-white hover:bg-[#5a410c]"
+        >
+          View Results
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 function peopleSoFar(count: number): string {
   if (count === 0) return "No one yet";
   return count === 1 ? "1 person so far" : `${count} people so far`;
@@ -87,6 +175,7 @@ export default function EventAvailability({
 }: EventAvailabilityProps) {
   const grid = useMemo(() => buildGrid(event), [event]);
   const [identity, setIdentity] = useGuestIdentity(eventId);
+  const organizerToken = useOrganizerToken(eventId);
   const [rows, setRows] = useState(initialRows);
 
   // Cells painted since the last load. Null means "whatever is saved".
@@ -255,7 +344,9 @@ export default function EventAvailability({
 
   return (
     <div className="flex w-full flex-col gap-[20px]">
-      {identity && (
+      {organizerToken ? (
+        <CreatorBanner eventId={eventId} organizerToken={organizerToken} />
+      ) : identity && (
         <section className="flex w-full flex-col gap-[18px] rounded-[12px] border-[1.5px] border-[#e8d3b6] bg-[#fbf0da] py-[16px] pr-[18px] pl-[20px] md:flex-row md:items-center">
           <Image src="/figma/icon-warning.svg" alt="" width={20} height={20} className="shrink-0" />
           <div className="flex min-w-0 flex-1 flex-col gap-[4px]">

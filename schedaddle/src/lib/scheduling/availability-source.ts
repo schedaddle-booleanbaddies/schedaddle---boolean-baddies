@@ -1,82 +1,61 @@
-import { DateTime } from "luxon";
+import type { DateTime } from "luxon";
+import { expandWindows, windowsFromRows, type WindowRow } from "../availability/weekly";
+import { getSupabase } from "../supabase/client";
 import type { TimeRange } from "./shift-conflicts";
 
 /**
- * Where PB-05 gets each member's availability.
+ * Where PB-05 and PB-06 get each member's availability: the weekly hours
+ * they saved once with PB-02 (migration 006), expanded into the week on
+ * screen. Editing hours on /availability/edit changes the schedule's checks.
  *
- * STAND-IN until PB-02 (availability saved once, reused everywhere) stores it.
- * When it does, replace the body of getTeamAvailability with a call to
- * PB-02's function; nothing else in the schedule needs to change.
- *
- * Until then only the Scrum 1 demo team (supabase/seeds/pb05_demo_team.sql)
- * has availability, written as a weekly pattern in the team's time zone so it
- * lines up with whichever week is open. Everyone on any other team shows as
- * "no availability submitted".
+ * The manager's schedule reads them with the manager token; a member's swap
+ * page reads them with their member token (migration 010).
  */
 
 /** Member ID to their availability that week, or null if they haven't submitted any. */
 export type TeamAvailability = Record<string, TimeRange[] | null>;
 
-const DEMO_TEAM_ID = "a0000000-0000-4000-8000-000000000001";
+/** Which link is asking: the manager's schedule or a member's swap page. */
+export type AvailabilityAccess =
+  | { teamId: string; managerToken: string }
+  | { memberToken: string };
 
-/** Weekday (1 = Monday … 7 = Sunday) to local [from, to) hours. */
-type WeeklyPattern = Partial<Record<1 | 2 | 3 | 4 | 5 | 6 | 7, [number, number][]>>;
-
-const weekdays = (hours: [number, number][]): WeeklyPattern => ({
-  1: hours, 2: hours, 3: hours, 4: hours, 5: hours,
-});
-
-const DEMO_PATTERNS: Record<string, WeeklyPattern | null> = {
-  // Marcus Reed, manager: office hours.
-  "b0000000-0000-4000-8000-000000000001": weekdays([[8, 18]]),
-  // Maya Alvarez: weekday days, so day shifts are clear.
-  "b0000000-0000-4000-8000-000000000002": weekdays([[9, 17]]),
-  // Jordan Kim: mornings only, so an afternoon shift conflicts.
-  "b0000000-0000-4000-8000-000000000003": {
-    ...weekdays([[6, 12]]),
-    6: [[6, 12]],
-    7: [[6, 12]],
-  },
-  // Priya Shah: hasn't submitted availability yet.
-  "b0000000-0000-4000-8000-000000000004": null,
-  // Daniel Okafor: weekday evenings and weekend days, so 12–5 is a partial conflict.
-  "b0000000-0000-4000-8000-000000000005": {
-    ...weekdays([[16, 22]]),
-    6: [[9, 17]],
-    7: [[9, 17]],
-  },
-  // Riley Chen: Tuesday, Thursday and Saturday.
-  "b0000000-0000-4000-8000-000000000006": { 2: [[10, 18]], 4: [[10, 18]], 6: [[10, 18]] },
+type TeamAvailabilityRow = {
+  time_zone: string;
+  members: Record<string, WindowRow[] | null>;
 };
 
-function expand(pattern: WeeklyPattern, weekStart: DateTime): TimeRange[] {
-  const ranges: TimeRange[] = [];
-  // A day either side, so overnight shifts at the edges of the week are covered.
-  for (let offset = -1; offset < 8; offset++) {
-    const day = weekStart.plus({ days: offset });
-    for (const [from, to] of pattern[day.weekday as keyof WeeklyPattern] ?? []) {
-      ranges.push({
-        start: day.set({ hour: from }).toJSDate(),
-        end: day.set({ hour: to }).toJSDate(),
+async function loadRows(access: AvailabilityAccess) {
+  return "managerToken" in access
+    ? getSupabase().rpc("get_team_weekly_availability", {
+        p_team_id: access.teamId,
+        p_manager_token: access.managerToken,
+      })
+    : getSupabase().rpc("get_member_team_weekly_availability", {
+        p_member_token: access.memberToken,
       });
-    }
-  }
-  return ranges;
 }
 
 /**
  * Availability for every member of a team during the week starting at
  * `weekStart`, which should be a Monday at midnight in the team's time zone.
+ * If it can't be read, everyone shows as "no availability", so nothing is
+ * marked clear by mistake.
  */
 export async function getTeamAvailability(
-  teamId: string,
+  access: AvailabilityAccess,
   memberIds: string[],
   weekStart: DateTime,
 ): Promise<TeamAvailability> {
+  const { data, error } = await loadRows(access);
+  if (error) console.error("Failed to load team availability:", error);
+  const saved = (data as TeamAvailabilityRow | null)?.members ?? {};
+
   const availability: TeamAvailability = {};
   for (const id of memberIds) {
-    const pattern = teamId === DEMO_TEAM_ID ? DEMO_PATTERNS[id] : undefined;
-    availability[id] = pattern ? expand(pattern, weekStart) : null;
+    const rows = saved[id];
+    // A day either side, so overnight shifts at the edges of the week are covered.
+    availability[id] = rows ? expandWindows(windowsFromRows(rows), weekStart.minus({ days: 1 }), 9) : null;
   }
   return availability;
 }

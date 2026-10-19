@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 type Action = { label: string; href: string } | { label: string; onClick: () => void };
 
@@ -10,6 +11,8 @@ type SuccessModalProps = {
   recap: string;
   secondary: Action;
   primary: Action;
+  /** Extra content under the recap, e.g. Poll Sent's invite links. */
+  children?: ReactNode;
 };
 
 function ActionButton({ action, primary }: { action: Action; primary: boolean }) {
@@ -29,7 +32,7 @@ function ActionButton({ action, primary }: { action: Action; primary: boolean })
 }
 
 /** "Poll Sent" (Figma 578:3) and "Availability Submitted" (Figma 427:2). */
-export default function SuccessModal({ title, body, recap, secondary, primary }: SuccessModalProps) {
+export default function SuccessModal({ title, body, recap, secondary, primary, children }: SuccessModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(26,29,41,0.45)] px-[16px]">
       <div
@@ -48,6 +51,7 @@ export default function SuccessModal({ title, body, recap, secondary, primary }:
         <p className="rounded-[8px] bg-[#f4f8f5] px-[18px] py-[12px] text-[13px] font-medium text-[#1a1d29]">
           {recap}
         </p>
+        {children}
         <div className="flex flex-wrap justify-center gap-[12px] pt-[8px]">
           <ActionButton action={secondary} primary={false} />
           <ActionButton action={primary} primary />
