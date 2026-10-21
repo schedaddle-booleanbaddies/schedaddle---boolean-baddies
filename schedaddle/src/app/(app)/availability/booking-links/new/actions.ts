@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { getSignedInName } from "@/lib/auth/display-user";
 import { isValidSlug } from "@/lib/booking/slots";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -56,8 +57,10 @@ export async function createBookingLink(
     return { ok: false, message: "Choose a length, buffer and how far ahead people can book." };
   }
 
-  const user = await getCurrentUser();
+  const [user, hostName] = await Promise.all([getCurrentUser(), getSignedInName()]);
   const { data, error } = await getSupabase().rpc("create_booking_link", {
+    // The link shows whoever is signed in; nobody signed in → the member's name (migration 012).
+    p_host_name: hostName,
     p_member_id: user.memberId,
     p_member_token: user.memberToken,
     p_slug: slug,
