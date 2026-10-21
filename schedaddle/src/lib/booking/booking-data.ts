@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { getSignedInName } from "@/lib/auth/display-user";
 import { windowsFromRows, type WeeklyWindow, type WindowRow } from "@/lib/availability/weekly";
 import { looksLikeId } from "@/lib/scheduling/schedule-data";
 import { getSupabase } from "@/lib/supabase/client";
@@ -50,10 +51,12 @@ function rulesFromRow(row: RulesRow): BookingRules {
 export async function loadMyBookingLinks(): Promise<MyBookingLinks | null> {
   await connection();
 
-  const user = await getCurrentUser();
+  const [user, hostName] = await Promise.all([getCurrentUser(), getSignedInName()]);
   const { data, error } = await getSupabase().rpc("get_my_booking_links", {
     p_member_id: user.memberId,
     p_member_token: user.memberToken,
+    // So the address shown for a new link uses the signed-in name (migration 012).
+    p_host_name: hostName,
   });
 
   if (error || !data) {

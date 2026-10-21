@@ -12,6 +12,12 @@ function initialsOf(name: string) {
     .join("");
 }
 
+/** The Google or Microsoft account name, or null when nobody is signed in. */
+export async function getSignedInName(): Promise<string | null> {
+  const session = await auth();
+  return session?.user?.name?.trim() || null;
+}
+
 /**
  * The name shown in the app chrome: the Google or Microsoft account name when
  * someone is signed in, otherwise the demo user so logged-out demos still work.
@@ -20,8 +26,7 @@ function initialsOf(name: string) {
  * (./current-user.ts) until accounts are stored.
  */
 export async function getDisplayUser(): Promise<DisplayUser> {
-  const session = await auth();
-  const name = session?.user?.name?.trim() || CURRENT_USER.name;
+  const name = (await getSignedInName()) ?? CURRENT_USER.name;
 
   return {
     name,
