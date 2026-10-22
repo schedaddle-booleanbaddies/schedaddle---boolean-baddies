@@ -5,6 +5,7 @@ import AppHeader from "@/components/app/AppHeader";
 import CalendarCard from "@/components/dashboard/CalendarCard";
 import CustomiseDashboard from "@/components/dashboard/CustomiseDashboard";
 import GreetingRow from "@/components/dashboard/GreetingRow";
+import LatestAnnouncements from "@/components/dashboard/LatestAnnouncements";
 import PendingResponses from "@/components/dashboard/PendingResponses";
 import StatTiles from "@/components/dashboard/StatTiles";
 import ToDoCard from "@/components/dashboard/ToDoCard";
@@ -29,6 +30,7 @@ export const metadata: Metadata = { title: "Dashboard" };
  *   To Do                   —       components/dashboard/ToDoCard.tsx
  *   Calendar                —       components/dashboard/CalendarCard.tsx
  *   Pending responses       PB-16   components/dashboard/PendingResponses.tsx
+ *   Latest announcements    PB-17   components/dashboard/LatestAnnouncements.tsx
  *
  * One widget per file on purpose, so three people can work at once without
  * touching the same file. Which cards show, and in what order, is the
@@ -44,6 +46,7 @@ const CARDS: Record<CardId, () => ReactNode> = {
   todo: () => <ToDoCard />,
   calendar: () => <CalendarCard />,
   pending: () => <PendingResponses />,
+  announcements: () => <LatestAnnouncements />,
 };
 
 export default async function DashboardPage() {

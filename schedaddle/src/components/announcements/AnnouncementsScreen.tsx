@@ -1,0 +1,79 @@
+import Image from "next/image";
+import Link from "next/link";
+import { DateTime } from "luxon";
+import AppFooter from "@/components/app/AppFooter";
+import AppHeader from "@/components/app/AppHeader";
+import { postAnnouncement } from "@/app/(app)/announcements/actions";
+import { loadTeamAnnouncements } from "@/lib/announcements/announcements-data";
+import AnnouncementCard from "./AnnouncementCard";
+import ComposeAnnouncement from "./ComposeAnnouncement";
+
+const PRIMARY =
+  "rounded-[8px] bg-[#2f7d4f] px-[20px] py-[12px] text-[15px] font-medium text-white hover:bg-[#24603c]";
+
+/**
+ * Announcements (Figma "Announcements" and "Announcements - Empty"). PB-17.
+ *
+ * Shared by /announcements and /announcements/new; the second opens the
+ * New Announcement dialog over the feed, so Post the First Announcement and
+ * + New Announcement are plain links.
+ */
+export default async function AnnouncementsScreen({ composing }: { composing: boolean }) {
+  const data = await loadTeamAnnouncements();
+  const now = DateTime.now();
+
+  return (
+    <div className="flex min-h-screen flex-col gap-[24px] px-[24px] py-[32px] lg:p-[48px]">
+      <AppHeader page="Announcements" />
+
+      <div className="flex flex-wrap items-start justify-between gap-[16px]">
+        <div className="flex flex-col gap-[5px]">
+          <h1 className="text-[36px] leading-[44px] font-bold text-[#1a1d29]">Announcements</h1>
+          <p className="text-[15px] text-[#676e7c]">Persistent team-wide posts for everyone in {data?.team.name ?? "your team"}.</p>
+        </div>
+        {data && data.announcements.length > 0 && (
+          <Link href="/announcements/new" className={PRIMARY}>
+            + New Announcement
+          </Link>
+        )}
+      </div>
+
+      {!data ? (
+        <section role="alert" className="rounded-[16px] border border-[#dce5df] bg-[#f4f8f5] p-[24px]">
+          <h2 className="text-[20px] leading-[28px] font-semibold text-[#1a1d29]">
+            We couldn&apos;t load announcements
+          </h2>
+          <p className="mt-[6px] text-[14px] text-[#676e7c]">
+            Refresh the page to try again. If it keeps happening, the database may be missing migration 014.
+          </p>
+        </section>
+      ) : data.announcements.length === 0 ? (
+        <section className="flex flex-col items-center gap-[12px] rounded-[16px] border border-dashed border-[#c9d8ce] bg-[#f4f8f5] px-[24px] py-[56px] text-center">
+          <span className="flex size-[52px] items-center justify-center rounded-full bg-white">
+            <Image src="/figma/glyph-announcements.svg" alt="" width={24} height={24} />
+          </span>
+          <h2 className="text-[20px] font-semibold text-[#1a1d29]">No announcements yet</h2>
+          <p className="max-w-[400px] text-[14px] text-[#676e7c]">
+            Post an update and everyone in {data.team.name} sees it - no chasing people in a group chat.
+          </p>
+          <Link href="/announcements/new" className={`mt-[4px] ${PRIMARY}`}>
+            Post the First Announcement
+          </Link>
+        </section>
+      ) : (
+        <ol aria-label={`${data.team.name} announcements, newest first`} className="flex flex-col gap-[16px]">
+          {data.announcements.map((announcement) => (
+            <li key={announcement.id}>
+              <AnnouncementCard announcement={announcement} now={now} timeZone={data.team.timeZone} />
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {composing && data && <ComposeAnnouncement teamName={data.team.name} action={postAnnouncement} />}
+
+      <div className="flex-1" />
+      <AppFooter />
+    </div>
+  );
+}

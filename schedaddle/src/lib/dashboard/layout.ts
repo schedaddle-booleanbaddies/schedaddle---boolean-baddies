@@ -6,7 +6,7 @@
  * and the save action all agree on what a valid layout is.
  */
 
-export type CardId = "stats" | "week" | "todo" | "calendar" | "pending";
+export type CardId = "stats" | "week" | "todo" | "calendar" | "pending" | "announcements";
 
 export type CardInfo = {
   id: CardId;
@@ -28,6 +28,7 @@ export const CARDS: readonly CardInfo[] = [
   { id: "todo", title: "To Do", description: "Things needing your action", wide: false, visibleByDefault: true },
   { id: "calendar", title: "Calendar", description: "Month view with today marked", wide: false, visibleByDefault: true },
   { id: "pending", title: "Pending responses", description: "Who is waiting on you", wide: false, visibleByDefault: true },
+  { id: "announcements", title: "Latest announcements", description: "The two most recent posts", wide: false, visibleByDefault: false },
 ];
 
 const BY_ID = new Map(CARDS.map((card) => [card.id, card]));

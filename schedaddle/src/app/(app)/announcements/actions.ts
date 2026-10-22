@@ -1,0 +1,70 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { announcementProblem } from "@/lib/announcements/announcements";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { getSignedInName } from "@/lib/auth/display-user";
+import { getSupabase } from "@/lib/supabase/client";
+
+/**
+ * PB-17 AC 1: post an announcement to the signed-in member's team.
+ *
+ * Server actions can be called with a plain POST, so the draft is checked
+ * again here (AC 4), and post_team_announcement (migrations 014 and 015)
+ * checks the member token and the message once more.
+ */
+
+export type PostAnnouncementResult = { ok: false; message: string } | null;
+
+/** Messages raised by migrations 014 and 015 that are safe and useful to show. */
+const KNOWN_ERRORS = [
+  "Write a message before posting",
+  "Messages can be up to 2000 characters",
+  "Titles can be up to 120 characters",
+  "Add the second-language message, or turn the second language off",
+  "Choose a language from the list",
+];
+
+function field(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+}
+
+export async function postAnnouncement(
+  _previous: PostAnnouncementResult,
+  formData: FormData,
+): Promise<PostAnnouncementResult> {
+  const title = field(formData, "title");
+  const body = field(formData, "body");
+  // The second-language fields only count while that switch is on.
+  const second =
+    field(formData, "secondOn") === "on"
+      ? { language: field(formData, "secondLanguage"), body: field(formData, "secondBody") }
+      : null;
+
+  const problem = announcementProblem(title, body, second);
+  if (problem) return { ok: false, message: problem };
+
+  const [user, authorName] = await Promise.all([getCurrentUser(), getSignedInName()]);
+  const { error } = await getSupabase().rpc("post_team_announcement", {
+    p_member_id: user.memberId,
+    p_member_token: user.memberToken,
+    p_title: title.trim() || null,
+    p_body: body.trim(),
+    // The post shows whoever is signed in; nobody signed in → the member's name.
+    p_author_name: authorName,
+    // Only sent when used, so plain posts still work on a database without 015.
+    ...(second && { p_second_language: second.language, p_second_body: second.body.trim() }),
+  });
+
+  if (error) {
+    const known = KNOWN_ERRORS.find((message) => error.message.includes(message));
+    if (!known) console.error("Posting announcement failed:", error);
+    return { ok: false, message: known ? `${error.message}.` : "Your announcement didn't post. Try again." };
+  }
+
+  revalidatePath("/announcements");
+  revalidatePath("/dashboard");
+  redirect("/announcements");
+}
