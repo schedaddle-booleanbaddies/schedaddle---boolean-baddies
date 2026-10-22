@@ -46,8 +46,12 @@ export default function Dialog({
   useEffect(() => {
     mounted.current = true;
     // Only on the first mount: React runs effects twice in development, and by
-    // the second run focus is already inside the dialog.
-    opener.current ??= document.activeElement as HTMLElement | null;
+    // the second run focus is already inside the dialog. After a page change
+    // (Compose) focus is on <body>, which isn't worth returning to.
+    if (!opener.current) {
+      const active = document.activeElement as HTMLElement | null;
+      opener.current = active && active !== document.body ? active : null;
+    }
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
 
@@ -88,9 +92,11 @@ export default function Dialog({
       mounted.current = false;
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = overflow;
-      // A frame later: skipped if this was React's development re-run rather
-      // than a real close, and lets a navigation (Compose) render first.
-      requestAnimationFrame(() => {
+      // From the next frame: skipped if this was React's development re-run
+      // rather than a real close. When closing navigated (Compose), the new
+      // page may take a few frames to render, so keep looking for ~half a second.
+      let frames = 0;
+      const restore = () => {
         if (mounted.current) return;
         const previous = opener.current;
         const target = previous?.isConnected
@@ -98,8 +104,10 @@ export default function Dialog({
           : returnFocusTo
             ? document.querySelector<HTMLElement>(returnFocusTo)
             : null;
-        target?.focus();
-      });
+        if (target) target.focus();
+        else if (returnFocusTo && ++frames < 30) requestAnimationFrame(restore);
+      };
+      requestAnimationFrame(restore);
     };
   }, [returnFocusTo]);
 
