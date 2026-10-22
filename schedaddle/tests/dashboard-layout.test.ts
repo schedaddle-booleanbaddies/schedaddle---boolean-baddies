@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_LAYOUT,
   dashboardRows,
+  dropIndex,
   moveCard,
   normalizeLayout,
   sameLayout,
@@ -70,6 +71,37 @@ describe("editing a layout", () => {
     expect(sameLayout(DEFAULT_LAYOUT, normalizeLayout(null))).toBe(true);
     expect(sameLayout(DEFAULT_LAYOUT, moveCard(DEFAULT_LAYOUT, 0, 1))).toBe(false);
     expect(sameLayout(DEFAULT_LAYOUT, toggleCard(DEFAULT_LAYOUT, "week"))).toBe(false);
+  });
+});
+
+describe("dropIndex (dragging a row with a mouse or a finger)", () => {
+  // Five 60px rows starting at y=100: middles at 130, 190, 250, 310, 370.
+  const middles = [130, 190, 250, 310, 370];
+
+  it("stays put until the pointer passes a neighbour's middle", () => {
+    expect(dropIndex(150, middles, 0)).toBe(0);
+    expect(dropIndex(185, middles, 0)).toBe(0);
+    expect(dropIndex(250, middles, 2)).toBe(2);
+  });
+
+  it("moves down past each middle the pointer crosses", () => {
+    expect(dropIndex(195, middles, 0)).toBe(1);
+    expect(dropIndex(315, middles, 0)).toBe(3);
+  });
+
+  it("moves up the same way", () => {
+    expect(dropIndex(245, middles, 4)).toBe(2);
+    expect(dropIndex(125, middles, 4)).toBe(0);
+  });
+
+  it("clamps to the first and last place when dragged off the list", () => {
+    expect(dropIndex(-500, middles, 3)).toBe(0);
+    expect(dropIndex(5000, middles, 1)).toBe(4);
+  });
+
+  it("feeds moveCard to give the dragged order", () => {
+    const to = dropIndex(315, middles, 0);
+    expect(ids(moveCard(DEFAULT_LAYOUT, 0, to))).toEqual(["week", "todo", "calendar", "stats", "pending"]);
   });
 });
 
