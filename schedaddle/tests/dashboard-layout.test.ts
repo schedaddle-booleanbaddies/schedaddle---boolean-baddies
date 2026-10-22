@@ -103,7 +103,7 @@ describe("dropIndex (dragging a row with a mouse or a finger)", () => {
 
   it("feeds moveCard to give the dragged order", () => {
     const to = dropIndex(315, middles, 0);
-    expect(ids(moveCard(DEFAULT_LAYOUT, 0, to))).toEqual(["week", "todo", "calendar", "stats", "pending"]);
+    expect(ids(moveCard(DEFAULT_LAYOUT, 0, to))).toEqual(["week", "todo", "calendar", "stats", "pending", "announcements"]);
   });
 });
 

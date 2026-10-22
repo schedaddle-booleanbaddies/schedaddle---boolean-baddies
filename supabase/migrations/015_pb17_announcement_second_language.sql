@@ -13,9 +13,14 @@
 -- Both are set or both are null. The author writes the
 -- translation; there's no automatic translation yet.
 --
--- Additive: two new columns. post_team_announcement gains
--- two parameters, so the 014 version is dropped first (two
--- versions would make the API call ambiguous).
+-- Also limits each member to 5 announcements in 10 minutes,
+-- so a script or a stuck button can't flood the team's feed,
+-- and refuses text that is only tabs or line breaks: 014 used
+-- trim(), which only strips spaces.
+--
+-- Additive: two new columns and an index. post_team_announcement
+-- gains two parameters, so the 014 version is dropped first
+-- (two versions would make the API call ambiguous).
 -- Run after 014_pb17_team_announcements.sql.
 -- =========================================================
 
@@ -35,19 +40,63 @@ add column if not exists second_body text;
 alter table public.team_announcements
 drop constraint if exists team_announcements_second_language_valid;
 
+-- Written so it is never NULL: a CHECK that comes out NULL
+-- passes, so "a and b or c" would let a language without a
+-- message (or the reverse) through.
 alter table public.team_announcements
 add constraint team_announcements_second_language_valid
 check (
-  (second_language is null and second_body is null)
-  or (
-    second_language ~ '^[a-z]{2}$'
-    and length(trim(second_body)) between 1 and 2000
+  (second_language is null) = (second_body is null)
+  and (
+    second_language is null
+    or (
+      second_language ~ '^[a-z]{2}$'
+      and second_body ~ '[^[:space:]]'
+      and length(second_body) <= 2000
+    )
   )
 );
 
+-- Whitespace of any kind isn't a message or a title. NOT VALID:
+-- checked for every new or changed row, without re-checking
+-- rows that are already there.
+alter table public.team_announcements
+drop constraint if exists team_announcements_text_not_blank;
+
+alter table public.team_announcements
+add constraint team_announcements_text_not_blank
+check (
+  body ~ '[^[:space:]]'
+  and (title is null or title ~ '[^[:space:]]')
+) not valid;
+
+-- For the rate limit in post_team_announcement.
+create index if not exists team_announcements_member_created_idx
+on public.team_announcements (member_id, created_at desc);
+
 
 -- =========================================================
--- 2. READ MY TEAM'S ANNOUNCEMENTS
+-- 2. TRIM
+--
+-- Internal helper: strips whitespace of every kind (spaces,
+-- tabs, line breaks) from both ends, and turns what's left
+-- into null if it's empty. Not granted to anyone.
+-- =========================================================
+
+create or replace function public.pb17_clean(p_text text)
+returns text
+language sql
+immutable
+set search_path = pg_catalog
+as $$
+  select nullif(regexp_replace(p_text, '^[[:space:]]+|[[:space:]]+$', '', 'g'), '')
+$$;
+
+revoke all on function public.pb17_clean(text) from public, anon, authenticated;
+
+
+-- =========================================================
+-- 3. READ MY TEAM'S ANNOUNCEMENTS
 --
 -- Same as 014, plus the second language.
 -- =========================================================
@@ -114,10 +163,11 @@ $$;
 
 
 -- =========================================================
--- 3. POST AN ANNOUNCEMENT
+-- 4. POST AN ANNOUNCEMENT
 --
--- Same as 014, plus an optional second language. Pass both
--- or neither.
+-- Same as 014, plus an optional second language (pass both
+-- or neither) and the rate limit. The languages match the
+-- app's list (lib/announcements/announcements.ts).
 -- =========================================================
 
 drop function if exists public.post_team_announcement(uuid, uuid, text, text, text);
@@ -138,16 +188,16 @@ set search_path = pg_catalog, public
 as $$
 declare
   v_team_id uuid;
-  v_title text := nullif(trim(p_title), '');
-  v_body text := trim(p_body);
-  v_author text := nullif(trim(p_author_name), '');
-  v_language text := nullif(lower(trim(p_second_language)), '');
-  v_second text := nullif(trim(p_second_body), '');
+  v_title text := public.pb17_clean(p_title);
+  v_body text := public.pb17_clean(p_body);
+  v_author text := public.pb17_clean(p_author_name);
+  v_language text := lower(public.pb17_clean(p_second_language));
+  v_second text := public.pb17_clean(p_second_body);
   v_id uuid;
 begin
   perform public.pb02_require_member(p_member_id, p_member_token);
 
-  if v_body is null or v_body = '' then
+  if v_body is null then
     raise exception 'Write a message before posting';
   end if;
 
@@ -163,8 +213,23 @@ begin
     raise exception 'Add the second-language message, or turn the second language off';
   end if;
 
-  if v_language is not null and v_language !~ '^[a-z]{2}$' then
+  if v_language is not null and v_language not in ('es', 'fr', 'vi', 'tl', 'zh', 'ko') then
     raise exception 'Choose a language from the list';
+  end if;
+
+  -- Two posts at once from the same member would otherwise
+  -- both pass the count below.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('pb17:' || p_member_id::text, 0)
+  );
+
+  if (
+    select count(*)
+    from public.team_announcements
+    where member_id = p_member_id
+      and created_at > now() - interval '10 minutes'
+  ) >= 5 then
+    raise exception 'You''re posting too quickly. Wait a few minutes and try again';
   end if;
 
   if length(v_author) > 100 then
@@ -202,7 +267,7 @@ $$;
 
 
 -- =========================================================
--- 4. WHO CAN CALL WHAT
+-- 5. WHO CAN CALL WHAT
 -- =========================================================
 
 revoke all on function public.post_team_announcement(uuid, uuid, text, text, text, text, text) from public, anon, authenticated;

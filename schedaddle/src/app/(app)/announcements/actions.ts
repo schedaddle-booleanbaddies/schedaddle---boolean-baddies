@@ -24,6 +24,7 @@ const KNOWN_ERRORS = [
   "Titles can be up to 120 characters",
   "Add the second-language message, or turn the second language off",
   "Choose a language from the list",
+  "You're posting too quickly",
 ];
 
 function field(formData: FormData, name: string): string {

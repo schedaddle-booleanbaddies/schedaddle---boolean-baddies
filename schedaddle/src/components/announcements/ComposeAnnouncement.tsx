@@ -1,17 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { PostAnnouncementResult } from "@/app/(app)/announcements/actions";
+import Dialog from "@/components/app/Dialog";
+import Switch from "@/components/app/Switch";
 import { announcementProblem, BODY_MAX, LANGUAGES, languageName, TITLE_MAX } from "@/lib/announcements/announcements";
 
 type Action = (previous: PostAnnouncementResult, formData: FormData) => Promise<PostAnnouncementResult>;
 
-const LABEL = "text-[14px] font-medium text-[#1a1d29]";
+const LABEL = "text-[14px] font-medium text-ink";
 const CONTROL =
-  "w-full rounded-[8px] border border-[#dce5df] bg-[#f6f7f9] px-[14px] py-[12px] text-[15px] text-[#1a1d29] placeholder:text-[#8b919c] focus:border-[#2f7d4f] focus:bg-white focus:outline-none";
+  "w-full rounded-[8px] border border-line bg-[#f6f7f9] px-[14px] py-[12px] text-[15px] text-ink placeholder:text-[#8b919c] focus:border-brand focus:bg-white focus:outline-none";
 
 /**
  * New Announcement dialog (Figma "Compose Announcement"). PB-17 AC 1 and AC 4.
@@ -45,16 +46,21 @@ export default function ComposeAnnouncement({ teamName, action }: { teamName: st
     if (shownProblem) setShownProblem(null);
   }
 
+  function close() {
+    router.push("/announcements");
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(26,29,41,0.45)] px-[16px] py-[24px]">
+    <Dialog
+      labelledBy="compose-title"
+      onClose={close}
+      closeDisabled={posting}
+      // The page changes on close, so the button that opened this is replaced.
+      returnFocusTo="[data-compose-opener]"
+      className="shadow-[0px_8px_24px_0px_rgba(20,32,26,0.16)]"
+    >
       <form
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="compose-title"
         noValidate
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && !posting) router.push("/announcements");
-        }}
         onSubmit={(event) => {
           event.preventDefault();
           if (posting) return;
@@ -67,13 +73,13 @@ export default function ComposeAnnouncement({ teamName, action }: { teamName: st
           const formData = new FormData(event.currentTarget);
           startTransition(() => submit(formData));
         }}
-        className="flex max-h-full w-full max-w-[520px] flex-col gap-[20px] overflow-y-auto rounded-[16px] border border-[#e5e7eb] bg-white p-[24px] shadow-[0px_8px_24px_0px_rgba(20,32,26,0.16)] sm:p-[32px]"
+        className="flex flex-col gap-[20px]"
       >
         <div className="flex flex-col gap-[6px]">
-          <h2 id="compose-title" className="text-[36px] leading-[44px] font-bold text-[#1a1d29]">
+          <h2 id="compose-title" className="text-[30px] leading-[38px] font-bold text-ink sm:text-[36px] sm:leading-[44px]">
             New Announcement
           </h2>
-          <p className="text-[14px] text-[#676e7c]">Posted to all members of {teamName}.</p>
+          <p className="text-[14px] text-ink-muted">Posted to all members of {teamName}.</p>
         </div>
 
         <label className="flex flex-col gap-[8px]">
@@ -109,31 +115,27 @@ export default function ComposeAnnouncement({ teamName, action }: { teamName: st
           />
         </label>
 
-        <div className="flex flex-col gap-[12px] rounded-[10px] border border-[#dce5df] bg-[#f4f8f5] p-[16px]">
-          <div className="flex items-center gap-[12px]">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={secondOn}
-              aria-labelledby="second-language-label"
-              onClick={() => {
-                setSecondOn((on) => !on);
-                edited();
-              }}
-              className={`flex h-[22px] w-[40px] shrink-0 items-center rounded-[11px] px-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2f7d4f] ${
-                secondOn ? "justify-end bg-[#2f7d4f]" : "justify-start bg-[#dce5df]"
-              }`}
-            >
-              <span className="size-[18px] rounded-[9px] bg-white" />
-            </button>
-            {secondOn && <input type="hidden" name="secondOn" value="on" />}
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span id="second-language-label" className="text-[14px] font-medium text-[#1a1d29]">
-                Also send in another language
+        <div className="flex flex-col gap-[12px] rounded-[10px] border border-line bg-surface-card p-[16px]">
+          {/* On a phone the language picker drops under the switch instead of squeezing the text. */}
+          <div className="flex flex-wrap items-center gap-[12px]">
+            <div className="flex min-w-[220px] flex-1 items-center gap-[12px]">
+              <Switch
+                checked={secondOn}
+                labelledBy="second-language-label"
+                onChange={(on) => {
+                  setSecondOn(on);
+                  edited();
+                }}
+              />
+              {secondOn && <input type="hidden" name="secondOn" value="on" />}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span id="second-language-label" className="text-[14px] font-medium text-ink">
+                  Also send in another language
+                </span>
+                <span className="text-[12px] text-ink-muted">Both versions go out as one announcement</span>
               </span>
-              <span className="text-[12px] text-[#676e7c]">Both versions go out as one announcement</span>
-            </span>
-            <div className="relative shrink-0">
+            </div>
+            <div className="relative ml-auto shrink-0">
               <select
                 name="secondLanguage"
                 aria-label="Second language"
@@ -143,7 +145,7 @@ export default function ComposeAnnouncement({ teamName, action }: { teamName: st
                   setLanguage(event.target.value);
                   edited();
                 }}
-                className="appearance-none rounded-[8px] border border-[#dce5df] bg-white py-[8px] pr-[32px] pl-[12px] text-[14px] text-[#1a1d29] focus:border-[#2f7d4f] focus:outline-none disabled:opacity-60"
+                className="appearance-none rounded-[8px] border border-line bg-white py-[8px] pr-[32px] pl-[12px] text-[14px] text-ink focus:border-brand focus:outline-none disabled:opacity-60"
               >
                 {LANGUAGES.map((option) => (
                   <option key={option.code} value={option.code}>
@@ -164,7 +166,7 @@ export default function ComposeAnnouncement({ teamName, action }: { teamName: st
           {secondOn && (
             <>
               <label className="flex flex-col gap-[8px]">
-                <span className="text-[13px] font-medium text-[#1a1d29]">Message · {languageName(language)}</span>
+                <span className="text-[13px] font-medium text-ink">Message · {languageName(language)}</span>
                 <textarea
                   ref={secondInput}
                   name="secondBody"
@@ -177,10 +179,10 @@ export default function ComposeAnnouncement({ teamName, action }: { teamName: st
                     edited();
                   }}
                   placeholder={`The same message in ${languageName(language)}`}
-                  className="w-full resize-y rounded-[8px] border border-[#dce5df] bg-white px-[14px] py-[10px] text-[14px] text-[#1a1d29] placeholder:text-[#8b919c] focus:border-[#2f7d4f] focus:outline-none"
+                  className="w-full resize-y rounded-[8px] border border-line bg-white px-[14px] py-[10px] text-[14px] text-ink placeholder:text-[#8b919c] focus:border-brand focus:outline-none"
                 />
               </label>
-              <p className="flex items-start gap-[8px] text-[12px] text-[#676e7c]">
+              <p className="flex items-start gap-[8px] text-[12px] text-ink-muted">
                 <Image src="/figma/booking-created-info.svg" alt="" width={14} height={14} className="mt-[1px] shrink-0" />
                 Everyone receives one post containing both languages - no separate sends, and nobody is left out.
               </p>
@@ -195,22 +197,24 @@ export default function ComposeAnnouncement({ teamName, action }: { teamName: st
         )}
 
         <div className="flex flex-wrap justify-end gap-[12px]">
-          <Link
-            href="/announcements"
-            aria-disabled={posting}
-            className="rounded-[8px] border-[1.5px] border-[#1a1d29] bg-white px-[24px] py-[11px] text-[14px] font-medium text-[#1a1d29] hover:bg-[#f8faf8]"
+          {/* A button, not a link, so it really is disabled while posting. */}
+          <button
+            type="button"
+            onClick={close}
+            disabled={posting}
+            className="rounded-[8px] border-[1.5px] border-ink bg-white px-[24px] py-[11px] text-[14px] font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
           >
             Cancel
-          </Link>
+          </button>
           <button
             type="submit"
             disabled={posting}
-            className="rounded-[8px] bg-[#2f7d4f] px-[24px] py-[12px] text-[14px] font-medium text-white hover:bg-[#24603c] disabled:opacity-70"
+            className="rounded-[8px] bg-brand px-[24px] py-[12px] text-[14px] font-medium text-white hover:bg-brand-strong disabled:opacity-70"
           >
             {posting ? "Posting…" : "Post"}
           </button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }
