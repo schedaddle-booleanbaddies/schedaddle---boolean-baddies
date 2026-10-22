@@ -82,6 +82,15 @@ export function moveCard(layout: readonly LayoutEntry[], from: number, to: numbe
   return next;
 }
 
+/**
+ * Where the row being dragged (currently at `from`) should go, given the
+ * pointer's height and the vertical middle of every row: after each other
+ * row whose middle the pointer has passed. Works for mouse and touch.
+ */
+export function dropIndex(pointerY: number, rowMiddles: readonly number[], from: number): number {
+  return rowMiddles.filter((middle, i) => i !== from && middle < pointerY).length;
+}
+
 export function toggleCard(layout: readonly LayoutEntry[], id: CardId): LayoutEntry[] {
   return layout.map((entry) => (entry.id === id ? { ...entry, visible: !entry.visible } : entry));
 }
