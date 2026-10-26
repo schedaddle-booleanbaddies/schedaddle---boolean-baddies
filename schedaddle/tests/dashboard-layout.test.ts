@@ -25,6 +25,7 @@ describe("normalizeLayout", () => {
       { id: "week", visible: true },
       { id: "todo", visible: true },
       { id: "calendar", visible: false },
+      { id: "announcements", visible: true },
     ];
     expect(normalizeLayout(saved)).toEqual(saved);
   });
@@ -37,21 +38,22 @@ describe("normalizeLayout", () => {
       { id: "stats", visible: "yes" },
     ]);
     expect(layout[0]).toEqual({ id: "pending", visible: false });
-    expect(ids(layout)).toEqual(["pending", "stats", "week", "todo", "calendar"]);
+    expect(ids(layout)).toEqual(["pending", "stats", "week", "todo", "calendar", "announcements"]);
     // Missing cards come back with their default visibility.
+    expect(layout.find((entry) => entry.id === "announcements")?.visible).toBe(false);
     expect(layout.find((entry) => entry.id === "stats")?.visible).toBe(true);
   });
 });
 
 describe("editing a layout", () => {
   it("moves a card to a new position", () => {
-    expect(ids(moveCard(DEFAULT_LAYOUT, 4, 0))).toEqual(["pending", "stats", "week", "todo", "calendar"]);
-    expect(ids(moveCard(DEFAULT_LAYOUT, 0, 1))).toEqual(["week", "stats", "todo", "calendar", "pending"]);
+    expect(ids(moveCard(DEFAULT_LAYOUT, 4, 0))).toEqual(["pending", "stats", "week", "todo", "calendar", "announcements"]);
+    expect(ids(moveCard(DEFAULT_LAYOUT, 0, 1))).toEqual(["week", "stats", "todo", "calendar", "pending", "announcements"]);
   });
 
   it("ignores moves off either end", () => {
     expect(moveCard(DEFAULT_LAYOUT, 0, -1)).toEqual(DEFAULT_LAYOUT);
-    expect(moveCard(DEFAULT_LAYOUT, 4, 5)).toEqual(DEFAULT_LAYOUT);
+    expect(moveCard(DEFAULT_LAYOUT, 5, 6)).toEqual(DEFAULT_LAYOUT);
   });
 
   it("toggles one card without touching the others", () => {
@@ -101,7 +103,7 @@ describe("dropIndex (dragging a row with a mouse or a finger)", () => {
 
   it("feeds moveCard to give the dragged order", () => {
     const to = dropIndex(315, middles, 0);
-    expect(ids(moveCard(DEFAULT_LAYOUT, 0, to))).toEqual(["week", "todo", "calendar", "stats", "pending"]);
+    expect(ids(moveCard(DEFAULT_LAYOUT, 0, to))).toEqual(["week", "todo", "calendar", "stats", "pending", "announcements"]);
   });
 });
 
@@ -126,13 +128,14 @@ describe("dashboardRows", () => {
     const layout = normalizeLayout([
       { id: "pending", visible: true },
       { id: "week", visible: true },
+      { id: "announcements", visible: true },
       { id: "todo", visible: true },
       { id: "stats", visible: false },
     ]);
     expect(dashboardRows(layout)).toEqual([
       { kind: "grid", ids: ["pending"] },
       { kind: "wide", id: "week" },
-      { kind: "grid", ids: ["todo", "calendar"] },
+      { kind: "grid", ids: ["announcements", "todo", "calendar"] },
     ]);
   });
 
