@@ -1,5 +1,5 @@
 import type { DateTime } from "luxon";
-import { weekStartFor } from "@/lib/scheduling/schedule-week";
+import { selectedWeek } from "@/lib/my-week/week";
 import { getCalendarAccess, type CalendarProvider } from "./calendar-access";
 import { fetchGoogleTimeZone, fetchGoogleEvents } from "./google-events";
 import { fetchOutlookEvents } from "./outlook-events";
@@ -24,18 +24,20 @@ export type WeekCalendar = { weekStart: DateTime } & (
 );
 
 /**
- * This week's events from whichever calendar the user signed in with (PB-07
+ * A week's events from whichever calendar the user signed in with (PB-07
  * AC 2): Google Calendar for Google sign-ins, Outlook for Microsoft ones.
+ * `week` is any date in the week (My Week's ?week=, PB-15 AC 4); without it,
+ * this week.
  */
-export async function loadWeekCalendar(): Promise<WeekCalendar> {
+export async function loadWeekCalendar(week?: string): Promise<WeekCalendar> {
   const access = await getCalendarAccess();
-  if (!access) return { status: "not-connected", weekStart: weekStartFor(undefined, DEFAULT_ZONE) };
+  if (!access) return { status: "not-connected", weekStart: selectedWeek(week, DEFAULT_ZONE) };
 
   const { provider, accessToken } = access;
   try {
     const zone =
       provider === "google" ? ((await fetchGoogleTimeZone(accessToken)) ?? DEFAULT_ZONE) : DEFAULT_ZONE;
-    const weekStart = weekStartFor(undefined, zone);
+    const weekStart = selectedWeek(week, zone);
     const weekEnd = weekStart.plus({ weeks: 1 });
 
     const events =
@@ -46,7 +48,7 @@ export async function loadWeekCalendar(): Promise<WeekCalendar> {
     return { status: "connected", provider, weekStart, events };
   } catch (error) {
     console.error(`Loading ${provider} calendar failed`, error);
-    return { status: "error", provider, weekStart: weekStartFor(undefined, DEFAULT_ZONE) };
+    return { status: "error", provider, weekStart: selectedWeek(week, DEFAULT_ZONE) };
   }
 }
 

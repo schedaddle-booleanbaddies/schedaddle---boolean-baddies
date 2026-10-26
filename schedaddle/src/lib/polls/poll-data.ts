@@ -5,6 +5,7 @@ import { looksLikeId } from "@/lib/scheduling/schedule-data";
 import { windowsFromRows, type WeeklyWindow, type WindowRow } from "@/lib/availability/weekly";
 import type { TimeRange } from "@/lib/scheduling/shift-conflicts";
 import type { SlotMinutes } from "@/lib/scheduling/event-grid";
+import type { PendingData } from "./pending";
 import type { PollBounds } from "./polls";
 
 /**
@@ -208,6 +209,55 @@ export async function loadTeamPolls(): Promise<PollSummary[] | null> {
     myInviteToken: poll.my_invite_token ?? null,
     iResponded: poll.i_responded ?? false,
   }));
+}
+
+/** PB-16: outstanding responses in both directions, through get_pending_responses (017). */
+export async function loadPendingResponses(): Promise<PendingData | null> {
+  await connection();
+  const user = await getCurrentUser();
+  const { data, error } = await getSupabase().rpc("get_pending_responses", {
+    p_member_id: user.memberId,
+    p_member_token: user.memberToken,
+  });
+  if (error || !data) {
+    console.error("Failed to load pending responses:", error);
+    return null;
+  }
+
+  const row = data as {
+    waiting_on_you: {
+      event_id: string;
+      title: string;
+      sent_at: string;
+      organizer_name: string | null;
+      invite_token: string;
+    }[];
+    waiting_on_others: {
+      event_id: string;
+      title: string;
+      sent_at: string;
+      organizer_token: string;
+      member_id: string;
+      display_name: string;
+    }[];
+  };
+  return {
+    waitingOnYou: row.waiting_on_you.map((poll) => ({
+      eventId: poll.event_id,
+      title: poll.title,
+      sentAt: poll.sent_at,
+      organizerName: poll.organizer_name,
+      inviteToken: poll.invite_token,
+    })),
+    waitingOnOthers: row.waiting_on_others.map((person) => ({
+      eventId: person.event_id,
+      title: person.title,
+      sentAt: person.sent_at,
+      organizerToken: person.organizer_token,
+      memberId: person.member_id,
+      displayName: person.display_name,
+    })),
+  };
 }
 
 export async function loadInvitePoll(inviteToken: string): Promise<InvitePoll | null> {
