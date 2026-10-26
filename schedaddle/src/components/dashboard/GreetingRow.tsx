@@ -1,18 +1,20 @@
-import Image from "next/image";
+import type { ReactNode } from "react";
 
 /**
  * Figma node 486:88.
  *
  * The greeting text is hard-coded. Making it reflect the real user and time
- * of day needs auth, which PB-18 brings. The Customise button is PB-14 and
- * does nothing yet.
+ * of day needs auth, which PB-18 brings. `action` is the Customise button
+ * (PB-14, components/dashboard/CustomiseDashboard.tsx).
  */
 export default function GreetingRow({
   name,
   subline,
+  action,
 }: {
   name: string;
   subline: string;
+  action?: ReactNode;
 }) {
   return (
     <div className="flex items-center justify-between gap-4">
@@ -23,13 +25,7 @@ export default function GreetingRow({
         <p className="text-[15px] text-[#676e7c]">{subline}</p>
       </div>
 
-      <button
-        type="button"
-        className="flex shrink-0 items-center justify-center gap-[8px] rounded-[8px] border border-[#dce5df] bg-white px-[16px] py-[11px]"
-      >
-        <Image src="/figma/icon-customise.svg" alt="" width={16} height={16} className="size-[16px]" />
-        <span className="text-[14px] font-medium text-[#1a1d29]">Customise</span>
-      </button>
+      {action}
     </div>
   );
 }
