@@ -27,7 +27,7 @@ export const CARDS: readonly CardInfo[] = [
   { id: "week", title: "This Week at a Glance", description: "Your shifts Monday to Sunday", wide: true, visibleByDefault: true },
   { id: "todo", title: "To Do", description: "Things needing your action", wide: false, visibleByDefault: true },
   { id: "calendar", title: "Calendar", description: "Month view with today marked", wide: false, visibleByDefault: true },
-  { id: "pending", title: "Pending responses", description: "Who is waiting on you", wide: false, visibleByDefault: true },
+  { id: "pending", title: "Pending responses", description: "Waiting for your response, and theirs", wide: false, visibleByDefault: true },
 ];
 
 const BY_ID = new Map(CARDS.map((card) => [card.id, card]));
