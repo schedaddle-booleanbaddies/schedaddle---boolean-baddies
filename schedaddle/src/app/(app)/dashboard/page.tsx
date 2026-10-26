@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
 import CalendarCard from "@/components/dashboard/CalendarCard";
+import CustomiseDashboard from "@/components/dashboard/CustomiseDashboard";
 import GreetingRow from "@/components/dashboard/GreetingRow";
 import PendingResponses from "@/components/dashboard/PendingResponses";
 import StatTiles from "@/components/dashboard/StatTiles";
@@ -10,35 +12,57 @@ import WeekAtAGlance from "@/components/dashboard/WeekAtAGlance";
 import ConnectCalendar from "@/components/calendar/ConnectCalendar";
 import { getDisplayUser } from "@/lib/auth/display-user";
 import { getCalendarConnection } from "@/lib/calendar/calendar-access";
+import { dashboardRows, type CardId } from "@/lib/dashboard/layout";
+import { loadDashboardLayout } from "@/lib/dashboard/layout-data";
+import { saveDashboardLayout } from "./actions";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 /**
  * Dashboard (Figma node 6:2).
  *
- * Shell, header, greeting, stat tiles and footer are built. The four widgets
+ * Shell, header, greeting, stat tiles and footer are built. The cards below
  * show the Figma's sample content until their stories add real data.
  *
+ *   Quick stats             —       components/dashboard/StatTiles.tsx
  *   This Week at a Glance   PB-15   components/dashboard/WeekAtAGlance.tsx
  *   To Do                   —       components/dashboard/ToDoCard.tsx
  *   Calendar                —       components/dashboard/CalendarCard.tsx
  *   Pending responses       PB-16   components/dashboard/PendingResponses.tsx
  *
  * One widget per file on purpose, so three people can work at once without
- * touching the same file.
+ * touching the same file. Which cards show, and in what order, is the
+ * member's saved layout (PB-14, lib/dashboard/layout.ts). A new card needs an
+ * entry there and one here.
  *
  * To Do and Calendar have no backlog story behind them. They are designed but
  * unplanned work — they need stories writing, or dropping from the screen.
  */
+const CARDS: Record<CardId, () => ReactNode> = {
+  stats: () => <StatTiles />,
+  week: () => <WeekAtAGlance />,
+  todo: () => <ToDoCard />,
+  calendar: () => <CalendarCard />,
+  pending: () => <PendingResponses />,
+};
+
 export default async function DashboardPage() {
-  const [user, connection] = await Promise.all([getDisplayUser(), getCalendarConnection()]);
+  const [user, connection, { layout, loaded }] = await Promise.all([
+    getDisplayUser(),
+    getCalendarConnection(),
+    loadDashboardLayout(),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col px-[24px] py-[32px] lg:px-[56px] lg:py-[56px]">
       <AppHeader page="Dashboard" />
 
       <div className="mt-[24px]">
-        <GreetingRow name={user.firstName} subline="Friday, 17 April · 3 things need you today" />
+        <GreetingRow
+          name={user.firstName}
+          subline="Friday, 17 April · 3 things need you today"
+          action={<CustomiseDashboard layout={layout} loaded={loaded} save={saveDashboardLayout} />}
+        />
       </div>
 
       {/* PB-07: signed in but skipped (or refused) calendar access. */}
@@ -52,19 +76,21 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      <div className="mt-[24px]">
-        <StatTiles />
-      </div>
-
-      <div className="mt-[24px]">
-        <WeekAtAGlance />
-      </div>
-
-      <div className="mt-[24px] grid gap-[24px] lg:grid-cols-3">
-        <ToDoCard />
-        <CalendarCard />
-        <PendingResponses />
-      </div>
+      {dashboardRows(layout).map((row) =>
+        row.kind === "wide" ? (
+          <div key={row.id} className="mt-[24px]">
+            {CARDS[row.id]()}
+          </div>
+        ) : (
+          <div key={row.ids.join("+")} className="mt-[24px] grid gap-[24px] lg:grid-cols-3">
+            {row.ids.map((id) => (
+              <div key={id} className="min-w-0">
+                {CARDS[id]()}
+              </div>
+            ))}
+          </div>
+        ),
+      )}
 
       {/* At least the Figma's 24px above the footer, more on tall screens. */}
       <div className="min-h-[24px] flex-1" />
