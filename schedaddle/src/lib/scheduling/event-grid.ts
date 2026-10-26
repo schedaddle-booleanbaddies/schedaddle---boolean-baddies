@@ -135,6 +135,36 @@ export function rangesFromCells(grid: EventGrid, cells: Set<string>): TimeRange[
   return ranges;
 }
 
+/**
+ * PB-12 AC 3: the marked time that moving from grid `from` to grid `to`
+ * would drop, as labels like "Tue 09:15–09:45". Going finer never loses
+ * anything; going coarser loses any slot that is only partly marked, since
+ * a 1-hour grid can't show 9:15. Empty when nothing would be lost.
+ */
+export function timeLostBySlotChange(from: EventGrid, cells: Set<string>, to: EventGrid): string[] {
+  const marked = rangesFromCells(from, cells);
+  const kept = rangesFromCells(to, cellsFromRanges(to, marked)).sort((a, b) => a.start.getTime() - b.start.getTime());
+  const lost: TimeRange[] = [];
+
+  for (const range of marked) {
+    let cursor = range.start.getTime();
+    const end = range.end.getTime();
+    for (const keep of kept) {
+      if (keep.end.getTime() <= cursor || keep.start.getTime() >= end) continue;
+      if (keep.start.getTime() > cursor) lost.push({ start: new Date(cursor), end: keep.start });
+      cursor = Math.max(cursor, keep.end.getTime());
+    }
+    if (cursor < end) lost.push({ start: new Date(cursor), end: new Date(end) });
+  }
+
+  return lost.map((range) => {
+    const start = DateTime.fromJSDate(range.start, { zone: from.timeZone });
+    const end = DateTime.fromJSDate(range.end, { zone: from.timeZone });
+    const day = from.days.find((d) => d.date.hasSame(start, "day"))?.label ?? start.toFormat("ccc");
+    return `${day} ${start.toFormat("HH:mm")}–${end.toFormat("HH:mm")}`;
+  });
+}
+
 function covers(ranges: TimeRange[], cell: TimeRange): boolean {
   // Walk the sorted ranges, extending how far the cell is covered.
   let reached = cell.start.getTime();

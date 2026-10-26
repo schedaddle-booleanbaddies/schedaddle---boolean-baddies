@@ -12,6 +12,7 @@ import {
   moveCell,
   rangesFromCells,
   shortTimeLabel,
+  timeLostBySlotChange,
 } from "../src/lib/scheduling/event-grid";
 import type { TimeRange } from "../src/lib/scheduling/shift-conflicts";
 
@@ -189,5 +190,37 @@ describe("moving around the heat map with arrow keys (PB-03)", () => {
 
   it("ignores other keys", () => {
     expect(moveCell(grid, [1, 2], "Enter")).toBeNull();
+  });
+});
+
+describe("timeLostBySlotChange (PB-12 AC 3: no silent removal)", () => {
+  const at = (slotMinutes: 15 | 30 | 60) => buildGrid({ ...event, slotMinutes });
+  const quarter = at(15);
+  // Mon 20: 9:15–9:45 (slots 5 and 6 of a 15-minute grid starting at 8:00).
+  const nineFifteen = new Set([cellKey(0, 5), cellKey(0, 6)]);
+  // Tue 21: 10:00–11:00, which fits every slot size.
+  const wholeHour = new Set([cellKey(1, 8), cellKey(1, 9), cellKey(1, 10), cellKey(1, 11)]);
+
+  it("names the time a coarser grid would drop", () => {
+    expect(timeLostBySlotChange(quarter, nineFifteen, at(60))).toEqual(["Mon 20 09:15–09:45"]);
+  });
+
+  it("only names the part that doesn't fit", () => {
+    // 9:15–9:45 on a 30-minute grid keeps nothing either: 9:00–9:30 and 9:30–10:00 are both part-filled.
+    expect(timeLostBySlotChange(quarter, nineFifteen, at(30))).toEqual(["Mon 20 09:15–09:45"]);
+    // 9:00–9:45 on a 30-minute grid keeps 9:00–9:30 and loses 9:30–9:45.
+    const nineToQuarterTo = new Set([cellKey(0, 4), cellKey(0, 5), cellKey(0, 6)]);
+    expect(timeLostBySlotChange(quarter, nineToQuarterTo, at(30))).toEqual(["Mon 20 09:30–09:45"]);
+  });
+
+  it("loses nothing when every marked slot fits", () => {
+    expect(timeLostBySlotChange(quarter, wholeHour, at(60))).toEqual([]);
+    expect(timeLostBySlotChange(quarter, new Set(), at(60))).toEqual([]);
+  });
+
+  it("never loses anything going finer", () => {
+    const hourCells = cellsFromRanges(at(60), rangesFromCells(quarter, wholeHour));
+    expect(timeLostBySlotChange(at(60), hourCells, at(15))).toEqual([]);
+    expect(timeLostBySlotChange(at(60), hourCells, at(30))).toEqual([]);
   });
 });
