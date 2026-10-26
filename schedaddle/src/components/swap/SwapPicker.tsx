@@ -132,7 +132,19 @@ export default function SwapPicker({
                             const time = formatShiftTime(shift, zone);
                             const selected = shift.id === myShiftId || shift.id === theirShiftId;
                             const blocked = blockedReason(shift);
+                            const pending = open.has(shift.id);
                             const owner = isMe ? "Your shift" : `${member.displayName}'s shift`;
+                            const start = DateTime.fromJSDate(shift.start, { zone });
+                            const endsNextDay = !DateTime.fromJSDate(shift.end, { zone }).hasSame(start, "day");
+                            // The label repeats the chip's visible text, so voice control
+                            // ("click 11:00–13:00") finds the button (WCAG 2.5.3).
+                            const visible = pending ? `${time.short} Swap pending` : time.short;
+                            const label = [
+                              owner,
+                              start.toFormat("cccc d MMMM"),
+                              endsNextDay ? `${visible}, ends the next day` : visible,
+                              shift.position,
+                            ].join(", ");
                             return (
                               <button
                                 key={shift.id}
@@ -141,7 +153,7 @@ export default function SwapPicker({
                                 disabled={Boolean(blocked)}
                                 aria-pressed={selected}
                                 title={blocked ?? undefined}
-                                aria-label={`${owner}, ${DateTime.fromJSDate(shift.start, { zone }).toFormat("cccc d MMMM")}, ${time.full}, ${shift.position}${blocked ? `. ${blocked}` : ""}`}
+                                aria-label={blocked ? `${label}. ${blocked}` : label}
                                 className={`flex flex-col items-center rounded-[6px] px-[4px] py-[5px] text-[12px] leading-[14px] text-[#1a1d29] ${
                                   selected
                                     ? "border-2 border-[#1a1d29] bg-[#6fc485] font-semibold"
@@ -151,7 +163,13 @@ export default function SwapPicker({
                                 }`}
                               >
                                 <span>{time.short}</span>
-                                {open.has(shift.id) && <span className="text-[10px]">Swap pending</span>}
+                                {pending && (
+                                  // The space keeps the text "09:00–13:00 Swap pending", matching the label.
+                                  <>
+                                    {" "}
+                                    <span className="text-[10px]">Swap pending</span>
+                                  </>
+                                )}
                               </button>
                             );
                           })}
