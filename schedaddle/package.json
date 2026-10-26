@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:db": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f ../supabase/tests/pb06_shift_swaps_test.sql -f ../supabase/tests/pb14_dashboard_layout_test.sql"
+    "test:db": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f ../supabase/tests/pb06_shift_swaps_test.sql -f ../supabase/tests/pb14_dashboard_layout_test.sql -f ../supabase/tests/pb17_team_announcements_test.sql"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.2",
