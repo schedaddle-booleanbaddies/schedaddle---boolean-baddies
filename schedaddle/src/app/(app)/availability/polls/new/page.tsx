@@ -39,6 +39,7 @@ export default async function NewPollPage() {
       {myTeam ? (
         <CreatePollForm
           teamName={myTeam.team.name}
+          inviteHref={`/teams/${myTeam.team.id}/invite`}
           defaultTitle={`Week of ${firstMonday.toFormat("d MMMM")}, ${myTeam.team.name}`}
           members={myTeam.members}
           weeks={weeks}
