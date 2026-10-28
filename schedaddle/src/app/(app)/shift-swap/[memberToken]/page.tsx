@@ -10,6 +10,7 @@ import { describeShift, weekDays } from "@/lib/scheduling/schedule-week";
 import { checkSwap, isOpenSwap } from "@/lib/scheduling/shift-swaps";
 import { loadMemberSwapWeek, swapInWeek, type Swap } from "@/lib/scheduling/swap-data";
 import { checkSentence, statusText } from "@/lib/scheduling/swap-text";
+import { canManageSchedule } from "@/lib/teams/roles";
 import { answerSwap, cancelSwap, requestSwap } from "./actions";
 
 /**
@@ -40,7 +41,10 @@ export default async function ShiftSwapPage({ params, searchParams }: ShiftSwapP
   const { me, team, members, weekStart, weekShifts, allShifts, swaps, shiftsInOpenSwaps, availability } = data;
   const zone = team.timeZone;
   const basePath = `/shift-swap/${memberToken}`;
-  const managerName = members.find((member) => member.role === "manager")?.displayName ?? "your manager";
+  // Whoever approves swaps: a manager, else an admin (PB-18).
+  const managerName =
+    (members.find((member) => member.role === "manager") ?? members.find((member) => canManageSchedule(member.role)))
+      ?.displayName ?? "your manager";
   const nameOf = (id: string) => (id === me.id ? "You" : members.find((member) => member.id === id)?.displayName ?? "A teammate");
   const shiftText = (swap: Swap, side: "requesterShift" | "teammateShift") =>
     swap[side] ? describeShift(swap[side], zone) : "A shift that's been removed";

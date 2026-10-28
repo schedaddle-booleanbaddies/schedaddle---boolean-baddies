@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { DateTime } from "luxon";
 import { avatarTint, initialOf, languageName, postedLabel, type Announcement } from "@/lib/announcements/announcements";
+import { roleLabel } from "@/lib/teams/roles";
 
 /**
  * One post in the Announcements feed (Figma "Announcements"). PB-17.
@@ -32,7 +33,7 @@ export default function AnnouncementCard({
         <p className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px] pt-[6px] text-[14px]">
           <span className="font-medium text-ink">
             {authorName}
-            {authorRole === "manager" && " (Manager)"}
+            {(authorRole === "admin" || authorRole === "manager") && ` (${roleLabel(authorRole)})`}
           </span>
           <span aria-hidden="true" className="text-[12px] text-ink-muted">
             ·
