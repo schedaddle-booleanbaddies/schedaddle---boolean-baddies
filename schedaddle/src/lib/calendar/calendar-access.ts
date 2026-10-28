@@ -1,6 +1,5 @@
-import { headers } from "next/headers";
-import { getToken } from "next-auth/jwt";
 import { MICROSOFT_CALENDAR_SCOPE, type SignInProvider } from "@/auth";
+import { readSessionJwt } from "@/lib/auth/session-jwt";
 
 export type CalendarProvider = SignInProvider;
 
@@ -20,12 +19,7 @@ type SessionToken = {
 
 /** The encrypted session cookie, decoded on the server. Only import this file from server code. */
 async function readSessionToken(): Promise<SessionToken | null> {
-  const requestHeaders = await headers();
-  const token = await getToken({
-    req: { headers: requestHeaders },
-    secret: process.env.AUTH_SECRET,
-    secureCookie: requestHeaders.get("x-forwarded-proto") === "https",
-  });
+  const token = await readSessionJwt();
 
   const provider = token?.provider;
   if (provider !== "google" && provider !== "microsoft-entra-id") return null;

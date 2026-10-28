@@ -1,19 +1,27 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import { CURRENT_USER } from "@/components/app/navigation";
-import { TEAM_COOKIE, pickMembership } from "./demo-memberships";
+import { initialsOf, type TeamRole } from "@/lib/teams/roles";
+import { loadMyTeams } from "@/lib/teams/teams-data";
+import { getSignedInAccount, type SignedInAccount } from "./account";
+import { DEMO_MEMBERSHIPS, TEAM_COOKIE } from "./demo-memberships";
 
 /**
- * Who is using the app.
+ * Who is using the app, and which team they're acting in.
  *
- * STAND-IN until login exists. Everyone is Riley Chen, on whichever of
- * Riley's demo teams was picked with the Team pill in the header (Scrum 1
- * unless switched; see ./demo-memberships.ts). Database functions check the
- * member token, the same way PB-05's manager link works.
+ * Signed in and on at least one team (PB-18): their member on the team
+ * picked with the Team pill in the header, else on the team they joined
+ * most recently. Their teams come from get_my_teams, found by the account
+ * key (./account.ts).
  *
- * This is the auth seam: when login lands, replace the body of
- * getCurrentUser with the signed-in member and nothing that calls it needs
- * to change. Only import it from server code, so the token never reaches
- * the browser.
+ * Otherwise (signed out, signed in but not on a team yet, or their teams
+ * couldn't be loaded) it's the demo user, Riley Chen, on Riley's demo teams
+ * (./demo-memberships.ts), so every screen still works as a demo.
+ *
+ * This is the auth seam: database functions check the member token, the
+ * same way PB-05's manager link works. Only import it from server code, so
+ * tokens never reach the browser.
  */
 
 export type CurrentUser = {
@@ -23,16 +31,79 @@ export type CurrentUser = {
   memberToken: string;
   name: string;
   initials: string;
+  role: TeamRole;
+  title: string | null;
+  /** Acting as the demo user rather than the signed-in account's own member. */
+  isDemo: boolean;
 };
 
-export async function getCurrentUser(): Promise<CurrentUser> {
-  const membership = pickMembership((await cookies()).get(TEAM_COOKIE)?.value);
+/** A team the user can act in, and who they are on it. */
+export type TeamChoice = {
+  teamId: string;
+  teamName: string;
+  memberId: string;
+  memberToken: string;
+  role: TeamRole;
+  title: string | null;
+  name: string;
+};
+
+const DEMO_CHOICES: readonly TeamChoice[] = DEMO_MEMBERSHIPS.map((membership) => ({
+  ...membership,
+  name: CURRENT_USER.name,
+}));
+
+/** The teams the user can act in: their real memberships when signed in and on at least one team, else the demo ones. */
+export const getMemberships = cache(
+  async (): Promise<{ isDemo: boolean; account: SignedInAccount | null; memberships: TeamChoice[] }> => {
+    const account = await getSignedInAccount();
+    if (account) {
+      // loadMyTeams logs and returns null when the database refuses; this catches anything else.
+      const memberships = await loadMyTeams(account.accountKey).catch((error: unknown) => {
+        unstable_rethrow(error);
+        console.error("Failed to load teams:", error);
+        return null;
+      });
+      if (memberships && memberships.length > 0) {
+        return {
+          isDemo: false,
+          account,
+          memberships: memberships.map((membership) => ({
+            teamId: membership.teamId,
+            teamName: membership.teamName,
+            memberId: membership.memberId,
+            memberToken: membership.memberToken,
+            role: membership.role,
+            title: membership.title,
+            name: membership.displayName,
+          })),
+        };
+      }
+    }
+    return { isDemo: true, account, memberships: [...DEMO_CHOICES] };
+  },
+);
+
+/** The team picked with the Team pill, else the first: the newest real team, or Scrum 1 in the demo. */
+export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
+  const [{ isDemo, memberships }, cookieStore] = await Promise.all([getMemberships(), cookies()]);
+  const chosen = cookieStore.get(TEAM_COOKIE)?.value;
+  const membership = memberships.find((choice) => choice.teamId === chosen) ?? memberships[0]!;
+
   return {
     memberId: membership.memberId,
     teamId: membership.teamId,
     teamName: membership.teamName,
     memberToken: membership.memberToken,
-    name: CURRENT_USER.name,
-    initials: CURRENT_USER.initials,
+    name: membership.name,
+    initials: isDemo ? CURRENT_USER.initials : initialsOf(membership.name),
+    role: membership.role,
+    title: membership.title,
+    isDemo,
   };
+});
+
+/** The user's membership of a team, or null when they aren't on it. */
+export async function getMembershipFor(teamId: string): Promise<TeamChoice | null> {
+  return (await getMemberships()).memberships.find((membership) => membership.teamId === teamId) ?? null;
 }

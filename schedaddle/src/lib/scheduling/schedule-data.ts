@@ -1,5 +1,6 @@
 import { DateTime } from "luxon";
 import { getSupabase } from "@/lib/supabase/client";
+import type { TeamRole } from "@/lib/teams/roles";
 import { getTeamAvailability, type TeamAvailability } from "./availability-source";
 import { shiftsInWeek, weekStartFor, type Member, type Shift } from "./schedule-week";
 
@@ -30,7 +31,7 @@ export type ShiftRow = {
   published_at: string | null;
 };
 
-export type MemberRow = { id: string; display_name: string; title: string | null; role: "manager" | "member" };
+export type MemberRow = { id: string; display_name: string; title: string | null; role: TeamRole };
 
 export type TeamRow = { id: string; name: string; time_zone: string };
 
