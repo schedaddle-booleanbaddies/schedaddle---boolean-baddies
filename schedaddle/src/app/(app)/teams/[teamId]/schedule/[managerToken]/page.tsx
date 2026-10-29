@@ -58,7 +58,7 @@ export default async function SchedulePage({ params, searchParams }: SchedulePag
   const data = await loadTeamWeek(teamId, managerToken, week);
   if (!data) notFound();
 
-  const { team, members, weekStart, weekShifts, allShifts, availability } = data;
+  const { team, members, weekStart, weekShifts, allShifts, availability, defaults } = data;
   const zone = team.timeZone;
   const weekKey = weekStart.toISODate() ?? "";
   const basePath = `/teams/${teamId}/schedule/${managerToken}`;
@@ -133,8 +133,8 @@ export default async function SchedulePage({ params, searchParams }: SchedulePag
   const weekEnd = weekStart.plus({ days: 6 });
   const weekLabel =
     weekStart.month === weekEnd.month
-      ? `Monday ${weekStart.toFormat("d")} – Sunday ${weekEnd.toFormat("d MMMM")}`
-      : `Monday ${weekStart.toFormat("d MMMM")} – Sunday ${weekEnd.toFormat("d MMMM")}`;
+      ? `${weekStart.toFormat("cccc d")} – ${weekEnd.toFormat("cccc d MMMM")}`
+      : `${weekStart.toFormat("cccc d MMMM")} – ${weekEnd.toFormat("cccc d MMMM")}`;
 
   const counts = [
     plural(summary.total, "shift"),
@@ -187,7 +187,7 @@ export default async function SchedulePage({ params, searchParams }: SchedulePag
           <div className="mt-[12px] grid gap-[12px] lg:grid-cols-2">
             {openSwaps.map((swap) => {
               const ready = swap.status === "pending_manager";
-              const swapWeek = swap.requesterShift ? weekStartFor(swap.requesterShift.start.toISOString(), zone) : null;
+              const swapWeek = swap.requesterShift ? weekStartFor(swap.requesterShift.start.toISOString(), zone, defaults.weekStart) : null;
               return (
                 <SwapSummary
                   key={swap.id}
@@ -227,6 +227,7 @@ export default async function SchedulePage({ params, searchParams }: SchedulePag
         <AddShiftForm
           days={days.map((day) => ({ value: day.toISODate() ?? "", label: day.toFormat("cccc d MMMM") }))}
           zone={zone}
+          defaultShiftMinutes={defaults.defaultShiftMinutes}
           members={members}
           allShifts={allShifts}
           availability={availability}

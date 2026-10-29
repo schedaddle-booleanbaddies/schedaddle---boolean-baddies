@@ -1,6 +1,7 @@
 import { DateTime } from "luxon";
 import type { TimeRange } from "../scheduling/shift-conflicts";
 import { MINUTES_PER_DAY, expandWindows, formatMinute, parseClock, type WeeklyWindow } from "../availability/weekly";
+import { startOfTeamWeek, type WeekStart } from "../teams/team-defaults";
 
 /**
  * PB-04: availability polls.
@@ -129,21 +130,27 @@ export function formatRange(range: TimeRange, zone: string): string {
 }
 
 /**
- * The weeks a new poll can ask about, Monday to Sunday in the team's zone,
- * starting with the week after `now`.
+ * The weeks a new poll can ask about, seven days each in the team's zone,
+ * starting with the week after `now`. Weeks start on Monday unless the team
+ * chose another day (PB-24).
  */
-export function upcomingWeeks(zone: string, now: DateTime, count = 6): { value: string; label: string }[] {
-  const nextMonday = now.setZone(zone).startOf("week").plus({ weeks: 1 });
+export function upcomingWeeks(
+  zone: string,
+  now: DateTime,
+  count = 6,
+  weekStart: WeekStart = 1,
+): { value: string; label: string }[] {
+  const next = startOfTeamWeek(now.setZone(zone), weekStart).plus({ weeks: 1 });
   return Array.from({ length: count }, (_, index) => {
-    const monday = nextMonday.plus({ weeks: index });
-    const sunday = monday.plus({ days: 6 });
+    const first = next.plus({ weeks: index });
+    const last = first.plus({ days: 6 });
     const label = describePollDates({
-      startDate: monday.toISODate() ?? "",
-      endDate: sunday.toISODate() ?? "",
+      startDate: first.toISODate() ?? "",
+      endDate: last.toISODate() ?? "",
       earliestMinute: 0,
       latestMinute: MINUTES_PER_DAY,
       timeZone: zone,
     });
-    return { value: monday.toISODate() ?? "", label };
+    return { value: first.toISODate() ?? "", label };
   });
 }

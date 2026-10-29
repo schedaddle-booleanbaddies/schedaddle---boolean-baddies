@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useMemo, useState } from "react";
+import { addMinutesToClock } from "@/lib/teams/team-defaults";
 import type { ActionResult } from "@/app/(app)/teams/[teamId]/schedule/[managerToken]/actions";
 import type { TeamAvailability } from "@/lib/scheduling/availability-source";
 import {
@@ -27,6 +28,7 @@ const labelClass = "text-[12px] font-medium text-[#676e7c]";
 export default function AddShiftForm({
   days,
   zone,
+  defaultShiftMinutes = 180,
   members,
   allShifts,
   availability,
@@ -35,6 +37,8 @@ export default function AddShiftForm({
 }: {
   days: { value: string; label: string }[];
   zone: string;
+  /** The team's default shift length (PB-24), used to fill in the end time. */
+  defaultShiftMinutes?: number;
   members: Member[];
   allShifts: Shift[];
   availability: TeamAvailability;
@@ -44,7 +48,10 @@ export default function AddShiftForm({
 }) {
   const [day, setDay] = useState(days[0]?.value ?? "");
   const [start, setStart] = useState("09:00");
-  const [end, setEnd] = useState("12:00");
+  const [end, setEnd] = useState(() => addMinutesToClock("09:00", defaultShiftMinutes));
+  // Until someone types an end time, it follows the start by the team's
+  // default shift length (PB-24).
+  const [endTouched, setEndTouched] = useState(false);
   const [position, setPosition] = useState("");
   const [memberId, setMemberId] = useState("");
 
@@ -122,12 +129,32 @@ export default function AddShiftForm({
 
         <label className="flex flex-col gap-[4px]">
           <span className={labelClass}>Starts</span>
-          <input type="time" name="start" required value={start} onChange={(e) => setStart(e.target.value)} className={inputClass} />
+          <input
+            type="time"
+            name="start"
+            required
+            value={start}
+            onChange={(e) => {
+              setStart(e.target.value);
+              if (!endTouched) setEnd(addMinutesToClock(e.target.value, defaultShiftMinutes));
+            }}
+            className={inputClass}
+          />
         </label>
 
         <label className="flex flex-col gap-[4px]">
           <span className={labelClass}>Ends{range?.overnight ? " (next day)" : ""}</span>
-          <input type="time" name="end" required value={end} onChange={(e) => setEnd(e.target.value)} className={inputClass} />
+          <input
+            type="time"
+            name="end"
+            required
+            value={end}
+            onChange={(e) => {
+              setEnd(e.target.value);
+              setEndTouched(true);
+            }}
+            className={inputClass}
+          />
         </label>
 
         <label className="flex flex-col gap-[4px]">

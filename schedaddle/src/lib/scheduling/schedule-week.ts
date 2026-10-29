@@ -1,5 +1,6 @@
 import { DateTime } from "luxon";
 import type { TeamRole } from "../teams/roles";
+import { startOfTeamWeek, type WeekStart } from "../teams/team-defaults";
 import type { TeamAvailability } from "./availability-source";
 import { checkShift, type ShiftCheck, type TimeRange } from "./shift-conflicts";
 
@@ -25,10 +26,13 @@ export type Shift = TimeRange & {
   publishedAt: Date | null;
 };
 
-/** Monday at midnight, in `zone`, of the week containing `isoDate` (or today). */
-export function weekStartFor(isoDate: string | undefined, zone: string): DateTime {
+/**
+ * Midnight, in `zone`, on the first day of the week containing `isoDate` (or
+ * today). Weeks start on Monday unless the team chose another day (PB-24).
+ */
+export function weekStartFor(isoDate: string | undefined, zone: string, weekStart: WeekStart = 1): DateTime {
   const day = isoDate ? DateTime.fromISO(isoDate, { zone }) : DateTime.now().setZone(zone);
-  return (day.isValid ? day : DateTime.now().setZone(zone)).startOf("week");
+  return startOfTeamWeek(day.isValid ? day : DateTime.now().setZone(zone), weekStart);
 }
 
 export function weekDays(weekStart: DateTime): DateTime[] {
