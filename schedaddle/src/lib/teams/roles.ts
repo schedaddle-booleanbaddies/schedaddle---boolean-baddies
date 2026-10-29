@@ -5,7 +5,8 @@ import { DateTime } from "luxon";
  *
  * A member's role lives on team_members.role (migration 018). The database
  * functions enforce these rules; the helpers here decide what the Teams
- * screen offers and explains, so they must agree with the migration.
+ * screen offers and explains, so they must agree with the migrations (018,
+ * and 019 for invite codes).
  */
 
 export const TEAM_ROLES = ["admin", "manager", "member"] as const;
@@ -32,9 +33,16 @@ export function canChangeRoles(role: TeamRole): boolean {
   return role === "admin";
 }
 
+/** See, share and regenerate the team's invite code (PB-19), through get_team_invite. */
+export function canInvite(role: TeamRole): boolean {
+  return role === "admin" || role === "manager";
+}
+
 const SUMMARIES: Record<TeamRole, string> = {
-  admin: "Admins can open the schedule to build and publish shifts, approve swaps, and change anyone's role.",
-  manager: "Managers can open the schedule to build and publish shifts and approve swaps, but can't change roles.",
+  admin:
+    "Admins can open the schedule to build and publish shifts, approve swaps, invite people, and change anyone's role.",
+  manager:
+    "Managers can open the schedule to build and publish shifts, approve swaps, and invite people, but can't change roles.",
   member: "Members can see the team and post announcements, but can't open the schedule or change roles.",
 };
 
@@ -48,6 +56,7 @@ export const ROLE_PERMISSIONS: readonly { label: string; roles: readonly TeamRol
   { label: "See the team, its members and their roles", roles: ["admin", "manager", "member"] },
   { label: "Post announcements", roles: ["admin", "manager", "member"] },
   { label: "Open the schedule: build and publish shifts, approve swaps", roles: ["admin", "manager"] },
+  { label: "Invite people with the team code", roles: ["admin", "manager"] },
   { label: "Change members' roles", roles: ["admin"] },
 ];
 

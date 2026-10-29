@@ -1,14 +1,17 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import MicrosoftSignInButton from "@/components/auth/MicrosoftSignInButton";
 import { avatarTint } from "@/lib/announcements/announcements";
-import { changeRole } from "@/app/(app)/teams/actions";
-import { getCurrentUser, getMemberships } from "@/lib/auth/current-user";
+import { changeRole, regenerateInvite } from "@/app/(app)/teams/actions";
+import { getCurrentUser, getMembershipFor, getMemberships } from "@/lib/auth/current-user";
 import { getSignedInName } from "@/lib/auth/display-user";
+import { expiryLabel, joinPath } from "@/lib/teams/invites";
 import {
   canChangeRoles,
+  canInvite,
   canManageSchedule,
   initialsOf,
   memberCountLabel,
@@ -19,8 +22,10 @@ import {
   teamCreatedLabel,
   type TeamRole,
 } from "@/lib/teams/roles";
-import { loadTeamOverview } from "@/lib/teams/teams-data";
+import { loadTeamInvite, loadTeamOverview } from "@/lib/teams/teams-data";
 import CreateTeamDialog from "./CreateTeamDialog";
+import InviteDialog, { type InviteShown } from "./InviteDialog";
+import JoinTeamDialog from "./JoinTeamDialog";
 import RoleSelect from "./RoleSelect";
 
 const PRIMARY = "rounded-[8px] bg-brand px-[20px] py-[12px] text-[15px] font-medium text-white hover:bg-brand-strong";
@@ -34,35 +39,74 @@ const BADGES: Partial<Record<TeamRole, string>> = {
   manager: "bg-brand-subtle text-brand-strong",
 };
 
+/** "an Admin", "a Member". */
+function aRole(role: TeamRole): string {
+  const label = roleLabel(role);
+  return `${/^[aeiou]/i.test(label) ? "an" : "a"} ${label}`;
+}
+
 /** "You're an Admin of Scrum 1." The schedule page uses it too. */
 export function yourRole(role: TeamRole, teamName: string): string {
-  const label = roleLabel(role);
-  return `You're ${/^[aeiou]/i.test(label) ? "an" : "a"} ${label} of ${teamName}.`;
+  return `You're ${aRole(role)} of ${teamName}.`;
 }
 
 /**
  * Teams (Figma "Teams"). PB-18: the current team, everyone on it with their
  * role (AC 2), and what the user's own role lets them do (AC 3).
  *
- * Shared by /teams and /teams/new; the second opens the Create Team dialog
- * over it (AC 1), so Create Team is a plain link carrying
- * data-create-team-opener, where focus goes back when the dialog closes.
+ * Shared by /teams, /teams/new, /teams/join and /teams/[teamId]/invite;
+ * the last three open Create a Team (PB-18 AC 1), Join a Team (PB-19 AC 2)
+ * or Invite Members (PB-19 AC 1) over it, so Create Team, Join a Team and
+ * Invite Members are plain links carrying data-create-team-opener,
+ * data-join-team-opener and data-invite-opener, where focus goes back when
+ * each dialog closes. Invite Members shows the team in its address, which
+ * must be one of the user's; the others show the current team. Signed out,
+ * Create Team and Join a Team still show, and their dialogs ask the user to
+ * sign in first.
  *
  * Switching teams is the Team pill in the header. Signed out, or signed in
  * but not on a team yet, this is the demo team, whose roles nobody can
- * change; the notice above it says which case it is. Send Invite and Join a
- * Team are PB-19, and the Figma's Team-Specific Notifications rail isn't in
- * any story yet.
+ * change and which nobody can be invited to; the notice above it says which
+ * case it is. The Figma's Team-Specific Notifications rail isn't in any
+ * story yet.
  */
-export default async function TeamsScreen({ creating = false }: { creating?: boolean }) {
-  const [user, { isDemo, account, teamsFailed }, signedInName] = await Promise.all([
-    getCurrentUser(),
+export default async function TeamsScreen({
+  teamId,
+  creating = false,
+  invite,
+  join,
+  joined,
+}: {
+  /** The team to show, for Invite Members. Otherwise the current team. */
+  teamId?: string;
+  /** /teams/new: Create a Team open over the screen. */
+  creating?: boolean;
+  /** /teams/[teamId]/invite: Invite Members open, `created` straight after Create Team. */
+  invite?: { created: boolean };
+  /** /teams/join: Join a Team open, with the invite link's code filled in. */
+  join?: { code: string };
+  /** /teams?joined=<team> or ?already=<team>, after joining that team with a code. */
+  joined?: { kind: "joined" | "already"; teamId: string };
+}) {
+  const [{ isDemo, account, teamsFailed }, signedInName, chosen] = await Promise.all([
     getMemberships(),
     getSignedInName(),
+    teamId ? getMembershipFor(teamId) : null,
   ]);
-  const overview = await loadTeamOverview(user);
+  // A team that isn't the user's is a 404, unless their teams just couldn't be loaded: then the
+  // notice below says so, over the current (demo) team.
+  if (teamId && !chosen && !teamsFailed) notFound();
+  const user = chosen ?? (await getCurrentUser());
+  // The demo teams are shared by everyone who isn't on a team, so they get no invite code.
+  const [overview, teamInvite] = await Promise.all([
+    loadTeamOverview(user),
+    invite && !isDemo ? loadTeamInvite(user) : null,
+  ]);
+  const teamName = overview?.team.name ?? user.teamName;
   const role = overview?.me.role ?? user.role;
   const managing = overview !== null && !isDemo && canChangeRoles(role);
+  // Admins and managers of a real team get Invite Members.
+  const inviting = !isDemo && canInvite(role);
   const changeRoleOnTeam = changeRole.bind(null, user.teamId);
   // The last admin can't step down (set_member_role), so they get no control that could only fail.
   const admins = overview?.members.filter((member) => member.role === "admin").length ?? 0;
@@ -70,25 +114,44 @@ export default async function TeamsScreen({ creating = false }: { creating?: boo
   // Signed in before PB-18: the session has a name but no account ID, so teams need a fresh sign-in.
   const signInAgain = !account && signedInName !== null;
 
-  const signIn = (
+  // Signing in comes back to where it was asked for: Teams, Create a Team, or Join a Team with the code.
+  const signIn = (next: string) => (
     <>
-      <GoogleSignInButton label="Sign in with Google" next="/teams/new" shape="rounded-[8px] py-[10px]" />
-      <MicrosoftSignInButton label="Sign in with Microsoft" next="/teams/new" shape="rounded-[8px] py-[10px]" />
+      <GoogleSignInButton label="Sign in with Google" next={next} shape="rounded-[8px] py-[10px]" />
+      <MicrosoftSignInButton label="Sign in with Microsoft" next={next} shape="rounded-[8px] py-[10px]" />
     </>
   );
 
   let notice: string | null = null;
   if (teamsFailed) notice = "We couldn't load your teams, so you're seeing a demo team. Refresh the page to try again.";
-  else if (isDemo && account) notice = "You're not on a team yet, so you're seeing a demo team. Create a team to get started.";
-  else if (isDemo && signInAgain) notice = "You're viewing a demo team. Sign in again to create your own team.";
-  else if (isDemo) notice = "You're viewing a demo team. Sign in to create your own team.";
+  else if (isDemo && account) notice = "You're not on a team yet, so you're seeing a demo team. Create a team, or join one with a code.";
+  else if (isDemo && signInAgain) notice = "You're viewing a demo team. Sign in again to create your own team or join one with a code.";
+  else if (isDemo) notice = "You're viewing a demo team. Sign in to create your own team or join one with a code.";
+
+  // joinTeam switched to the team joined. Only said while that team is on screen, so switching team
+  // with the Team pill (which keeps the address) doesn't put the news on another team.
+  const onJoinedTeam = !isDemo && joined?.teamId === user.teamId;
+  let joinedNotice: string | null = null;
+  if (onJoinedTeam && joined?.kind === "joined") joinedNotice = `You joined ${teamName} as ${aRole(role)}.`;
+  else if (onJoinedTeam && joined?.kind === "already") joinedNotice = `You're already on ${teamName}.`;
+
+  // What Invite Members shows: the code, or why there's none (no code was asked for on a demo team,
+  // nor when the user's teams couldn't be loaded).
+  let inviteShown: InviteShown = { ok: false, reason: teamsFailed ? "error" : "demo" };
+  if (teamInvite?.ok) {
+    inviteShown = {
+      ok: true,
+      code: teamInvite.invite.code,
+      expiry: expiryLabel(teamInvite.invite.expiresAt, teamInvite.invite.timeZone),
+    };
+  } else if (teamInvite) inviteShown = { ok: false, reason: teamInvite.reason };
 
   return (
     <div className="flex min-h-screen flex-col gap-[24px] px-[24px] py-[32px] lg:p-[48px]">
       <AppHeader page="Teams" />
 
       <div className="flex flex-col gap-[5px]">
-        <h1 className="text-[36px] leading-[44px] font-bold break-words text-ink">{overview?.team.name ?? user.teamName}</h1>
+        <h1 className="text-[36px] leading-[44px] font-bold break-words text-ink">{teamName}</h1>
         {overview && (
           <p className="text-[15px] text-ink-muted">
             {memberCountLabel(overview.members.length)} ·{" "}
@@ -102,15 +165,27 @@ export default async function TeamsScreen({ creating = false }: { creating?: boo
         )}
       </div>
 
+      {joinedNotice && (
+        // data-team-joined: where focus goes when Join a Team closes on joining, so the news is read out.
+        <p
+          role="status"
+          tabIndex={-1}
+          data-team-joined
+          className="rounded-[8px] bg-brand-subtle px-[14px] py-[10px] text-[13px] text-brand-strong focus:outline-none"
+        >
+          {joinedNotice}
+        </p>
+      )}
+
       {notice && (
         <div className="flex flex-wrap items-center justify-between gap-[12px] rounded-[8px] bg-[#fbf0da] px-[14px] py-[10px]">
           <p role="status" className="text-[13px] text-[#6b4b0f]">
             {notice}
           </p>
-          {/* data-team-sign-in: where focus goes when the signed-out Create Team dialog closes. */}
+          {/* data-team-sign-in: where focus goes when a signed-out dialog closes without an opener to go back to. */}
           {!account && (
             <div data-team-sign-in className="flex flex-wrap gap-[10px]">
-              {signIn}
+              {signIn("/teams")}
             </div>
           )}
         </div>
@@ -201,17 +276,27 @@ export default async function TeamsScreen({ creating = false }: { creating?: boo
         </div>
       )}
 
-      {(canManageSchedule(role) || (account && !teamsFailed)) && (
+      {(canManageSchedule(role) || inviting || !teamsFailed) && (
         <div className="flex flex-wrap gap-[12px]">
           {canManageSchedule(role) && (
             <Link href={`/teams/${user.teamId}/schedule`} className={PRIMARY}>
               Open Schedule
             </Link>
           )}
-          {account && !teamsFailed && (
-            <Link href="/teams/new" data-create-team-opener className={SECONDARY}>
-              Create Team
+          {inviting && (
+            <Link href={`/teams/${user.teamId}/invite`} data-invite-opener className={SECONDARY}>
+              Invite Members
             </Link>
+          )}
+          {!teamsFailed && (
+            <>
+              <Link href="/teams/new" data-create-team-opener className={SECONDARY}>
+                Create Team
+              </Link>
+              <Link href="/teams/join" data-join-team-opener className={SECONDARY}>
+                Join a Team
+              </Link>
+            </>
           )}
         </div>
       )}
@@ -219,10 +304,28 @@ export default async function TeamsScreen({ creating = false }: { creating?: boo
       {creating && (
         <CreateTeamDialog
           signedIn={account !== null}
-          signIn={account ? undefined : signIn}
+          signIn={account ? undefined : signIn("/teams/new")}
           signInMessage={
             signInAgain ? "Sign in again to create a team. You'll be its admin." : "Sign in to create a team. You'll be its admin."
           }
+        />
+      )}
+
+      {invite && (
+        <InviteDialog
+          teamName={teamName}
+          invite={inviteShown}
+          created={invite.created && !isDemo}
+          regenerate={regenerateInvite.bind(null, user.teamId)}
+        />
+      )}
+
+      {join && (
+        <JoinTeamDialog
+          code={join.code}
+          signedIn={account !== null}
+          signIn={account ? undefined : signIn(joinPath(join.code))}
+          signInMessage={signInAgain ? "Sign in again to join a team." : "Sign in to join a team."}
         />
       )}
 
