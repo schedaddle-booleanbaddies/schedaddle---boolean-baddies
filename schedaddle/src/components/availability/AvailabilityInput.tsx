@@ -13,6 +13,7 @@ import {
   cellsFromRanges,
   hoursLabel,
   rangesFromCells,
+  timeLostBySlotChange,
   type EventGrid,
   type SlotMinutes,
 } from "@/lib/scheduling/event-grid";
@@ -68,6 +69,9 @@ const SLOT_OPTIONS: { value: SlotMinutes; label: string }[] = [
   { value: 15, label: "15 minutes" },
 ];
 
+/** "1-hour slots", for the message when a switch would drop marked time. */
+const SLOT_NAMES: Record<SlotMinutes, string> = { 60: "1-hour", 30: "30-minute", 15: "15-minute" };
+
 const CARD =
   "rounded-[16px] border border-[#e5e7eb] bg-[#f4f8f5] shadow-[0px_1px_3px_1px_rgba(20,32,26,0.04),0px_1px_2px_0px_rgba(20,32,26,0.06)]";
 
@@ -106,6 +110,8 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
   const grid = useMemo(() => makeGrid(props, slotMinutes), [props, slotMinutes]);
   const [cells, setCells] = useState(() => initialCells(props, makeGrid(props, props.slotMinutes)));
   const [mode, setMode] = useState<"paint" | "erase">("paint");
+  // Why the slot size didn't change, when changing it would have lost time.
+  const [slotNotice, setSlotNotice] = useState<string | null>(null);
   const [repeatWeekly, setRepeatWeekly] = useState(
     props.kind === "weekly" ? true : props.repeatWeeklyDefault
   );
@@ -116,11 +122,21 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
   const tooMany = windows.length > MAX_WINDOWS;
 
   function changeSlotSize(next: SlotMinutes) {
-    // Keep what's marked: as times, then back onto the new grid. Going
-    // coarser drops part-filled slots, as a 1-hour grid can't show 9:30.
-    const ranges = rangesFromCells(grid, cells);
+    // Keep what's marked: as times, then back onto the new grid. A coarser
+    // grid can't show part-filled slots (a 1-hour grid can't show 9:15), so
+    // rather than silently dropping that time (PB-12 AC 3), stay on this size
+    // and say which times don't fit.
     const nextGrid = makeGrid(props, next);
-    setCells(cellsFromRanges(nextGrid, ranges));
+    const lost = timeLostBySlotChange(grid, cells, nextGrid);
+    if (lost.length > 0) {
+      const shown = lost.slice(0, 3).join(", ") + (lost.length > 3 ? ` and ${lost.length - 3} more` : "");
+      setSlotNotice(
+        `${SLOT_NAMES[next]} slots can't show ${shown}. Change or clear ${lost.length === 1 ? "that time" : "those times"} first, or keep ${SLOT_NAMES[slotMinutes]} slots.`,
+      );
+      return;
+    }
+    setSlotNotice(null);
+    setCells(cellsFromRanges(nextGrid, rangesFromCells(grid, cells)));
     setSlotMinutes(next);
   }
 
@@ -189,6 +205,7 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
               value={slotMinutes}
               disabled={closed}
               onChange={(event) => changeSlotSize(Number(event.target.value) as SlotMinutes)}
+              aria-describedby={slotNotice ? "slot-size-notice" : undefined}
               className="appearance-none rounded-[8px] border border-[#dce5df] bg-white py-[12px] pr-[36px] pl-[14px] text-[14px] font-medium text-[#1a1d29]"
             >
               {SLOT_OPTIONS.map((option) => (
@@ -207,6 +224,10 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
           </div>
         </div>
       </div>
+
+      <p id="slot-size-notice" aria-live="polite" className="text-[13px] text-[#8a1c1c] empty:hidden">
+        {slotNotice}
+      </p>
 
       <div role="radiogroup" aria-label="What dragging marks" className="flex items-center gap-[12px]">
         {(
