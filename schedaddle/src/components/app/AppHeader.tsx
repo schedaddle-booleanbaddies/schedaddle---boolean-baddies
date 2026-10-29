@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Fragment } from "react";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { DEMO_MEMBERSHIPS } from "@/lib/auth/demo-memberships";
 import { getDisplayUser } from "@/lib/auth/display-user";
-import { CURRENT_USER } from "./navigation";
+import TeamSwitcher from "./TeamSwitcher";
 
 type Crumb = { label: string; href: string };
 
@@ -11,7 +13,7 @@ type Crumb = { label: string; href: string };
  * on "Schedaddle / Availability / Results".
  */
 export default async function AppHeader({ page, trail = [] }: { page: string; trail?: Crumb[] }) {
-  const user = await getDisplayUser();
+  const [user, member] = await Promise.all([getDisplayUser(), getCurrentUser()]);
 
   return (
     <div className="flex items-center justify-between border-b border-[#dce5df] pb-[16px]">
@@ -32,10 +34,10 @@ export default async function AppHeader({ page, trail = [] }: { page: string; tr
       </nav>
 
       <div className="flex items-center gap-[14px]">
-        <span className="flex items-center gap-[6px] rounded-[999px] bg-[#f4f8f5] px-[11px] py-[5px] text-[12px]">
-          <span className="text-[#676e7c]">Team</span>
-          <span className="font-medium text-[#1a1d29]">{CURRENT_USER.team}</span>
-        </span>
+        <TeamSwitcher
+          current={member.teamId}
+          teams={DEMO_MEMBERSHIPS.map((membership) => ({ id: membership.teamId, name: membership.teamName }))}
+        />
         <span className="flex items-center gap-[9px]">
           <span className="flex size-[30px] items-center justify-center rounded-[999px] bg-[#2f7d4f] text-[11px] font-semibold text-white">
             {user.initials}

@@ -70,6 +70,7 @@ function Select({ children, ...props }: React.SelectHTMLAttributes<HTMLSelectEle
  */
 export default function CreatePollForm({
   teamName,
+  inviteHref,
   defaultTitle,
   members,
   weeks,
@@ -77,6 +78,8 @@ export default function CreatePollForm({
   action,
 }: {
   teamName: string;
+  /** PB-21: where Invite Teammates goes when nobody else is on the team. */
+  inviteHref: string;
   /** e.g. "Week of 19 October, Scrum 1", for the first week offered. */
   defaultTitle: string;
   members: TeamMember[];
@@ -101,8 +104,12 @@ export default function CreatePollForm({
 
   const [result, submit, saving] = useActionState(action, null);
 
+  // PB-21: a poll needs someone else to ask.
+  const noTeammates = members.length === 0;
   const problem =
-    Number(latest) <= Number(earliest)
+    noTeammates
+      ? "Add at least one teammate to send a poll"
+      : Number(latest) <= Number(earliest)
       ? "The latest time has to be after the earliest time."
       : asked.size === 0
         ? "Choose at least one person to ask."
@@ -193,13 +200,30 @@ export default function CreatePollForm({
               Who to Ask
             </h2>
             <p className="text-[13px] text-[#676e7c]">
-              Mark someone Required and their availability is weighted more heavily in the result.
+              {noTeammates
+                ? `Nobody has joined ${teamName} yet.`
+                : "Mark someone Required and their availability is weighted more heavily in the result."}
             </p>
           </div>
-          {members.length === 0 ? (
-            <p className="border-t border-[#dce5df] pt-[12px] text-[14px] text-[#676e7c]">
-              Nobody else is on {teamName} yet.
-            </p>
+          {noTeammates ? (
+            // PB-21 AC 1 (Figma "Create Poll - No Teammates"): say why a poll can't
+            // go out yet, and route to the step that fixes it (AC 2).
+            <div className="flex flex-col items-center gap-[10px] rounded-[12px] border border-dashed border-[#c9d8ce] px-[24px] py-[32px] text-center">
+              <span className="flex size-[48px] items-center justify-center rounded-full bg-[#e7f1eb]">
+                <Image src="/figma/glyph-teams.svg" alt="" width={22} height={22} />
+              </span>
+              <h3 className="text-[16px] font-semibold text-[#1a1d29]">No teammates yet</h3>
+              <p className="max-w-[440px] text-[13px] text-[#676e7c]">
+                A poll needs at least one other person - right now it would only tell you your own schedule. Invite
+                your team, then send the poll.
+              </p>
+              <Link
+                href={inviteHref}
+                className="mt-[4px] rounded-[8px] bg-[#2f7d4f] px-[20px] py-[11px] text-[14px] font-medium text-white hover:bg-[#24603c]"
+              >
+                Invite Teammates
+              </Link>
+            </div>
           ) : (
             <ul className="flex flex-col gap-[12px]">
               {members.map((member) => {
@@ -297,7 +321,7 @@ export default function CreatePollForm({
         <div className="flex flex-wrap items-center justify-end gap-[12px] pt-[4px]">
           <div aria-live="polite" className="mr-auto min-h-[20px] text-[14px]">
             {problem ? (
-              <p className="text-[#8a1c1c]">{problem}</p>
+              <p className={noTeammates ? "text-[13px] text-[#676e7c]" : "text-[#8a1c1c]"}>{problem}</p>
             ) : result && !result.ok ? (
               <p role="alert" className="text-[#8a1c1c]">
                 {result.message}
