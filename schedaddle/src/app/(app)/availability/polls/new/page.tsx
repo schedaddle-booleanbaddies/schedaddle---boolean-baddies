@@ -3,7 +3,9 @@ import { DateTime } from "luxon";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
 import CreatePollForm from "@/components/polls/CreatePollForm";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { loadMyTeam } from "@/lib/polls/poll-data";
+import { loadTeamDefaults } from "@/lib/teams/team-defaults-data";
 import { upcomingWeeks } from "@/lib/polls/polls";
 import { createPoll } from "./actions";
 
@@ -11,10 +13,11 @@ export const metadata: Metadata = { title: "New Poll" };
 
 /** PB-04 AC 1: create an availability poll (Figma "Create Poll"). */
 export default async function NewPollPage() {
-  const myTeam = await loadMyTeam();
+  const [myTeam, teamDefaults] = await Promise.all([loadMyTeam(), getCurrentUser().then(loadTeamDefaults)]);
   const zone = myTeam?.team.timeZone ?? "UTC";
   const now = DateTime.now().setZone(zone);
-  const weeks = upcomingWeeks(zone, now);
+  // PB-24: weeks start on the team's chosen day.
+  const weeks = upcomingWeeks(zone, now, 6, teamDefaults?.defaults.weekStart ?? 1);
 
   // Days the poll can close on: today through the end of the last week offered.
   const today = now.startOf("day");

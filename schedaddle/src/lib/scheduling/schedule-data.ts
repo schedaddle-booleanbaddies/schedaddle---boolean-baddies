@@ -1,6 +1,8 @@
 import { DateTime } from "luxon";
 import { getSupabase } from "@/lib/supabase/client";
 import type { TeamRole } from "@/lib/teams/roles";
+import type { TeamDefaults } from "@/lib/teams/team-defaults";
+import { loadScheduleDefaults } from "@/lib/teams/team-defaults-data";
 import { getTeamAvailability, type TeamAvailability } from "./availability-source";
 import { shiftsInWeek, weekStartFor, type Member, type Shift } from "./schedule-week";
 
@@ -19,6 +21,8 @@ export type TeamWeek = {
   /** This week plus a margin either side, for double-booking checks. */
   allShifts: Shift[];
   availability: TeamAvailability;
+  /** The team's defaults (PB-24): where weeks start, and how long a new shift is. */
+  defaults: TeamDefaults;
 };
 
 /** A shift as the database functions return it. */
@@ -83,12 +87,15 @@ export async function loadTeamWeek(
   if (!looksLikeId(teamId) || !looksLikeId(managerToken)) return null;
 
   const range = windowAround(week);
-  const { data, error } = await getSupabase().rpc("get_team_schedule", {
-    p_team_id: teamId,
-    p_manager_token: managerToken,
-    p_from: range.from,
-    p_to: range.to,
-  });
+  const [{ data, error }, defaults] = await Promise.all([
+    getSupabase().rpc("get_team_schedule", {
+      p_team_id: teamId,
+      p_manager_token: managerToken,
+      p_from: range.from,
+      p_to: range.to,
+    }),
+    loadScheduleDefaults(teamId, managerToken),
+  ]);
 
   if (error || !data) {
     if (error && !error.message.includes("Team not found")) {
@@ -99,7 +106,7 @@ export async function loadTeamWeek(
 
   const row = data as ScheduleRow;
   const zone = row.team.time_zone;
-  const weekStart = weekStartFor(week, zone);
+  const weekStart = weekStartFor(week, zone, defaults.weekStart);
   const allShifts = row.shifts.map(toShift);
   const members = row.members.map(toMember);
 
@@ -114,5 +121,6 @@ export async function loadTeamWeek(
       members.map((member) => member.id),
       weekStart,
     ),
+    defaults,
   };
 }
