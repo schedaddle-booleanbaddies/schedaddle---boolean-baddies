@@ -41,6 +41,7 @@ const KNOWN_ERRORS = [
   "Invalid poll dates",
   "A poll can cover at most",
   "Invalid poll hours",
+  "Invalid slot size",
   "The deadline must be in the future",
   "Choose at least one person to ask",
   "A poll can ask at most",
@@ -87,6 +88,10 @@ export async function createPoll(_previous: CreatePollResult, formData: FormData
     .getAll("required")
     .filter((value): value is string => typeof value === "string" && invitees.includes(value));
 
+  // PB-12: 1 hour, 30 minutes or 15 minutes. create_poll checks it again (020).
+  const slotMinutes = Number(field(formData, "slotMinutes") || "30");
+  if (![15, 30, 60].includes(slotMinutes)) return { ok: false, message: "Pick a slot size." };
+
   const user = await getCurrentUser();
   const { data, error } = await getSupabase().rpc("create_poll", {
     p_member_id: user.memberId,
@@ -99,6 +104,7 @@ export async function createPoll(_previous: CreatePollResult, formData: FormData
     p_closes_at: closesAt.toISO(),
     p_invitee_member_ids: invitees,
     p_required_member_ids: required,
+    p_slot_minutes: slotMinutes,
   });
 
   if (error || !data) {
