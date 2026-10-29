@@ -50,7 +50,16 @@ export const DEMO_MEMBERSHIPS: readonly DemoMembership[] = [
  */
 export const TEAM_COOKIE = "schedaddle-team";
 
+/**
+ * The chosen team from a non-empty list, or the list's first team (the
+ * default) when the choice is missing or isn't one of them. getCurrentUser
+ * uses it for real teams too, which come newest first.
+ */
+export function pickTeam<T extends { teamId: string }>(memberships: readonly T[], teamId: string | undefined | null): T {
+  return memberships.find((membership) => membership.teamId === teamId) ?? memberships[0]!;
+}
+
 /** The membership for a chosen team, or the default when the choice is missing or unknown. */
 export function pickMembership(teamId: string | undefined | null): DemoMembership {
-  return DEMO_MEMBERSHIPS.find((membership) => membership.teamId === teamId) ?? DEMO_MEMBERSHIPS[0];
+  return pickTeam(DEMO_MEMBERSHIPS, teamId);
 }

@@ -4,7 +4,9 @@ import AppHeader from "@/components/app/AppHeader";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import MicrosoftSignInButton from "@/components/auth/MicrosoftSignInButton";
 import { avatarTint } from "@/lib/announcements/announcements";
+import { changeRole } from "@/app/(app)/teams/actions";
 import { getCurrentUser, getMemberships } from "@/lib/auth/current-user";
+import { getSignedInName } from "@/lib/auth/display-user";
 import {
   canChangeRoles,
   canManageSchedule,
@@ -48,14 +50,25 @@ export function yourRole(role: TeamRole, teamName: string): string {
  *
  * Switching teams is the Team pill in the header. Signed out, or signed in
  * but not on a team yet, this is the demo team, whose roles nobody can
- * change. Send Invite and Join a Team are PB-19, and the Figma's
- * Team-Specific Notifications rail isn't in any story yet.
+ * change; the notice above it says which case it is. Send Invite and Join a
+ * Team are PB-19, and the Figma's Team-Specific Notifications rail isn't in
+ * any story yet.
  */
 export default async function TeamsScreen({ creating = false }: { creating?: boolean }) {
-  const [user, { isDemo, account }] = await Promise.all([getCurrentUser(), getMemberships()]);
+  const [user, { isDemo, account, teamsFailed }, signedInName] = await Promise.all([
+    getCurrentUser(),
+    getMemberships(),
+    getSignedInName(),
+  ]);
   const overview = await loadTeamOverview(user);
   const role = overview?.me.role ?? user.role;
   const managing = overview !== null && !isDemo && canChangeRoles(role);
+  const changeRoleOnTeam = changeRole.bind(null, user.teamId);
+  // The last admin can't step down (set_member_role), so they get no control that could only fail.
+  const admins = overview?.members.filter((member) => member.role === "admin").length ?? 0;
+  const onlyAdmin = managing && role === "admin" && admins === 1;
+  // Signed in before PB-18: the session has a name but no account ID, so teams need a fresh sign-in.
+  const signInAgain = !account && signedInName !== null;
 
   const signIn = (
     <>
@@ -63,6 +76,12 @@ export default async function TeamsScreen({ creating = false }: { creating?: boo
       <MicrosoftSignInButton label="Sign in with Microsoft" next="/teams/new" shape="rounded-[8px] py-[10px]" />
     </>
   );
+
+  let notice: string | null = null;
+  if (teamsFailed) notice = "We couldn't load your teams, so you're seeing a demo team. Refresh the page to try again.";
+  else if (isDemo && account) notice = "You're not on a team yet, so you're seeing a demo team. Create a team to get started.";
+  else if (isDemo && signInAgain) notice = "You're viewing a demo team. Sign in again to create your own team.";
+  else if (isDemo) notice = "You're viewing a demo team. Sign in to create your own team.";
 
   return (
     <div className="flex min-h-screen flex-col gap-[24px] px-[24px] py-[32px] lg:p-[48px]">
@@ -83,14 +102,17 @@ export default async function TeamsScreen({ creating = false }: { creating?: boo
         )}
       </div>
 
-      {isDemo && (
+      {notice && (
         <div className="flex flex-wrap items-center justify-between gap-[12px] rounded-[8px] bg-[#fbf0da] px-[14px] py-[10px]">
           <p role="status" className="text-[13px] text-[#6b4b0f]">
-            {account
-              ? "You're not on a team yet, so you're seeing a demo team. Create a team to get started."
-              : "You're viewing a demo team. Sign in to create your own team."}
+            {notice}
           </p>
-          {!account && <div className="flex flex-wrap gap-[10px]">{signIn}</div>}
+          {/* data-team-sign-in: where focus goes when the signed-out Create Team dialog closes. */}
+          {!account && (
+            <div data-team-sign-in className="flex flex-wrap gap-[10px]">
+              {signIn}
+            </div>
+          )}
         </div>
       )}
 
@@ -131,7 +153,17 @@ export default async function TeamsScreen({ creating = false }: { creating?: boo
                       {roleLabel(member.role)}
                     </span>
                   )}
-                  {managing && <RoleSelect memberId={member.id} name={member.displayName} role={member.role} />}
+                  {managing &&
+                    (onlyAdmin && member.role === "admin" ? (
+                      <span className="text-[12px] text-ink-muted">Only admin</span>
+                    ) : (
+                      <RoleSelect
+                        action={changeRoleOnTeam}
+                        memberId={member.id}
+                        name={member.displayName}
+                        role={member.role}
+                      />
+                    ))}
                 </li>
               ))}
             </ul>
@@ -142,7 +174,10 @@ export default async function TeamsScreen({ creating = false }: { creating?: boo
               Your role
             </h2>
             <p className="mt-[8px] text-[15px] font-medium text-ink">{yourRole(role, overview.team.name)}</p>
-            <p className="mt-[4px] text-[13px] text-ink-muted">{roleSummary(role)}</p>
+            <p className="mt-[4px] text-[13px] text-ink-muted">
+              {roleSummary(role)}
+              {onlyAdmin && " You're the team's only admin, so make someone else an admin before you step down."}
+            </p>
             <dl className="mt-[16px] flex flex-col">
               {ROLE_PERMISSIONS.map((permission) => {
                 const allowed = permission.roles.includes(role);
@@ -166,14 +201,14 @@ export default async function TeamsScreen({ creating = false }: { creating?: boo
         </div>
       )}
 
-      {(canManageSchedule(role) || account) && (
+      {(canManageSchedule(role) || (account && !teamsFailed)) && (
         <div className="flex flex-wrap gap-[12px]">
           {canManageSchedule(role) && (
             <Link href={`/teams/${user.teamId}/schedule`} className={PRIMARY}>
               Open Schedule
             </Link>
           )}
-          {account && (
+          {account && !teamsFailed && (
             <Link href="/teams/new" data-create-team-opener className={SECONDARY}>
               Create Team
             </Link>
@@ -181,7 +216,15 @@ export default async function TeamsScreen({ creating = false }: { creating?: boo
         </div>
       )}
 
-      {creating && <CreateTeamDialog signedIn={account !== null} signIn={account ? undefined : signIn} />}
+      {creating && (
+        <CreateTeamDialog
+          signedIn={account !== null}
+          signIn={account ? undefined : signIn}
+          signInMessage={
+            signInAgain ? "Sign in again to create a team. You'll be its admin." : "Sign in to create a team. You'll be its admin."
+          }
+        />
+      )}
 
       <div className="flex-1" />
       <AppFooter />

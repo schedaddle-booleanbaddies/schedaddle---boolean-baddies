@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSignedInAccount } from "@/lib/auth/account";
 import { displayNameFor } from "@/lib/auth/account-key";
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { getMembershipFor, getMemberships } from "@/lib/auth/current-user";
 import { TEAM_COOKIE } from "@/lib/auth/demo-memberships";
 import { looksLikeId } from "@/lib/scheduling/schedule-data";
 import { getSupabase } from "@/lib/supabase/client";
@@ -86,20 +86,29 @@ export async function createTeam(_previous: CreateTeamResult, formData: FormData
   redirect("/teams");
 }
 
-/** An admin changes a member of their current team to another role. */
-export async function changeRole(_previous: ChangeRoleResult, formData: FormData): Promise<ChangeRoleResult> {
+/**
+ * An admin changes a member's role on the team the Teams screen showed.
+ * TeamsScreen binds teamId, so switching team in another tab in between
+ * can't point the change at a different team.
+ */
+export async function changeRole(
+  teamId: string,
+  _previous: ChangeRoleResult,
+  formData: FormData,
+): Promise<ChangeRoleResult> {
   const memberId = field(formData, "memberId");
   const role = field(formData, "role");
 
-  const user = await getCurrentUser();
+  const [{ isDemo }, me] = await Promise.all([getMemberships(), getMembershipFor(teamId)]);
   // The demo teams are shared by everyone who isn't on a team, so nobody manages them.
-  if (user.isDemo) return { ok: false, message: "Sign in to manage a team." };
+  if (isDemo) return { ok: false, message: "Sign in to manage a team." };
+  if (!me) return { ok: false, message: "You're not on this team." };
   if (!isTeamRole(role)) return { ok: false, message: "Choose admin, manager or member." };
   if (!looksLikeId(memberId)) return { ok: false, message: "Member is not on this team." };
 
   const { error } = await getSupabase().rpc("set_member_role", {
-    p_member_id: user.memberId,
-    p_member_token: user.memberToken,
+    p_member_id: me.memberId,
+    p_member_token: me.memberToken,
     p_target_member_id: memberId,
     p_role: role,
   });

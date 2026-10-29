@@ -186,8 +186,11 @@ from public, anon, authenticated;
 --   { "team_id": uuid, "member_id": uuid }
 --
 -- Limits each account to 10 new memberships a day and 50 in
--- all, so a script can't flood the table. They count
--- memberships, so joining a team (PB-19) counts too.
+-- all. They count memberships, so joining a team (PB-19)
+-- counts too. They hold for everyone who signs in through
+-- the app, whose server works out the key; like 010's
+-- create_public_event, they can't stop a script that calls
+-- this directly with made-up keys (see section 5).
 -- =========================================================
 
 create or replace function public.create_team(

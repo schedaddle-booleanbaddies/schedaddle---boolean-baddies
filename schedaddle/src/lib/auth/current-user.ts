@@ -5,7 +5,7 @@ import { CURRENT_USER } from "@/components/app/navigation";
 import { initialsOf, type TeamRole } from "@/lib/teams/roles";
 import { loadMyTeams } from "@/lib/teams/teams-data";
 import { getSignedInAccount, type SignedInAccount } from "./account";
-import { DEMO_MEMBERSHIPS, TEAM_COOKIE } from "./demo-memberships";
+import { DEMO_MEMBERSHIPS, pickTeam, TEAM_COOKIE } from "./demo-memberships";
 
 /**
  * Who is using the app, and which team they're acting in.
@@ -53,9 +53,19 @@ const DEMO_CHOICES: readonly TeamChoice[] = DEMO_MEMBERSHIPS.map((membership) =>
   name: CURRENT_USER.name,
 }));
 
-/** The teams the user can act in: their real memberships when signed in and on at least one team, else the demo ones. */
+/**
+ * The teams the user can act in: their real memberships when signed in and
+ * on at least one team, else the demo ones. teamsFailed says the demo is
+ * only there because the signed-in account's teams couldn't be loaded, so
+ * the Teams screen doesn't tell them they aren't on a team.
+ */
 export const getMemberships = cache(
-  async (): Promise<{ isDemo: boolean; account: SignedInAccount | null; memberships: TeamChoice[] }> => {
+  async (): Promise<{
+    isDemo: boolean;
+    account: SignedInAccount | null;
+    teamsFailed: boolean;
+    memberships: TeamChoice[];
+  }> => {
     const account = await getSignedInAccount();
     if (account) {
       // loadMyTeams logs and returns null when the database refuses; this catches anything else.
@@ -68,6 +78,7 @@ export const getMemberships = cache(
         return {
           isDemo: false,
           account,
+          teamsFailed: false,
           memberships: memberships.map((membership) => ({
             teamId: membership.teamId,
             teamName: membership.teamName,
@@ -79,16 +90,16 @@ export const getMemberships = cache(
           })),
         };
       }
+      if (!memberships) return { isDemo: true, account, teamsFailed: true, memberships: [...DEMO_CHOICES] };
     }
-    return { isDemo: true, account, memberships: [...DEMO_CHOICES] };
+    return { isDemo: true, account, teamsFailed: false, memberships: [...DEMO_CHOICES] };
   },
 );
 
 /** The team picked with the Team pill, else the first: the newest real team, or Scrum 1 in the demo. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const [{ isDemo, memberships }, cookieStore] = await Promise.all([getMemberships(), cookies()]);
-  const chosen = cookieStore.get(TEAM_COOKIE)?.value;
-  const membership = memberships.find((choice) => choice.teamId === chosen) ?? memberships[0]!;
+  const membership = pickTeam(memberships, cookieStore.get(TEAM_COOKIE)?.value);
 
   return {
     memberId: membership.memberId,

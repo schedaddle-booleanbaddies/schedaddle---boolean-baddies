@@ -8,7 +8,7 @@ import { createTeamProblem, TEAM_DESCRIPTION_MAX, TEAM_NAME_MAX } from "@/lib/te
 
 const LABEL = "text-[14px] font-medium text-ink";
 const CONTROL =
-  "w-full rounded-[8px] border border-line bg-[#f6f7f9] px-[14px] py-[12px] text-[15px] text-ink placeholder:text-[#8b919c] focus:border-brand focus:bg-white focus:outline-none";
+  "w-full rounded-[8px] border border-line bg-[#f6f7f9] px-[14px] py-[12px] text-[15px] text-ink placeholder:text-ink-muted focus:border-brand focus:bg-white focus:outline-none";
 const CANCEL =
   "rounded-[8px] border-[1.5px] border-ink bg-white px-[24px] py-[11px] text-[14px] font-medium text-ink hover:bg-surface-subtle disabled:opacity-60";
 
@@ -20,7 +20,16 @@ const CANCEL =
  * user to sign in first (`signIn` holds the sign-in buttons), since a team
  * belongs to an account.
  */
-export default function CreateTeamDialog({ signedIn, signIn }: { signedIn: boolean; signIn?: ReactNode }) {
+export default function CreateTeamDialog({
+  signedIn,
+  signIn,
+  signInMessage,
+}: {
+  signedIn: boolean;
+  signIn?: ReactNode;
+  /** What the signed-out variant asks for: signing in, or signing in again (a session from before PB-18). */
+  signInMessage: string;
+}) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -51,7 +60,8 @@ export default function CreateTeamDialog({ signedIn, signIn }: { signedIn: boole
       onClose={close}
       closeDisabled={creating}
       // The page changes on close, so the link that opened this is replaced.
-      returnFocusTo="[data-create-team-opener]"
+      // Signed out there's no Create Team link; the notice's sign-in buttons take focus instead.
+      returnFocusTo="[data-create-team-opener], [data-team-sign-in] button"
       className="shadow-[0px_8px_24px_0px_rgba(20,32,26,0.16)]"
     >
       <div className="flex flex-col gap-[6px]">
@@ -59,7 +69,7 @@ export default function CreateTeamDialog({ signedIn, signIn }: { signedIn: boole
           Create a Team
         </h2>
         <p id="create-team-subtitle" className="text-[14px] text-ink-muted">
-          {signedIn ? "You'll be the admin." : "Sign in to create a team. You'll be its admin."}
+          {signedIn ? "You'll be the admin." : signInMessage}
         </p>
       </div>
 
