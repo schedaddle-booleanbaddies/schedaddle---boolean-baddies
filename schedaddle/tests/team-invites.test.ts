@@ -74,9 +74,24 @@ describe("expiryLabel (PB-19 AC 1)", () => {
     expect(expiryLabel("2026-04-15T02:00:00Z", zone, now)).toBe("Expires 14 April · tomorrow");
   });
 
+  it("counts the team's days when the server clock is in UTC", () => {
+    // 3 AM UTC on 14 April is 8 PM on 13 April in Los Angeles.
+    const serverNow = DateTime.fromISO("2026-04-14T03:00:00Z", { zone: "utc" });
+    expect(expiryLabel("2026-04-21T03:00:00Z", zone, serverNow)).toBe("Expires 20 April · 7 days from now");
+    expect(expiryLabel("2026-04-14T06:30:00Z", zone, serverNow)).toBe("Expires 13 April · today");
+    expect(expiryLabel("2026-04-14T08:00:00Z", zone, serverNow)).toBe("Expires 14 April · tomorrow");
+  });
+
   it("counts whole days across a clock change", () => {
     const march = DateTime.fromISO("2026-03-05T10:00:00", { zone });
     expect(expiryLabel("2026-03-12T17:00:00Z", zone, march)).toBe("Expires 12 March · 7 days from now");
+  });
+
+  it("counts whole days when the clock change skips midnight", () => {
+    // Chile's clocks go from midnight to 1 AM on 6 September, so that day starts at 1 AM.
+    const santiago = "America/Santiago";
+    const now = DateTime.fromISO("2026-09-06T12:00:00", { zone: santiago });
+    expect(expiryLabel("2026-09-13T15:00:00Z", santiago, now)).toBe("Expires 13 September · 7 days from now");
   });
 
   it("says when a code has already expired", () => {

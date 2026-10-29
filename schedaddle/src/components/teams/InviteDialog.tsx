@@ -66,8 +66,9 @@ export default function InviteDialog({
       labelledBy="invite-title"
       describedBy={created ? "invite-created invite-subtitle" : "invite-subtitle"}
       onClose={close}
-      // The page changes on close, so the link that opened this is replaced.
-      returnFocusTo="[data-invite-opener]"
+      // The page changes on close, so the link that opened this is replaced. Without an Invite
+      // Members link (a demo team, or opened from Create Poll) focus goes to the next action there.
+      returnFocusTo="[data-invite-opener], [data-create-team-opener], [data-team-sign-in] button"
       className="shadow-[0px_8px_24px_0px_rgba(20,32,26,0.16)]"
     >
       <div className="flex flex-col gap-[8px]">

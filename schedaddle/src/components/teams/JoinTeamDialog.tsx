@@ -11,7 +11,8 @@ const CONTROL =
   "w-full rounded-[8px] border px-[14px] py-[12px] text-[15px] text-ink placeholder:text-ink-muted focus:outline-none";
 // Figma "Join Team - Expired Code": a red border and tint, with the reason in words under the field.
 const CONTROL_OK = "border-line bg-[#f6f7f9] focus:border-brand focus:bg-white";
-const CONTROL_PROBLEM = "border-[#c24141] bg-[#fdf3f3] focus:border-[#8a1c1c] focus:bg-white";
+// The tint stays while focused: the field takes focus after each refusal.
+const CONTROL_PROBLEM = "border-[#c24141] bg-[#fdf3f3] focus:border-[#8a1c1c]";
 const CANCEL =
   "rounded-[8px] border-[1.5px] border-ink bg-white px-[24px] py-[11px] text-[14px] font-medium text-ink hover:bg-surface-subtle disabled:opacity-60";
 

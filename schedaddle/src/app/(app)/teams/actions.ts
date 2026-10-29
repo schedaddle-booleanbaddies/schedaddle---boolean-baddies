@@ -157,7 +157,8 @@ export async function joinTeam(_previous: JoinTeamResult, formData: FormData): P
   await openTeam(teamId);
 
   revalidatePath("/", "layout");
-  redirect(already ? "/teams?already=1" : "/teams?joined=1");
+  // The team goes in the address, so the notice there only shows while that team is on screen.
+  redirect(`/teams?${already ? "already" : "joined"}=${teamId}`);
 }
 
 /**
