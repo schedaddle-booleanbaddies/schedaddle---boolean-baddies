@@ -3,9 +3,10 @@ import { getSupabase } from "@/lib/supabase/client";
 import { compareMembers, isTeamRole, type TeamRole } from "./roles";
 
 /**
- * PB-18 reads, through migration 018's functions. get_my_teams checks the
- * signed-in account's key (lib/auth/account.ts); the others check a member
- * token. Only import this file from server code: memberships carry tokens.
+ * PB-18 reads, through migration 018's functions, and PB-19's invite code
+ * (019). get_my_teams checks the signed-in account's key
+ * (lib/auth/account.ts); the others check a member token. Only import this
+ * file from server code: memberships carry tokens.
  */
 
 export type Membership = {
@@ -36,6 +37,10 @@ export type TeamOverview = {
 
 export type ScheduleLink =
   | { ok: true; teamId: string; managerToken: string }
+  | { ok: false; reason: "not-allowed" | "error" };
+
+export type TeamInvite =
+  | { ok: true; invite: { code: string; expiresAt: string; createdAt: string; teamName: string; timeZone: string } }
   | { ok: false; reason: "not-allowed" | "error" };
 
 /** Roles the app doesn't know yet are treated as the least powerful. */
@@ -145,4 +150,34 @@ export async function loadScheduleLink(member: { memberId: string; memberToken: 
 
   const row = data as { team_id: string; manager_token: string };
   return { ok: true, teamId: row.team_id, managerToken: row.manager_token };
+}
+
+/**
+ * The team's invite code, made now if it has none that works (PB-19 AC 1),
+ * for admins and managers only. A member is refused by the database, which
+ * isn't an error worth logging.
+ */
+export async function loadTeamInvite(member: { memberId: string; memberToken: string }): Promise<TeamInvite> {
+  await connection();
+  const { data, error } = await getSupabase().rpc("get_team_invite", {
+    p_member_id: member.memberId,
+    p_member_token: member.memberToken,
+  });
+  if (error || !data) {
+    if (error?.message.includes("Only a team admin or manager")) return { ok: false, reason: "not-allowed" };
+    console.error("Failed to load team invite:", error);
+    return { ok: false, reason: "error" };
+  }
+
+  const row = data as { code: string; expires_at: string; created_at: string; team_name: string; time_zone: string };
+  return {
+    ok: true,
+    invite: {
+      code: row.code,
+      expiresAt: row.expires_at,
+      createdAt: row.created_at,
+      teamName: row.team_name,
+      timeZone: row.time_zone,
+    },
+  };
 }

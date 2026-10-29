@@ -12,7 +12,8 @@ const FOCUSABLE =
  * Keeps keyboard focus inside while open (Tab and Shift+Tab wrap around),
  * closes on Escape, stops the page behind from scrolling, and on close puts
  * focus back where it was — or, when the opener was replaced by a page
- * change, on the first element matching `returnFocusTo`.
+ * change, on the first element matching `returnFocusTo` — unless another
+ * dialog has opened in its place.
  */
 export default function Dialog({
   labelledBy,
@@ -98,6 +99,8 @@ export default function Dialog({
       let frames = 0;
       const restore = () => {
         if (mounted.current) return;
+        // Another dialog opened in its place (Create Team goes on to Invite Members): focus stays there.
+        if (document.querySelector('[aria-modal="true"]')) return;
         const previous = opener.current;
         const target = previous?.isConnected
           ? previous

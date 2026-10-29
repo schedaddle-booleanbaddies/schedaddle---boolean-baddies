@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import { describe, expect, it } from "vitest";
 import {
   canChangeRoles,
+  canInvite,
   canManageSchedule,
   compareMembers,
   createTeamProblem,
@@ -32,11 +33,18 @@ describe("role permissions (PB-18 AC 3)", () => {
     expect(canChangeRoles("member")).toBe(false);
   });
 
+  it("lets admins and managers invite people, but not members (PB-19)", () => {
+    expect(canInvite("admin")).toBe(true);
+    expect(canInvite("manager")).toBe(true);
+    expect(canInvite("member")).toBe(false);
+  });
+
   it("lists the same rules in the permission matrix", () => {
     const allowed = (label: RegExp) => ROLE_PERMISSIONS.find((row) => label.test(row.label))!.roles;
     expect(allowed(/^See the team/)).toEqual(["admin", "manager", "member"]);
     expect(allowed(/^Post announcements/)).toEqual(["admin", "manager", "member"]);
     expect(allowed(/^Open the schedule/)).toEqual(TEAM_ROLES.filter(canManageSchedule));
+    expect(allowed(/^Invite people/)).toEqual(TEAM_ROLES.filter(canInvite));
     expect(allowed(/^Change members' roles/)).toEqual(TEAM_ROLES.filter(canChangeRoles));
   });
 
@@ -45,6 +53,8 @@ describe("role permissions (PB-18 AC 3)", () => {
       expect(roleSummary(role)).toMatch(new RegExp(`^${roleLabel(role)}s can .+\\.$`));
     }
     expect(roleSummary("member")).toMatch(/can't open the schedule/);
+    expect(roleSummary("admin")).toMatch(/invite people/);
+    expect(roleSummary("manager")).toMatch(/invite people/);
   });
 });
 

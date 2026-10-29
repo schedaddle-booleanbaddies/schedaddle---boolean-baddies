@@ -16,9 +16,10 @@ const CANCEL =
  * Create a Team dialog (Figma "Create Team"). PB-18 AC 1.
  *
  * Whoever creates a team is its admin, so the Figma's "Make me the admin"
- * box isn't built. Invite members is PB-19. Signed out, the dialog asks the
- * user to sign in first (`signIn` holds the sign-in buttons), since a team
- * belongs to an account.
+ * box isn't built. Nor is "Invite members": there's no email service yet,
+ * so Invite Members opens next with the new team's code (PB-19). Signed
+ * out, the dialog asks the user to sign in first (`signIn` holds the
+ * sign-in buttons), since a team belongs to an account.
  */
 export default function CreateTeamDialog({
   signedIn,
