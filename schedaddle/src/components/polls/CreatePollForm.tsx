@@ -26,6 +26,13 @@ const HOURS = Array.from({ length: 25 }, (_, hour) => ({
   label: hour === 24 ? "Midnight" : formatMinute(hour * 60),
 }));
 
+/** PB-12: the slot sizes a poll can use, as create_poll (020) takes them. */
+const SLOT_SIZES = [
+  { value: "60", label: "1 hour" },
+  { value: "30", label: "30 minutes" },
+  { value: "15", label: "15 minutes" },
+];
+
 /** Deadline times, every half hour. */
 const TIMES = Array.from({ length: 48 }, (_, index) => {
   const minute = index * 30;
@@ -92,6 +99,8 @@ export default function CreatePollForm({
   const [week, setWeek] = useState(weeks[0]?.value ?? "");
   const [earliest, setEarliest] = useState("8");
   const [latest, setLatest] = useState("18");
+  // PB-12: how finely people mark their times on this poll.
+  const [slotMinutes, setSlotMinutes] = useState("30");
   const [asked, setAsked] = useState<Set<string>>(() => new Set(members.map((member) => member.id)));
   const [required, setRequired] = useState<Set<string>>(new Set());
 
@@ -185,6 +194,16 @@ export default function CreatePollForm({
               <span className={LABEL}>Latest time</span>
               <Select name="latest" value={latest} onChange={(e) => setLatest(e.target.value)}>
                 {HOURS.slice(1).map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className={FIELD}>
+              <span className={LABEL}>Slot size</span>
+              <Select name="slotMinutes" value={slotMinutes} onChange={(e) => setSlotMinutes(e.target.value)}>
+                {SLOT_SIZES.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
