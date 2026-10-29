@@ -20,13 +20,17 @@
 -- Code" makes a new one: the old one stops working at once.
 --
 -- Admins and managers see and share the code; members ask
--- them for it. Joining needs a signed-in account (an
--- account key, see 018) and counts towards the same limits
--- as creating a team. A team has at most 200 members. A
--- code that doesn't match a team, has been replaced or has
--- expired is refused with a message saying which, and
--- nobody joins. There are no email invites yet: there is no
--- email service.
+-- them for it. Members who never signed in, like the demo
+-- seeds whose tokens are in the repo, get no code whatever
+-- their role: every real admin or manager signed in to
+-- create or join their team. Joining needs a signed-in
+-- account (an account key, see 018) and counts towards the
+-- same limits as creating a team. A team has at most 200
+-- members, and at most 50 of them new in a day. A code that
+-- doesn't match a team, has been replaced or has expired is
+-- refused with a message saying which, and nobody joins.
+-- There are no email invites yet: there is no email
+-- service.
 --
 -- Same rules as 006: nobody touches the table directly, and
 -- every read and write goes through a security definer
@@ -237,8 +241,8 @@ from public, anon, authenticated;
 -- =========================================================
 -- 6. THE TEAM'S CODE (AC 1)
 --
--- For the team's admins and managers: its code, made now if
--- it has none that works. Returns
+-- For the team's admins and managers who have signed in:
+-- its code, made now if it has none that works. Returns
 --   { "code": text, "expires_at": timestamptz,
 --     "created_at": timestamptz, "team_name": text,
 --     "time_zone": text }
@@ -256,6 +260,7 @@ as $$
 declare
   v_me public.team_members;
   v_role text;
+  v_account_key text;
   v_code public.team_invite_codes;
 begin
   v_me := public.pb18_member(p_member_id, p_member_token);
@@ -269,12 +274,21 @@ begin
 
   -- Read again now that the lock is held: a manager who was
   -- just made a member gets no code.
-  select m.role
-  into v_role
+  select m.role, m.account_key
+  into v_role, v_account_key
   from public.team_members m
   where m.id = v_me.id;
 
   if v_role is null or v_role not in ('admin', 'manager') then
+    raise exception 'Only a team admin or manager can invite people';
+  end if;
+
+  -- Members who never signed in, like the shared demo seeds,
+  -- can't hand out codes: the seeds' tokens are in the repo,
+  -- so anyone could act as them. Every real admin or manager
+  -- signed in to create or join their team. Same message as
+  -- above, so it gives nothing away.
+  if v_account_key is null then
     raise exception 'Only a team admin or manager can invite people';
   end if;
 
@@ -309,7 +323,8 @@ $$;
 --
 -- "Regenerate Code": replaces the team's code, so the old
 -- one stops working at once, and returns the new one like
--- get_team_invite. At most 20 codes per team a day.
+-- get_team_invite, to the same admins and managers. At most
+-- 20 codes per team a day, whoever makes them.
 -- =========================================================
 
 create or replace function public.regenerate_team_invite(
@@ -324,22 +339,27 @@ as $$
 declare
   v_me public.team_members;
   v_role text;
+  v_account_key text;
   v_code public.team_invite_codes;
 begin
   v_me := public.pb18_member(p_member_id, p_member_token);
 
-  -- Same lock and check as get_team_invite.
+  -- Same lock and checks as get_team_invite.
   perform 1
   from public.teams
   where id = v_me.team_id
   for update;
 
-  select m.role
-  into v_role
+  select m.role, m.account_key
+  into v_role, v_account_key
   from public.team_members m
   where m.id = v_me.id;
 
   if v_role is null or v_role not in ('admin', 'manager') then
+    raise exception 'Only a team admin or manager can invite people';
+  end if;
+
+  if v_account_key is null then
     raise exception 'Only a team admin or manager can invite people';
   end if;
 
@@ -383,7 +403,8 @@ $$;
 -- A code that doesn't match a team, has been replaced or
 -- has expired is refused, saying which (AC 3). Joining
 -- counts towards create_team's limits for the account, and
--- a team has at most 200 members.
+-- a team has at most 200 members, at most 50 of them new in
+-- a day.
 -- =========================================================
 
 create or replace function public.join_team_with_code(
@@ -504,6 +525,20 @@ begin
     where team_id = v_team.id
   ) >= 200 then
     raise exception 'This team is full';
+  end if;
+
+  -- Anyone holding a live code could otherwise call this
+  -- directly with made-up account keys (see 018, section 5)
+  -- and fill the team to 200. This keeps that to 50 a day,
+  -- until an admin regenerates the code. It comes after the
+  -- check above, so a team that is full says so.
+  if (
+    select count(*)
+    from public.team_members
+    where team_id = v_team.id
+      and created_at > now() - interval '24 hours'
+  ) >= 50 then
+    raise exception 'This team has had a lot of new members today. Try again tomorrow';
   end if;
 
   insert into public.team_members (

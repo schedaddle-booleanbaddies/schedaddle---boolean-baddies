@@ -14,16 +14,20 @@
 --   AC 3  a blank, unknown, replaced or expired code is
 --         refused with a message saying which, and nobody
 --         joins
---   - members can't see or replace the code, and a member
---     ID with someone else's token is refused
+--   - members can't see or replace the code, nor can
+--     admins and managers who never signed in (like the
+--     demo seeds), and a member ID with someone else's
+--     token is refused
 --   - joining a team you're on just returns the membership
 --   - codes start with the team's name and end with 8
 --     characters drawn evenly from the 32 allowed
---   - at most 20 new codes per team a day
---   - joining counts towards create_team's 10 teams a day
---     and 50 in all, and a team has at most 200 members
+--   - at most 20 new codes per team in 24 hours, whoever
+--     makes them
+--   - joining counts towards create_team's 10 teams in 24
+--     hours and 50 in all, and a team has at most 200
+--     members, at most 50 of them new in 24 hours
 --   - a new code that clashes with an old one tries again,
---     so no two teams share a code
+--     6 times in all, so no two teams share a code
 --   - the table refuses malformed codes and a second live
 --     code for a team
 --   - the app's key can call the functions, not the table
@@ -39,40 +43,61 @@
 
 begin;
 
--- Team A, "Scrum 1": Ada (admin, signed in), Mo (manager)
--- and Mia (member, signed in). Teams B to E have an admin
--- each: B's name has no letters or digits, C's is long, D
--- is one short of full, and E is called "Team", which is
--- also the start of B's codes.
+-- Team A, "Scrum 1": Ada (admin), Mo (manager) and Mia
+-- (member), all signed in, and Abe (manager), who never
+-- signed in. Teams B to E have an admin each, signed in: B's
+-- name has no letters or digits, C's is long and it has a
+-- manager too, D is one short of full, and E is called
+-- "Team", which is also the start of B's codes. Team F's
+-- admin and manager never signed in, like the demo seeds.
+-- Team G has had 50 new members today.
 insert into public.teams (id, name)
 values
   ('90000000-0000-4000-8000-00000000000a', 'Scrum 1'),
   ('90000000-0000-4000-8000-00000000000b', '!!!'),
   ('90000000-0000-4000-8000-00000000000c', 'Overnight Pharmacy Crew'),
   ('90000000-0000-4000-8000-00000000000d', 'Full House'),
-  ('90000000-0000-4000-8000-00000000000e', 'Team');
+  ('90000000-0000-4000-8000-00000000000e', 'Team'),
+  ('90000000-0000-4000-8000-00000000000f', 'Demo Crew'),
+  ('90000000-0000-4000-8000-000000000010', 'Busy Ward');
 
 insert into public.team_members (id, team_id, display_name, role, member_token, account_key)
 values
   ('91000000-0000-4000-8000-000000000001', '90000000-0000-4000-8000-00000000000a', 'Ada', 'admin',
    '91000000-0000-4000-8000-0000000000a1', repeat('a', 64)),
   ('91000000-0000-4000-8000-000000000002', '90000000-0000-4000-8000-00000000000a', 'Mo', 'manager',
-   '91000000-0000-4000-8000-0000000000b2', null),
+   '91000000-0000-4000-8000-0000000000b2', repeat('b', 64)),
   ('91000000-0000-4000-8000-000000000003', '90000000-0000-4000-8000-00000000000a', 'Mia', 'member',
    '91000000-0000-4000-8000-0000000000c3', repeat('c', 64)),
   ('91000000-0000-4000-8000-000000000004', '90000000-0000-4000-8000-00000000000b', 'Bea', 'admin',
-   '91000000-0000-4000-8000-0000000000d4', null),
+   '91000000-0000-4000-8000-0000000000d4', repeat('d', 64)),
   ('91000000-0000-4000-8000-000000000005', '90000000-0000-4000-8000-00000000000c', 'Cy', 'admin',
-   '91000000-0000-4000-8000-0000000000e5', null),
+   '91000000-0000-4000-8000-0000000000e5', repeat('e', 64)),
   ('91000000-0000-4000-8000-000000000006', '90000000-0000-4000-8000-00000000000d', 'Dot', 'admin',
-   '91000000-0000-4000-8000-0000000000f6', null),
+   '91000000-0000-4000-8000-0000000000f6', repeat('f', 64)),
   ('91000000-0000-4000-8000-000000000007', '90000000-0000-4000-8000-00000000000e', 'Eve', 'admin',
-   '91000000-0000-4000-8000-0000000000a7', null);
+   '91000000-0000-4000-8000-0000000000a7', repeat('0', 64)),
+  ('91000000-0000-4000-8000-000000000008', '90000000-0000-4000-8000-00000000000a', 'Abe', 'manager',
+   '91000000-0000-4000-8000-0000000000b8', null),
+  ('91000000-0000-4000-8000-000000000009', '90000000-0000-4000-8000-00000000000c', 'Cal', 'manager',
+   '91000000-0000-4000-8000-0000000000c9', repeat('ce', 32)),
+  ('91000000-0000-4000-8000-00000000000a', '90000000-0000-4000-8000-00000000000f', 'Fay', 'admin',
+   '91000000-0000-4000-8000-0000000000da', null),
+  ('91000000-0000-4000-8000-00000000000b', '90000000-0000-4000-8000-00000000000f', 'Finn', 'manager',
+   '91000000-0000-4000-8000-0000000000eb', null),
+  ('91000000-0000-4000-8000-00000000000c', '90000000-0000-4000-8000-000000000010', 'Gil', 'admin',
+   '91000000-0000-4000-8000-0000000000fc', repeat('ad', 32));
 
--- With Dot, team D has 199 members.
-insert into public.team_members (team_id, display_name)
-select '90000000-0000-4000-8000-00000000000d', 'Filler ' || g
+-- With Dot, team D has 199 members, 49 of them new today.
+insert into public.team_members (team_id, display_name, created_at)
+select '90000000-0000-4000-8000-00000000000d', 'Filler ' || g,
+       case when g <= 150 then now() - interval '2 days' else now() end
 from generate_series(1, 198) g;
+
+-- With Gil, team G has had 50 new members today.
+insert into public.team_members (team_id, display_name)
+select '90000000-0000-4000-8000-000000000010', 'Newcomer ' || g
+from generate_series(1, 49) g;
 
 -- Counts draws from the stand-in random part near the end.
 create temp sequence pb19_draws;
@@ -108,6 +133,8 @@ declare
   team_b constant uuid := '90000000-0000-4000-8000-00000000000b';
   team_c constant uuid := '90000000-0000-4000-8000-00000000000c';
   team_d constant uuid := '90000000-0000-4000-8000-00000000000d';
+  team_f constant uuid := '90000000-0000-4000-8000-00000000000f';
+  team_g constant uuid := '90000000-0000-4000-8000-000000000010';
   ada constant uuid := '91000000-0000-4000-8000-000000000001';
   ada_token constant uuid := '91000000-0000-4000-8000-0000000000a1';
   ada_key constant text := repeat('a', 64);
@@ -123,6 +150,16 @@ declare
   dot_token constant uuid := '91000000-0000-4000-8000-0000000000f6';
   eve constant uuid := '91000000-0000-4000-8000-000000000007';
   eve_token constant uuid := '91000000-0000-4000-8000-0000000000a7';
+  abe constant uuid := '91000000-0000-4000-8000-000000000008';
+  abe_token constant uuid := '91000000-0000-4000-8000-0000000000b8';
+  cal constant uuid := '91000000-0000-4000-8000-000000000009';
+  cal_token constant uuid := '91000000-0000-4000-8000-0000000000c9';
+  fay constant uuid := '91000000-0000-4000-8000-00000000000a';
+  fay_token constant uuid := '91000000-0000-4000-8000-0000000000da';
+  finn constant uuid := '91000000-0000-4000-8000-00000000000b';
+  finn_token constant uuid := '91000000-0000-4000-8000-0000000000eb';
+  gil constant uuid := '91000000-0000-4000-8000-00000000000c';
+  gil_token constant uuid := '91000000-0000-4000-8000-0000000000fc';
   jo_key constant text := repeat('1', 64);
   kim_key constant text := repeat('2', 64);
   lee_key constant text := repeat('3', 64);
@@ -132,6 +169,9 @@ declare
   new_key constant text := repeat('7', 64);
   ned_key constant text := repeat('8', 64);
   ray_key constant text := repeat('9', 64);
+  pat_key constant text := repeat('12', 32);
+  una_key constant text := repeat('13', 32);
+  vic_key constant text := repeat('14', 32);
   shape constant text := '-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$';
   invite jsonb;
   invite_b jsonb;
@@ -143,6 +183,7 @@ declare
   code_b text;
   code_c text;
   code_d text;
+  code_g text;
   jo uuid;
   jo_token uuid;
   members_before bigint;
@@ -236,6 +277,26 @@ begin
   perform pg_temp.expect_error('a member makes a new code',
     format('select public.regenerate_team_invite(%L, %L)', mia, mia_token), 'Only a team admin or manager can invite people');
 
+  -- ---- Nor can admins and managers who never signed in -------------
+  -- Like the demo seeds, whose tokens are in the repo. They
+  -- get the members' message. Team A has a code; team F has
+  -- none, and still has none after.
+  perform pg_temp.expect_error('a manager who never signed in asks for the code',
+    format('select public.get_team_invite(%L, %L)', abe, abe_token), 'Only a team admin or manager can invite people');
+  perform pg_temp.expect_error('a manager who never signed in makes a new code',
+    format('select public.regenerate_team_invite(%L, %L)', abe, abe_token), 'Only a team admin or manager can invite people');
+  perform pg_temp.expect_error('an admin who never signed in asks for the code',
+    format('select public.get_team_invite(%L, %L)', fay, fay_token), 'Only a team admin or manager can invite people');
+  perform pg_temp.expect_error('an admin who never signed in makes a new code',
+    format('select public.regenerate_team_invite(%L, %L)', fay, fay_token), 'Only a team admin or manager can invite people');
+  perform pg_temp.expect_error('a manager who never signed in asks for a first code',
+    format('select public.get_team_invite(%L, %L)', finn, finn_token), 'Only a team admin or manager can invite people');
+  perform pg_temp.expect_error('a manager who never signed in makes a first code',
+    format('select public.regenerate_team_invite(%L, %L)', finn, finn_token), 'Only a team admin or manager can invite people');
+  assert (select array_agg(code) from public.team_invite_codes where team_id = team_a) = array[code_a]
+     and not exists (select 1 from public.team_invite_codes where team_id = team_f),
+    'FAILED: someone who never signed in must not get or make a code';
+
   -- ---- Someone else's token is refused ----------------------------
   perform pg_temp.expect_error('code with another member''s token',
     format('select public.get_team_invite(%L, %L)', ada, mia_token), 'Member not found');
@@ -264,19 +325,36 @@ begin
   code_a := regen ->> 'code';
 
   -- ---- At most 20 new codes per team a day -------------------------
-  -- Team C has 1, from showing it. 19 more make 20.
+  -- Team C has 1, from showing it. Its manager and its admin
+  -- take turns making 19 more: 20 for the team, 10 each.
   for i in 1..19 loop
-    code_c := public.regenerate_team_invite(cy, cy_token) ->> 'code';
+    if i % 2 = 1 then
+      code_c := public.regenerate_team_invite(cal, cal_token) ->> 'code';
+    else
+      code_c := public.regenerate_team_invite(cy, cy_token) ->> 'code';
+    end if;
   end loop;
+  assert (select count(*) from public.team_invite_codes where team_id = team_c and created_by_member_id = cy) = 10
+     and (select count(*) from public.team_invite_codes where team_id = team_c and created_by_member_id = cal) = 10,
+    'FAILED: the admin and the manager should have made 10 codes each';
   perform pg_temp.expect_error('twenty-first code in a day',
     format('select public.regenerate_team_invite(%L, %L)', cy, cy_token),
     'You''ve made too many new codes today. Try again tomorrow');
+  perform pg_temp.expect_error('twenty-first code in a day, by the other one',
+    format('select public.regenerate_team_invite(%L, %L)', cal, cal_token), 'too many new codes today');
   assert public.get_team_invite(cy, cy_token) ->> 'code' = code_c,
     'FAILED: the limit must not stop the team''s code being shown';
+  -- Other teams aren't held back.
   code_a := public.regenerate_team_invite(ada, ada_token) ->> 'code';
-  -- Codes from before today don't count.
-  update public.team_invite_codes set created_at = created_at - interval '2 days' where team_id = team_c;
+  -- Codes made 23 hours 59 minutes ago still count; codes
+  -- made 24 hours ago don't.
+  update public.team_invite_codes set created_at = now() - interval '23 hours 59 minutes' where team_id = team_c;
+  perform pg_temp.expect_error('twenty-first code in 24 hours',
+    format('select public.regenerate_team_invite(%L, %L)', cy, cy_token), 'too many new codes today');
+  update public.team_invite_codes set created_at = now() - interval '24 hours' where team_id = team_c;
   code_c := public.regenerate_team_invite(cy, cy_token) ->> 'code';
+  assert (select count(*) from public.team_invite_codes where team_id = team_c) = 21,
+    'FAILED: codes made 24 hours ago should no longer count';
 
   -- ---- AC 2: joining with the code ---------------------------------
   joined := public.join_team_with_code(jo_key, code_a, '  Jo Park  ');
@@ -448,17 +526,63 @@ begin
   assert (select count(*) from public.team_members where account_key = ray_key) = 50,
     'FAILED: the limits must not let the account join';
 
+  -- Memberships made 23 hours 59 minutes ago still count
+  -- towards the day; ones made 24 hours ago don't.
+  with pat_teams as (
+    insert into public.teams (name)
+    select 'Pat team ' || g from generate_series(1, 10) g
+    returning id
+  )
+  insert into public.team_members (team_id, display_name, account_key, created_at)
+  select id, 'Pat', pat_key, now() - interval '23 hours 59 minutes' from pat_teams;
+  perform pg_temp.expect_error('eleventh team in 24 hours, by joining',
+    pg_temp.join_sql(pat_key, code_a, 'Pat'), 'You''ve created or joined too many teams today. Try again tomorrow');
+  update public.team_members set created_at = now() - interval '24 hours' where account_key = pat_key;
+  assert public.join_team_with_code(pat_key, code_a, 'Pat') ->> 'already_member' = 'false',
+    'FAILED: memberships made 24 hours ago should no longer count towards the day';
+
   -- ---- A team has at most 200 members ------------------------------
   code_d := public.get_team_invite(dot, dot_token) ->> 'code';
   perform public.join_team_with_code(zed_key, code_d, 'Zed');
   assert (select count(*) from public.team_members where team_id = team_d) = 200,
     'FAILED: the 200th member should be able to join';
+  -- Team D is now full and has had 50 new members today. Being
+  -- full is what it says.
+  assert (select count(*) from public.team_members
+          where team_id = team_d and created_at > now() - interval '24 hours') = 50,
+    'FAILED: team D should have had 50 new members today';
   perform pg_temp.expect_error('the 201st member',
     pg_temp.join_sql(quinn_key, code_d, 'Quinn'), 'This team is full');
   assert public.join_team_with_code(zed_key, code_d, null) ->> 'already_member' = 'true',
     'FAILED: joining a full team you''re on should return your membership';
   assert (select count(*) from public.team_members where team_id = team_d) = 200,
     'FAILED: a full team must not grow';
+
+  -- ---- A team takes at most 50 new members a day -------------------
+  -- Team G has had 50 today, so the next one is turned away,
+  -- even with a code that works.
+  code_g := public.get_team_invite(gil, gil_token) ->> 'code';
+  perform pg_temp.expect_error('the 51st new member in a day',
+    pg_temp.join_sql(una_key, code_g, 'Una'), 'This team has had a lot of new members today. Try again tomorrow');
+  -- One who joined 23 hours 59 minutes ago still counts.
+  update public.team_members set created_at = now() - interval '23 hours 59 minutes'
+  where team_id = team_g and display_name = 'Newcomer 1';
+  perform pg_temp.expect_error('the 51st new member in 24 hours',
+    pg_temp.join_sql(una_key, code_g, 'Una'), 'a lot of new members today');
+  assert (select count(*) from public.team_members where team_id = team_g) = 50
+     and not exists (select 1 from public.team_members where account_key = una_key),
+    'FAILED: a team that has had 50 new members today must not grow';
+  -- One who joined 24 hours ago doesn't, and whoever joins
+  -- then counts in their place.
+  update public.team_members set created_at = now() - interval '24 hours'
+  where team_id = team_g and display_name = 'Newcomer 1';
+  assert public.join_team_with_code(una_key, code_g, 'Una') ->> 'already_member' = 'false',
+    'FAILED: members who joined 24 hours ago should no longer count towards the day';
+  perform pg_temp.expect_error('the 51st new member in a day, again',
+    pg_temp.join_sql(vic_key, code_g, 'Vic'), 'a lot of new members today');
+  assert (select count(*) from public.team_members where team_id = team_g) = 51
+     and not exists (select 1 from public.team_members where account_key = vic_key),
+    'FAILED: the team should take one new member, then no more today';
 
   -- ---- A new code that clashes with an old one tries again ---------
   -- A stand-in random part (rolled back with everything else)
@@ -480,17 +604,18 @@ begin
   assert not exists (select 1 from public.team_invite_codes where team_id = '90000000-0000-4000-8000-00000000000e'),
     'FAILED: a code must never belong to two teams';
 
-  -- Clashes three times, then draws BBBB-BBBB.
+  -- Clashes five times, then draws BBBB-BBBB on the sixth and
+  -- last try.
   create or replace function public.pb19_random_part()
   returns text
   language sql
   as $stub$
-    select case when nextval('pg_temp.pb19_draws') <= 3 then 'AAAA-AAAA' else 'BBBB-BBBB' end
+    select case when nextval('pg_temp.pb19_draws') <= 5 then 'AAAA-AAAA' else 'BBBB-BBBB' end
   $stub$;
 
   assert public.regenerate_team_invite(bea, bea_token) ->> 'code' = 'TEAM-BBBB-BBBB'
-     and currval('pg_temp.pb19_draws') = 4,
-    'FAILED: a new code that clashes should try again';
+     and currval('pg_temp.pb19_draws') = 6,
+    'FAILED: a new code that clashes should try again, 6 times in all';
   assert (select array_agg(code) from public.team_invite_codes where team_id = team_b and revoked_at is null)
          = '{TEAM-BBBB-BBBB}',
     'FAILED: after a clash the team should have one live code';

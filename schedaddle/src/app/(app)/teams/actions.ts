@@ -60,6 +60,7 @@ const JOIN_ERRORS = [
   "You've created or joined too many teams today. Try again tomorrow",
   "You can be on at most 50 teams",
   "This team is full",
+  "This team has had a lot of new members today. Try again tomorrow",
 ];
 
 /** Messages raised by regenerate_team_invite (migration 019) that are safe and useful to show. */
