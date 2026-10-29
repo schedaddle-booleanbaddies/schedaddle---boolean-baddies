@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import type { TeamRole } from "../teams/roles";
 
 /**
  * PB-17: rules shared by the compose dialog, the post action and the feed.
@@ -38,7 +39,7 @@ export type Announcement = {
   /** The same message in another language, or null. */
   second: { language: string; body: string } | null;
   authorName: string;
-  authorRole: "manager" | "member" | null;
+  authorRole: TeamRole | null;
   createdAt: string;
 };
 

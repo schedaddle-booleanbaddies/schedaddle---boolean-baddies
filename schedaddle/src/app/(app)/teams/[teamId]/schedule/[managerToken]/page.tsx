@@ -24,6 +24,7 @@ import {
 import { checkSwap, isOpenSwap } from "@/lib/scheduling/shift-swaps";
 import { loadMemberLinks, loadTeamSwaps, swapInWeek, type Swap } from "@/lib/scheduling/swap-data";
 import { checkSentence, statusText } from "@/lib/scheduling/swap-text";
+import { canManageSchedule } from "@/lib/teams/roles";
 import { assignShift, createShift, decideSwap, deleteShift, publishWeek } from "./actions";
 
 /**
@@ -75,7 +76,10 @@ export default async function SchedulePage({ params, searchParams }: SchedulePag
   const shiftsInOpenSwaps = new Set(
     openSwaps.flatMap((swap) => [swap.requesterShift?.id, swap.teammateShift?.id]).filter(Boolean),
   );
-  const managerName = members.find((member) => member.role === "manager")?.displayName ?? "the manager";
+  // Whoever approves swaps: a manager, else an admin (PB-18).
+  const managerName =
+    (members.find((member) => member.role === "manager") ?? members.find((member) => canManageSchedule(member.role)))
+      ?.displayName ?? "the manager";
   const nameOf = (id: string) => members.find((member) => member.id === id)?.displayName ?? "A former member";
 
   const createAction = createShift.bind(null, teamId, managerToken, weekKey);
@@ -303,8 +307,8 @@ export default async function SchedulePage({ params, searchParams }: SchedulePag
         <details className="mt-[24px] rounded-[12px] border border-[#dce5df] p-[16px]">
           <summary className="cursor-pointer text-[15px] font-semibold text-[#1a1d29]">Team members&apos; swap links</summary>
           <p className="mt-[8px] text-[13px] text-[#676e7c]">
-            Until login exists, each person requests and answers swaps through their own private link. Send each
-            person only their own.
+            For people who haven&apos;t signed in yet: each requests and answers swaps through their own private
+            link, so send each person only their own. People who have signed in open Shift Swap themselves.
           </p>
           <ul className="mt-[8px] flex flex-col gap-[4px] text-[13px]">
             {memberLinks.map((link) => (

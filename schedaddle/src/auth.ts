@@ -42,7 +42,10 @@ export function calendarAuthorizationParams(
  * Sessions live in an encrypted cookie (JWT), so there is no users table yet.
  * The calendar tokens ride in that cookie too; they are never copied into the
  * session, so the browser can't read them. lib/calendar/calendar-access.ts
- * reads them on the server. Roles come with PB-18.
+ * reads them on the server. The account ID rides there too: the provider's
+ * own ID for the account, the same on every sign-in. lib/auth/account.ts
+ * turns it into the key that links the account to its team memberships
+ * (PB-18).
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
@@ -66,6 +69,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.accessToken = account.access_token;
         token.expiresAt = account.expires_at;
         token.scope = account.scope;
+        // token.sub is new on every sign-in; the provider's own ID isn't.
+        token.accountId = `${account.provider}:${account.providerAccountId}`;
       }
       return token;
     },

@@ -2,16 +2,19 @@
 
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
-import { DEMO_MEMBERSHIPS, TEAM_COOKIE } from "./demo-memberships";
+import { getMemberships } from "./current-user";
+import { TEAM_COOKIE } from "./demo-memberships";
 
 /**
- * Switch which of Riley's demo teams the app acts in (the Team pill in the
- * header). Server actions can be called with a plain POST, so only a team
- * from the demo list is accepted. The choice lives in this browser only, so
- * it never changes what anyone else sees.
+ * Switch which team the app acts in (the Team pill in the header): one of
+ * the signed-in user's teams, or Riley's demo teams when they aren't on one
+ * (see ./current-user.ts). Server actions can be called with a plain POST,
+ * so only a team from that list is accepted. The choice lives in this
+ * browser only, so it never changes what anyone else sees.
  */
 export async function switchTeam(teamId: string): Promise<{ ok: boolean }> {
-  if (!DEMO_MEMBERSHIPS.some((membership) => membership.teamId === teamId)) return { ok: false };
+  const { memberships } = await getMemberships();
+  if (!memberships.some((membership) => membership.teamId === teamId)) return { ok: false };
 
   (await cookies()).set(TEAM_COOKIE, teamId, {
     path: "/",

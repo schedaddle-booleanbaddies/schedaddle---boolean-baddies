@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_MEMBERSHIPS, pickMembership } from "../src/lib/auth/demo-memberships";
+import { DEMO_MEMBERSHIPS, pickMembership, pickTeam } from "../src/lib/auth/demo-memberships";
 
 describe("pickMembership", () => {
   it("defaults to Scrum 1, so anyone who never switches team sees the usual demo", () => {
@@ -22,5 +22,25 @@ describe("pickMembership", () => {
     const tokens = new Set(DEMO_MEMBERSHIPS.map((membership) => membership.memberToken));
     expect(teams.size).toBe(DEMO_MEMBERSHIPS.length);
     expect(tokens.size).toBe(DEMO_MEMBERSHIPS.length);
+  });
+});
+
+describe("pickTeam (PB-18: which of a signed-in user's teams the app acts in)", () => {
+  // As get_my_teams lists them: most recently joined first.
+  const teams = [
+    { teamId: "e0000000-0000-4000-8000-000000000002", teamName: "Day Shift" },
+    { teamId: "e0000000-0000-4000-8000-000000000001", teamName: "Night Shift" },
+  ];
+
+  it("defaults to the team joined most recently", () => {
+    expect(pickTeam(teams, undefined).teamName).toBe("Day Shift");
+  });
+
+  it("picks the team chosen with the Team pill", () => {
+    expect(pickTeam(teams, "e0000000-0000-4000-8000-000000000001").teamName).toBe("Night Shift");
+  });
+
+  it("ignores a demo team left in the cookie from before signing in", () => {
+    expect(pickTeam(teams, DEMO_MEMBERSHIPS[1]!.teamId).teamName).toBe("Day Shift");
   });
 });

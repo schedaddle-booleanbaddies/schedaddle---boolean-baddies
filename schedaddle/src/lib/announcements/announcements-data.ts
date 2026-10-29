@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getSupabase } from "@/lib/supabase/client";
+import type { TeamRole } from "@/lib/teams/roles";
 import { newestFirst, type Announcement } from "./announcements";
 
 /**
@@ -23,7 +24,7 @@ type AnnouncementsRow = {
     second_language: string | null;
     second_body: string | null;
     author_name: string;
-    author_role: "manager" | "member" | null;
+    author_role: TeamRole | null;
     created_at: string;
   }[];
 };

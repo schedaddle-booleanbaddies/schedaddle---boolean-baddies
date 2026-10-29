@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
-import { DEMO_MEMBERSHIPS } from "@/lib/auth/demo-memberships";
+import { getMembershipFor } from "@/lib/auth/current-user";
 import { looksLikeId } from "@/lib/scheduling/schedule-data";
 
 export const metadata: Metadata = { title: "Invite Members" };
@@ -22,7 +22,10 @@ type InvitePageProps = {
 export default async function InviteMembersPage({ params }: InvitePageProps) {
   const { teamId } = await params;
   if (!looksLikeId(teamId)) notFound();
-  const teamName = DEMO_MEMBERSHIPS.find((membership) => membership.teamId === teamId)?.teamName ?? "your team";
+  // PB-18: the user's own teams, real or demo; anyone else's team is a 404.
+  const membership = await getMembershipFor(teamId);
+  if (!membership) notFound();
+  const { teamName } = membership;
 
   return (
     <div className="flex min-h-screen flex-col gap-[24px] px-[24px] py-[32px] lg:px-[56px] lg:py-[48px]">

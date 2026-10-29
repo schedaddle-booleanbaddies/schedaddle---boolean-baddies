@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import type { TeamRole } from "../teams/roles";
 import type { TeamAvailability } from "./availability-source";
 import { checkShift, type ShiftCheck, type TimeRange } from "./shift-conflicts";
 
@@ -14,7 +15,7 @@ export type Member = {
   id: string;
   displayName: string;
   title: string | null;
-  role: "manager" | "member";
+  role: TeamRole;
 };
 
 export type Shift = TimeRange & {
