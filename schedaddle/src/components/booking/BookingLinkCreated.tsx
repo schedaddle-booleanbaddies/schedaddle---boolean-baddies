@@ -10,12 +10,15 @@ export default function BookingLinkCreated({
   url,
   path,
   summary,
+  blockConflicts,
   onDone,
 }: {
   url: string;
   path: string;
   /** e.g. "30 min chat, Tue, Thu and Sat, mostly afternoons, 10 minute buffer." */
   summary: string;
+  /** Whether the link hides times that clash with shifts or the calendar (PB-13). */
+  blockConflicts: boolean;
   onDone: () => void;
 }) {
   return (
@@ -43,7 +46,10 @@ export default function BookingLinkCreated({
 
         <p className="flex w-full items-center gap-[9px] rounded-[9px] bg-[#f4f8f5] px-[15px] py-[13px] text-left text-[12px] text-[#676e7c]">
           <Image src="/figma/booking-created-info.svg" alt="" width={15} height={15} className="size-[15px] shrink-0" />
-          Anyone with this link can book, no account needed. Times that are already booked are hidden automatically.
+          Anyone with this link can book, no account needed.{" "}
+          {blockConflicts
+            ? "Times that are already booked or clash with a shift or your calendar are hidden automatically."
+            : "Times that are already booked are hidden automatically."}
         </p>
 
         <div className="flex w-full gap-[12px] pt-[4px]">
