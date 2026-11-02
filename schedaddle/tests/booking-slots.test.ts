@@ -61,6 +61,22 @@ describe("bookableSlots", () => {
   it("offers nothing without saved availability", () => {
     expect(bookableSlots([], ZONE, RULES, [], NOW)).toEqual([]);
   });
+
+  it("never offers a time someone already booked to the next visitor", () => {
+    const before = times(bookableSlots(TUESDAY_MORNING, ZONE, RULES, [], NOW));
+    const booked = [{ start: at("2026-04-21T09:40"), end: at("2026-04-21T10:10"), sameLink: true }];
+    const after = times(bookableSlots(TUESDAY_MORNING, ZONE, RULES, booked, NOW));
+    expect(before).toContain("Tue 09:40");
+    expect(after).not.toContain("Tue 09:40");
+    expect(after).toEqual(["Tue 09:00", "Tue 10:20"]);
+  });
+
+  it("PB-13 AC 4: hides times that clash with a shift or calendar event, with the buffer", () => {
+    // A shift (or calendar busy time) 10:00–10:15 arrives as busy, not on this link.
+    const shift = [{ start: at("2026-04-21T10:00"), end: at("2026-04-21T10:15"), sameLink: false }];
+    // 09:40–10:10 overlaps it, and 10:20 starts inside its 10-minute buffer (10:15 + 10 = 10:25).
+    expect(times(bookableSlots(TUESDAY_MORNING, ZONE, RULES, shift, NOW))).toEqual(["Tue 09:00"]);
+  });
 });
 
 describe("slugify / isValidSlug", () => {

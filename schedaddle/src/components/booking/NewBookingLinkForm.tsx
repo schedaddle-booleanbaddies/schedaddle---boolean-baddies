@@ -80,8 +80,9 @@ function HoursOption({
 /**
  * New Booking Link (Figma 476:2) and "Booking link created" (Figma 525:2).
  * PB-09 AC 1. The link offers the member's saved weekly availability.
- * Custom hours per link and blocking clashes with shifts or calendar events
- * aren't built yet, so those options are shown but can't be chosen.
+ * PB-13: the guardrails, including the switch that hides times clashing with
+ * the host's shifts or calendar (AC 4). Custom hours per link aren't built
+ * yet, so that option is shown but can't be chosen.
  */
 export default function NewBookingLinkForm({
   origin,
@@ -104,6 +105,7 @@ export default function NewBookingLinkForm({
   const [name, setName] = useState("30 min chat");
   const [slug, setSlug] = useState("30min");
   const [slugEdited, setSlugEdited] = useState(false);
+  const [blockConflicts, setBlockConflicts] = useState(true);
   const [result, submit, saving] = useActionState(action, null);
   const [dismissed, setDismissed] = useState<CreateBookingLinkResult>(null);
 
@@ -253,20 +255,23 @@ export default function NewBookingLinkForm({
               </Select>
             </label>
           </div>
+          {/* Figma 476:207 — PB-13 AC 4. */}
           <div className="flex items-center gap-[12px]">
+            {blockConflicts && <input type="hidden" name="blockConflicts" value="on" />}
             <button
               type="button"
               role="switch"
-              aria-checked={false}
+              aria-checked={blockConflicts}
               aria-labelledby="clash-label"
-              disabled
-              title="Not built yet"
-              className="flex h-[24px] w-[42px] shrink-0 cursor-not-allowed items-center justify-start rounded-[12px] bg-[#dce5df] px-[3px]"
+              onClick={() => setBlockConflicts((on) => !on)}
+              className={`flex h-[24px] w-[42px] shrink-0 items-center rounded-[12px] px-[3px] transition-colors ${
+                blockConflicts ? "justify-end bg-[#2f7d4f]" : "justify-start bg-[#dce5df]"
+              }`}
             >
               <span className="size-[18px] rounded-full bg-white" />
             </button>
             <span id="clash-label" className="text-[13px] text-[#676e7c]">
-              Block slots that clash with a shift or a Google Calendar event (coming soon)
+              Block slots that clash with a shift or a calendar event
             </span>
           </div>
         </section>
@@ -301,6 +306,7 @@ export default function NewBookingLinkForm({
           summary={`${created.name}, ${availabilitySummary.split(" - ")[0]}, ${
             created.bufferMinutes ? `${created.bufferMinutes} minute buffer` : "no buffer"
           }.`}
+          blockConflicts={created.blockConflicts}
           onDone={() => {
             setDismissed(created);
             router.push("/availability");

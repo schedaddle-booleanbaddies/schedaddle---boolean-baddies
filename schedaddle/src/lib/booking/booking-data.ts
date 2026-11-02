@@ -4,6 +4,7 @@ import { getSignedInName } from "@/lib/auth/display-user";
 import { windowsFromRows, type WeeklyWindow, type WindowRow } from "@/lib/availability/weekly";
 import { looksLikeId } from "@/lib/scheduling/schedule-data";
 import { getSupabase } from "@/lib/supabase/client";
+import { syncCalendarBusy } from "./calendar-busy";
 import type { BookingRules, BusyTime } from "./slots";
 
 /**
@@ -23,12 +24,16 @@ export type BookingLinkSummary = BookingRules & {
   slug: string;
   name: string;
   bookedThisWeek: number;
+  /** Hide times that clash with the host's shifts or calendar (PB-13 AC 4). */
+  blockConflicts: boolean;
 };
 
 export type MyBookingLinks = {
   /** The handle the member's links use (or a new one would). */
   handle: string;
   links: BookingLinkSummary[];
+  /** When the host's calendar busy times were last saved; null if never. */
+  calendarSyncedAt: string | null;
 };
 
 type RulesRow = {
@@ -66,10 +71,23 @@ export async function loadMyBookingLinks(): Promise<MyBookingLinks | null> {
 
   const row = data as {
     handle: string;
-    links: (RulesRow & { id: string; handle: string; slug: string; name: string; booked_this_week: number })[];
+    calendar_synced_at?: string | null;
+    links: (RulesRow & {
+      id: string;
+      handle: string;
+      slug: string;
+      name: string;
+      booked_this_week: number;
+      block_conflicts?: boolean;
+    })[];
   };
+
+  // PB-13: refresh the calendar busy times booking pages avoid (at most every ten minutes).
+  const calendarSyncedAt = await syncCalendarBusy(user, row.calendar_synced_at ?? null);
+
   return {
     handle: row.handle,
+    calendarSyncedAt,
     links: row.links.map((link) => ({
       ...rulesFromRow(link),
       id: link.id,
@@ -77,6 +95,7 @@ export async function loadMyBookingLinks(): Promise<MyBookingLinks | null> {
       slug: link.slug,
       name: link.name,
       bookedThisWeek: Number(link.booked_this_week),
+      blockConflicts: link.block_conflicts ?? true,
     })),
   };
 }

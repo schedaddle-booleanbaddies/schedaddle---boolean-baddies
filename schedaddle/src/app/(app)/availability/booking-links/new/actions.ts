@@ -15,7 +15,7 @@ import { getSupabase } from "@/lib/supabase/client";
 
 export type CreateBookingLinkResult =
   | { ok: false; message: string }
-  | { ok: true; handle: string; slug: string; name: string; bufferMinutes: number }
+  | { ok: true; handle: string; slug: string; name: string; bufferMinutes: number; blockConflicts: boolean }
   | null;
 
 /** Messages raised by migration 011 that are safe and useful to show. */
@@ -48,6 +48,8 @@ export async function createBookingLink(
   const buffer = whole(formData, "buffer");
   const maxPerDay = field(formData, "maxPerDay") === "none" ? null : whole(formData, "maxPerDay");
   const horizon = whole(formData, "horizon");
+  // A checkbox sends "on" when ticked and nothing when not.
+  const blockConflicts = formData.get("blockConflicts") === "on";
 
   if (!name) return { ok: false, message: "Give the link a name." };
   if (!isValidSlug(slug)) {
@@ -69,6 +71,8 @@ export async function createBookingLink(
     p_buffer_minutes: buffer,
     p_max_per_day: maxPerDay,
     p_horizon_days: horizon,
+    // PB-13 AC 4: hide times that clash with the host's shifts or calendar (migration 022).
+    p_block_conflicts: blockConflicts,
   });
 
   if (error || !data) {
@@ -79,5 +83,5 @@ export async function createBookingLink(
 
   revalidatePath("/availability");
   const created = data as { handle: string; slug: string };
-  return { ok: true, handle: created.handle, slug: created.slug, name, bufferMinutes: buffer };
+  return { ok: true, handle: created.handle, slug: created.slug, name, bufferMinutes: buffer, blockConflicts };
 }
