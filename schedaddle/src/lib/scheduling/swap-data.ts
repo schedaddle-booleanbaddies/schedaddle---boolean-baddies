@@ -1,5 +1,6 @@
 import type { DateTime } from "luxon";
 import { getSupabase } from "@/lib/supabase/client";
+import { loadTeamDefaults } from "@/lib/teams/team-defaults-data";
 import { getTeamAvailability, type TeamAvailability } from "./availability-source";
 import {
   looksLikeId,
@@ -95,7 +96,10 @@ export async function loadMemberSwapWeek(
     swaps: SwapRow[];
     shifts_in_open_swaps: string[];
   };
-  const weekStart = weekStartFor(week, row.team.time_zone);
+  // Weeks start where the team's do (PB-24), so a shift sits in the same
+  // week here as on the manager's schedule. Monday if that can't be loaded.
+  const teamDefaults = await loadTeamDefaults({ memberId: row.me.id, memberToken });
+  const weekStart = weekStartFor(week, row.team.time_zone, teamDefaults?.defaults.weekStart ?? 1);
   const allShifts = row.shifts.map(toShift);
   const members = row.members.map(toMember);
 

@@ -35,7 +35,7 @@ export default function SwapPicker({
   meId: string;
   /** The member first, then their teammates. */
   members: Member[];
-  /** ISO dates, Monday to Sunday. */
+  /** ISO dates, the seven days of the week in order, from the team's week start (PB-24). */
   days: string[];
   zone: string;
   weekShifts: Shift[];

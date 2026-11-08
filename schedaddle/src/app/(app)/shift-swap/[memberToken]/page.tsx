@@ -93,7 +93,7 @@ export default async function ShiftSwapPage({ params, searchParams }: ShiftSwapP
           </Link>
         </nav>
         <p className="text-[13px] text-[#676e7c]">
-          Week of {weekStart.toFormat("d MMMM")}, Mon to Sun ({weekEnd.toFormat("d MMMM")}) · published shifts only
+          Week of {weekStart.toFormat("d MMMM")}, {weekStart.toFormat("ccc")} to {weekEnd.toFormat("ccc")} ({weekEnd.toFormat("d MMMM")}) · published shifts only
         </p>
       </div>
 
