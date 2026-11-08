@@ -14,11 +14,12 @@ import { MINUTES_PER_DAY, type Weekday, type WeeklyWindow } from "./weekly";
  *
  * Saved hours aren't on real dates, so the weekly grid is laid out over a
  * reference week. Only each column's weekday and each row's wall-clock time
- * matter; the dates never leave this file.
+ * matter. The Monday is exported only so PB-08 can move a real week's
+ * calendar busy times onto this week (availability/conflicts.ts).
  */
 
 /** Any Monday works. This one has no daylight saving change in its week. */
-const REFERENCE_MONDAY = "2025-01-06";
+export const REFERENCE_MONDAY = "2025-01-06";
 const REFERENCE_SUNDAY = "2025-01-12";
 
 export type GridHours = { dayStartHour: number; dayEndHour: number };

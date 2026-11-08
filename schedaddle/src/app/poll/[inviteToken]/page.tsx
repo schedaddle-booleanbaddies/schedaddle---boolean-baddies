@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { DateTime } from "luxon";
 import { notFound } from "next/navigation";
+import { loadCalendarConflicts } from "@/lib/availability/calendar-conflicts";
 import AvailabilityInput from "@/components/availability/AvailabilityInput";
 import LinkShell from "@/components/app/LinkShell";
 import { loadInvitePoll } from "@/lib/polls/poll-data";
@@ -35,6 +37,14 @@ export default async function InvitePage({ params }: InvitePageProps) {
   const prefill = respondedAt === null ? prefillFromSaved(savedWindows, poll) : [];
   const initial = respondedAt === null ? prefill : ranges;
 
+  // PB-08: if whoever opened the link is signed in with a calendar, its busy
+  // times on the poll's dates show as conflicts. No calendar, no warnings.
+  const firstDay = DateTime.fromISO(poll.startDate, { zone: poll.timeZone }).startOf("day");
+  const afterLastDay = DateTime.fromISO(poll.endDate, { zone: poll.timeZone }).plus({ days: 1 }).startOf("day");
+  const conflicts = poll.isClosed
+    ? null
+    : await loadCalendarConflicts(firstDay.toJSDate(), afterLastDay.toJSDate());
+
   return (
     <LinkShell breadcrumb={`${poll.teamName} / Availability / Add Availability`} who={invitee.displayName}>
       {poll.isClosed && respondedAt && (
@@ -59,6 +69,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
         // Repeat Weekly replaces saved hours, so it starts off for anyone who has some.
         repeatWeeklyDefault={savedWindows.length === 0}
         closed={poll.isClosed}
+        calendarConflicts={conflicts}
         action={submitPollResponse.bind(null, inviteToken)}
       />
     </LinkShell>

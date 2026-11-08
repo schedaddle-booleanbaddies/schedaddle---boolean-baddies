@@ -5,6 +5,9 @@ import Link from "next/link";
 import { startTransition, useActionState, useMemo, useState } from "react";
 import PaintGrid from "@/components/event/PaintGrid";
 import SuccessModal from "@/components/app/SuccessModal";
+import { CALENDAR_LABELS } from "@/components/my-week/providers";
+import type { CalendarConflicts } from "@/lib/availability/calendar-conflicts";
+import { busyFromStrings, conflictCells, countBusyInView } from "@/lib/availability/conflicts";
 import ManualEntry from "./ManualEntry";
 import { cellsFromWindows, weeklyGrid, windowsFromCells } from "@/lib/availability/grid-input";
 import { MAX_WINDOWS, type WeeklyWindow } from "@/lib/availability/weekly";
@@ -40,6 +43,8 @@ type CommonProps = {
   slotMinutes: SlotMinutes;
   timeZone: string;
   action: Action;
+  /** PB-08: busy times from the user's connected calendar, or nothing when there isn't one. */
+  calendarConflicts?: CalendarConflicts | null;
 };
 
 type PollProps = CommonProps & {
@@ -117,6 +122,17 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
   );
   const [result, submit, saving] = useActionState(props.action, null);
 
+  // PB-08: the user's calendar busy times over the grid. Without a calendar
+  // (AC 3) these are empty and nothing below changes.
+  const calendar = props.calendarConflicts ? CALENDAR_LABELS[props.calendarConflicts.provider] : null;
+  const busy = useMemo(
+    () => (props.calendarConflicts ? busyFromStrings(props.calendarConflicts.busy) : []),
+    [props.calendarConflicts],
+  );
+  const busyCells = useMemo(() => conflictCells(grid, busy), [grid, busy]);
+  const conflictCount = useMemo(() => countBusyInView(grid, busy), [grid, busy]);
+  const markedBusy = [...cells].filter((cell) => busyCells.has(cell)).length;
+
   const closed = props.kind === "poll" && props.closed;
   const windows = useMemo(() => windowsFromCells(grid, cells), [grid, cells]);
   const tooMany = windows.length > MAX_WINDOWS;
@@ -163,6 +179,28 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
 
   return (
     <div className="flex w-full flex-col gap-[24px]">
+      {calendar && (
+        // PB-08 AC 1 — Figma 593:2's banner.
+        <div className="flex w-full flex-wrap items-center gap-[14px] rounded-[12px] border border-[#2f7d4f] bg-[#e9f3ec] px-[20px] py-[14px]">
+          <Image src={calendar.badgeIcon} alt="" width={20} height={20} className="size-[20px] shrink-0" />
+          <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+            <p className="text-[14px] font-semibold text-[#6b5313]">
+              {calendar.name} connected · {conflictCount} {conflictCount === 1 ? "conflict" : "conflicts"}{" "}
+              {props.kind === "weekly" ? "this week" : "on these dates"}
+            </p>
+            <p className="text-[13px] text-[#6b5313]">
+              Busy times from your calendar are blocked out below. You can still mark over them if you need to.
+            </p>
+          </div>
+          <Link
+            href="/my-week"
+            className="shrink-0 rounded-[8px] border border-[#c9a227] bg-white px-[16px] py-[8px] text-[14px] font-medium text-[#6b5313] hover:bg-[#fdf8ea]"
+          >
+            Manage
+          </Link>
+        </div>
+      )}
+
       <div aria-hidden="true" className="flex w-full gap-[8px]">
         <span className="h-[6px] flex-1 rounded-[3px] bg-[#2f7d4f]" />
         <span className="h-[6px] flex-1 rounded-[3px] bg-[#e5e7eb]" />
@@ -270,15 +308,32 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
             grid={grid}
             cells={cells}
             locked={closed}
-            mode={mode}
+            // Available: a drag that starts on a marked slot unmarks, as on the
+            // event page; otherwise it marks. Not Available always unmarks.
+            mode={mode === "paint" ? "auto" : "erase"}
             size="input"
             dayNameFormat={props.kind === "weekly" ? "cccc" : "cccc d LLLL"}
+            busyCells={busyCells}
             onChange={setCells}
             onCommit={setCells}
           />
           <p className="text-[12px] font-medium text-[#2f7d4f]" aria-live="polite">
             {hoursLabel(cells.size, grid.slotMinutes)} marked
           </p>
+          {calendar && (
+            <>
+              <p className="text-[12px] text-[#676e7c]">
+                Green = you are free · Grey = busy in {calendar.name}
+              </p>
+              {/* PB-08 AC 2: a heads-up, never a block. What's marked is what's saved. */}
+              <p className="text-[12px] text-[#6b5313] empty:hidden" aria-live="polite">
+                {markedBusy > 0 &&
+                  `You've marked ${markedBusy === 1 ? "a busy time" : `${markedBusy} busy times`} as free. That's fine, ${
+                    markedBusy === 1 ? "it'll" : "they'll"
+                  } be saved.`}
+              </p>
+            </>
+          )}
         </section>
 
         <div className="flex w-full shrink-0 flex-col gap-[16px] lg:w-[300px]">
