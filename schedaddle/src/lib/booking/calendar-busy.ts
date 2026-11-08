@@ -1,5 +1,5 @@
 import type { CurrentUser } from "@/lib/auth/current-user";
-import { getCalendarAccess, type CalendarProvider } from "@/lib/calendar/calendar-access";
+import { getCalendarAccess, type CalendarAccess, type CalendarProvider } from "@/lib/calendar/calendar-access";
 import { getSupabase } from "@/lib/supabase/client";
 
 /**
@@ -72,6 +72,13 @@ async function outlookBusy(accessToken: string, from: Date, to: Date): Promise<B
   return busy;
 }
 
+/** When the user is busy between `from` and `to`, from whichever calendar they connected. Times only. */
+export function fetchBusyRanges(access: CalendarAccess, from: Date, to: Date): Promise<BusyRange[]> {
+  return access.provider === "google"
+    ? googleBusy(access.accessToken, from, to)
+    : outlookBusy(access.accessToken, from, to);
+}
+
 /**
  * Saves the signed-in member's calendar busy times if they're more than ten
  * minutes old. Returns when they were last synced (now, if it just ran), or
@@ -89,10 +96,7 @@ export async function syncCalendarBusy(user: CurrentUser, syncedAt: string | nul
   const from = new Date();
   const to = new Date(from.getTime() + SYNC_DAYS * 86_400_000);
   try {
-    const busy =
-      access.provider === "google"
-        ? await googleBusy(access.accessToken, from, to)
-        : await outlookBusy(access.accessToken, from, to);
+    const busy = await fetchBusyRanges(access, from, to);
 
     const { error } = await getSupabase().rpc("save_my_calendar_busy", {
       p_member_id: user.memberId,

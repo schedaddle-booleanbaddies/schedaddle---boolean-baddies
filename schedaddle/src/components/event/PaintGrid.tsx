@@ -29,7 +29,21 @@ type PaintGridProps = {
   size?: GridSize;
   /** How a cell's day is read out. Saved weekly hours have no real date, so they pass "cccc". */
   dayNameFormat?: string;
+  /**
+   * PB-08: cells that overlap a busy time in the user's calendar. Drawn grey
+   * (green with grey stripes once marked) but still free to mark.
+   */
+  busyCells?: Set<string>;
 };
+
+const NO_CELLS = new Set<string>();
+
+/**
+ * Marked anyway over a calendar conflict: clearly green (it is marked), with
+ * thin darker stripes so the clash stays visible.
+ */
+const MARKED_BUSY_STRIPES =
+  "repeating-linear-gradient(135deg, rgba(36,84,55,0.28) 0 2px, transparent 2px 8px)";
 
 type Drag = {
   anchor: Cell;
@@ -64,6 +78,7 @@ export default function PaintGrid({
   mode = "auto",
   size = "event",
   dayNameFormat = "cccc d LLLL",
+  busyCells = NO_CELLS,
 }: PaintGridProps) {
   const drag = useRef<Drag | null>(null);
   const lastCell = useRef<Cell | null>(null);
@@ -178,6 +193,7 @@ export default function PaintGrid({
 
           {grid.days.map((day, dayIndex) => {
             const marked = cells.has(cellKey(dayIndex, slotIndex));
+            const busy = busyCells.has(cellKey(dayIndex, slotIndex));
             return (
               <button
                 key={day.key}
@@ -185,13 +201,13 @@ export default function PaintGrid({
                 data-cell={cellKey(dayIndex, slotIndex)}
                 disabled={locked}
                 aria-pressed={marked}
-                aria-label={`${day.date.toFormat(dayNameFormat)}, ${clockLabel(minute)}`}
+                aria-label={`${day.date.toFormat(dayNameFormat)}, ${clockLabel(minute)}${busy ? ", busy in your calendar" : ""}`}
                 // Pointer drags are handled above; this is the keyboard path
                 // (Enter or Space), where the click has no pointer behind it.
                 onClick={(event) => {
                   if (event.detail === 0) toggle(dayIndex, slotIndex);
                 }}
-                style={{ height }}
+                style={busy && marked && !locked ? { height, backgroundImage: MARKED_BUSY_STRIPES } : { height }}
                 className={`min-w-0 flex-1 cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2f7d4f] disabled:cursor-not-allowed ${
                   height >= 20 ? "rounded-[5px]" : "rounded-[3px]"
                 } ${
@@ -199,7 +215,10 @@ export default function PaintGrid({
                     ? "border-[#dce5df] bg-[#f4f6f5]"
                     : marked
                       ? "border-[#5fa97a] bg-[#7fc894]"
-                      : "border-[#dce5df] bg-white hover:bg-[#f4f8f5]"
+                      : busy
+                        ? // PB-08: busy in the user's calendar (Figma 593:159), still clickable.
+                          "border-[#cfd6d1] bg-[#e3e8e4] hover:bg-[#d8dfda]"
+                        : "border-[#dce5df] bg-white hover:bg-[#f4f8f5]"
                 }`}
               />
             );
