@@ -180,8 +180,9 @@ export default async function SettingsPage() {
           teamName={teamDefaults.teamName}
           initial={teamDefaults.defaults}
           zones={timeZoneOptions(teamDefaults.defaults.timeZone)}
-          canEdit={teamDefaults.canEdit}
-          action={saveTeamDefaults}
+          canEdit={teamDefaults.canEdit && !user.isDemo}
+          readOnlyNote={user.isDemo ? "This is a shared demo team. Sign in to set your own team's defaults." : undefined}
+          action={saveTeamDefaults.bind(null, user.teamId)}
         />
       ) : (
         <section role="alert" className={SECTION}>
