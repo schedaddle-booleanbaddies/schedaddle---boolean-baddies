@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { getMembershipFor } from "@/lib/auth/current-user";
 import { getSupabase } from "@/lib/supabase/client";
 import { looksLikeId } from "@/lib/scheduling/schedule-data";
 
@@ -9,6 +10,13 @@ import { looksLikeId } from "@/lib/scheduling/schedule-data";
  * nothing from the page: each passes the member's token to a database
  * function that checks who they are and whether the step is allowed
  * (migration 004).
+ *
+ * Two ways in:
+ *   - requestSwap / answerSwap / cancelSwap take the token from a private
+ *     member link (/shift-swap/<token>), for members without an account.
+ *   - The *ForTeam versions are for /shift-swap, the signed-in member's own
+ *     page. The page binds only the team; the token is looked up here on
+ *     the server, so it never appears in the address bar, history or logs.
  */
 
 export type SwapActionResult = { ok: boolean; message: string } | null;
@@ -111,4 +119,42 @@ export async function cancelSwap(
 
   refresh();
   return { ok: true, message: "Cancelled." };
+}
+
+const NOT_ON_TEAM: SwapActionResult = {
+  ok: false,
+  message: "You're not on this team any more. Refresh the page.",
+};
+
+/** The current user's member token on `teamId`, found on the server. Null if they aren't on it. */
+async function myTokenOn(teamId: string): Promise<string | null> {
+  if (!looksLikeId(teamId)) return null;
+  return (await getMembershipFor(teamId))?.memberToken ?? null;
+}
+
+export async function requestSwapForTeam(
+  teamId: string,
+  previous: SwapActionResult,
+  formData: FormData,
+): Promise<SwapActionResult> {
+  const token = await myTokenOn(teamId);
+  return token ? requestSwap(token, previous, formData) : NOT_ON_TEAM;
+}
+
+export async function answerSwapForTeam(
+  teamId: string,
+  previous: SwapActionResult,
+  formData: FormData,
+): Promise<SwapActionResult> {
+  const token = await myTokenOn(teamId);
+  return token ? answerSwap(token, previous, formData) : NOT_ON_TEAM;
+}
+
+export async function cancelSwapForTeam(
+  teamId: string,
+  previous: SwapActionResult,
+  formData: FormData,
+): Promise<SwapActionResult> {
+  const token = await myTokenOn(teamId);
+  return token ? cancelSwap(token, previous, formData) : NOT_ON_TEAM;
 }
