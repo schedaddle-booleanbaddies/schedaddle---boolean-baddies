@@ -70,9 +70,13 @@ export function compareMembers(
   return RANK[a.role] - RANK[b.role] || a.displayName.localeCompare(b.displayName);
 }
 
-/** "Shift Lead · You": the member's title, or their role when they have none. */
-export function memberSubtitle(member: { title: string | null; role: TeamRole; isMe: boolean }): string {
-  const parts = [member.title?.trim() || roleLabel(member.role)];
+/**
+ * "Shift Lead · You": the member's job title, and You for the current user.
+ * Empty when there's neither. The role isn't repeated here: every member's
+ * role is on a badge beside their name (PB-18 AC 1), title or not.
+ */
+export function memberSubtitle(member: { title: string | null; isMe: boolean }): string {
+  const parts = [member.title?.trim()].filter(Boolean);
   if (member.isMe) parts.push("You");
   return parts.join(" · ");
 }

@@ -33,10 +33,11 @@ const SECONDARY =
   "rounded-[8px] border-[1.5px] border-ink bg-white px-[20px] py-[11px] text-[15px] font-medium text-ink hover:bg-surface-subtle";
 const CARD = "rounded-[16px] border border-line bg-surface-card p-[24px]";
 
-/** Admins and managers carry their role on a badge, in words. Members get none. */
-const BADGES: Partial<Record<TeamRole, string>> = {
+/** Every member's role on a badge, in words (PB-18 AC 1); admins and managers stand out. */
+const BADGES: Record<TeamRole, string> = {
   admin: "bg-brand text-white",
   manager: "bg-brand-subtle text-brand-strong",
+  member: "border border-line bg-white text-ink-muted",
 };
 
 /** "an Admin", "a Member". */
@@ -220,14 +221,14 @@ export default async function TeamsScreen({
                     </span>
                     <span className="flex min-w-0 flex-col">
                       <span className="text-[15px] font-medium break-words text-ink">{member.displayName}</span>
-                      <span className="text-[12px] text-ink-muted">{memberSubtitle(member)}</span>
+                      {memberSubtitle(member) && (
+                        <span className="text-[12px] text-ink-muted">{memberSubtitle(member)}</span>
+                      )}
                     </span>
                   </span>
-                  {BADGES[member.role] && (
-                    <span className={`rounded-[6px] px-[8px] py-[3px] text-[12px] font-medium ${BADGES[member.role]}`}>
-                      {roleLabel(member.role)}
-                    </span>
-                  )}
+                  <span className={`rounded-[6px] px-[8px] py-[3px] text-[12px] font-medium ${BADGES[member.role]}`}>
+                    {roleLabel(member.role)}
+                  </span>
                   {managing &&
                     (onlyAdmin && member.role === "admin" ? (
                       <span className="text-[12px] text-ink-muted">Only admin</span>
