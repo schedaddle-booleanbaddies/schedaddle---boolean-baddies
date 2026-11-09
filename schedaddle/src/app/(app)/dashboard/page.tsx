@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DateTime } from "luxon";
 import type { ReactNode } from "react";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
@@ -13,6 +14,8 @@ import WeekAtAGlance from "@/components/dashboard/WeekAtAGlance";
 import ConnectCalendar from "@/components/calendar/ConnectCalendar";
 import { getDisplayUser } from "@/lib/auth/display-user";
 import { getCalendarConnection } from "@/lib/calendar/calendar-access";
+import { DEFAULT_ZONE } from "@/lib/calendar/week-events";
+import { greetingFor, todayLabel } from "@/lib/dashboard/today";
 import { dashboardRows, type CardId } from "@/lib/dashboard/layout";
 import { loadDashboardLayout } from "@/lib/dashboard/layout-data";
 import { saveDashboardLayout } from "./actions";
@@ -56,14 +59,18 @@ export default async function DashboardPage() {
     loadDashboardLayout(),
   ]);
 
+  // The team's zone until the Dashboard reads each team's own (PB-24).
+  const now = DateTime.now().setZone(DEFAULT_ZONE);
+
   return (
     <div className="flex min-h-screen flex-col px-[24px] py-[32px] lg:px-[56px] lg:py-[56px]">
       <AppHeader page="Dashboard" />
 
       <div className="mt-[24px]">
         <GreetingRow
+          greeting={greetingFor(now)}
           name={user.firstName}
-          subline="Friday, 17 April · 3 things need you today"
+          subline={todayLabel(now)}
           action={<CustomiseDashboard layout={layout} loaded={loaded} save={saveDashboardLayout} />}
         />
       </div>

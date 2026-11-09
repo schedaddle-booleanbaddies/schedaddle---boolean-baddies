@@ -181,8 +181,8 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
     <div className="flex w-full flex-col gap-[24px]">
       {calendar && (
         // PB-08 AC 1 — Figma 593:2's banner.
-        <div className="flex w-full flex-wrap items-center gap-[14px] rounded-[12px] border border-[#2f7d4f] bg-[#e9f3ec] px-[20px] py-[14px]">
-          <Image src={calendar.badgeIcon} alt="" width={20} height={20} className="size-[20px] shrink-0" />
+        <div className="flex w-full flex-wrap items-center gap-[14px] rounded-[12px] border border-[#8fcda8] bg-[#e9f3ec] px-[20px] py-[14px]">
+          <Image src="/figma/icon-warning.svg" alt="" width={20} height={20} className="size-[20px] shrink-0" />
           <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
             <p className="text-[14px] font-semibold text-[#6b5313]">
               {calendar.name} connected · {conflictCount} {conflictCount === 1 ? "conflict" : "conflicts"}{" "}

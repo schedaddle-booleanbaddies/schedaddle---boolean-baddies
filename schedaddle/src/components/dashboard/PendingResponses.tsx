@@ -26,7 +26,7 @@ export default async function PendingResponses() {
   const theirs = data ? waitingOnOthersRows(data) : [];
 
   return (
-    <section className="min-h-[316px] rounded-2xl bg-surface-card p-6" aria-labelledby="pending-responses-heading">
+    <section className="h-full min-h-[316px] rounded-2xl border border-[#e5e7eb] bg-surface-card p-6" aria-labelledby="pending-responses-heading">
       <h2 id="pending-responses-heading" className="text-xl font-semibold text-ink">
         Pending responses
       </h2>

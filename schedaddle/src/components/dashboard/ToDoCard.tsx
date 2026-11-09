@@ -8,7 +8,7 @@ export default function ToDoCard() {
   ] as const;
 
   return (
-    <section className="min-h-[316px] rounded-2xl bg-surface-card p-6">
+    <section className="h-full min-h-[316px] rounded-2xl border border-[#e5e7eb] bg-surface-card p-6">
       <h2 className="text-xl font-semibold text-ink">To Do</h2>
       <ul className="mt-5 space-y-4">
         {tasks.map(([complete, label]) => (

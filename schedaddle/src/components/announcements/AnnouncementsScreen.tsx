@@ -26,7 +26,7 @@ export default async function AnnouncementsScreen({ composing }: { composing: bo
     <div className="flex min-h-screen flex-col gap-[24px] px-[24px] py-[32px] lg:p-[48px]">
       <AppHeader page="Announcements" />
 
-      <div className="flex flex-wrap items-start justify-between gap-[16px]">
+      <div className="flex flex-wrap items-center justify-between gap-[16px]">
         <div className="flex flex-col gap-[5px]">
           <h1 className="text-[36px] leading-[44px] font-bold text-ink">Announcements</h1>
           <p className="text-[15px] text-ink-muted">Persistent team-wide posts for everyone in {data?.team.name ?? "your team"}.</p>

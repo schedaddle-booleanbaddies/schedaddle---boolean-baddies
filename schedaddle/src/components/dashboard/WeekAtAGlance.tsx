@@ -22,7 +22,7 @@ export default async function WeekAtAGlance() {
       : `${weekStart.toFormat("d MMMM")} – ${weekEnd.toFormat("d MMMM")}`;
 
   return (
-    <section className="rounded-2xl bg-surface-card p-6">
+    <section className="rounded-2xl bg-surface-card p-6 shadow-[0px_1px_3px_1px_rgba(20,32,26,0.04),0px_1px_2px_0px_rgba(20,32,26,0.06)]">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-baseline gap-3">
           <h2 className="text-xl font-semibold text-ink">This Week at a Glance</h2>
