@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { announcementProblem } from "@/lib/announcements/announcements";
+import { announcementProblem, type LanguageCode } from "@/lib/announcements/announcements";
+import { canAutoTranslate, translateAnnouncement } from "@/lib/announcements/translate-server";
+import { translationProblem, type TranslateResult } from "@/lib/announcements/translation";
 import { getMembershipFor } from "@/lib/auth/current-user";
 import { getSignedInName } from "@/lib/auth/display-user";
 import { getSupabase } from "@/lib/supabase/client";
@@ -74,4 +76,46 @@ export async function postAnnouncement(
   revalidatePath("/announcements");
   revalidatePath("/dashboard");
   redirect("/announcements");
+}
+
+/** Translations allowed per member per window: each one is a paid API call. */
+const TRANSLATE_LIMIT = 10;
+const TRANSLATE_WINDOW_MS = 10 * 60_000;
+const recentTranslations = new Map<string, number[]>();
+
+/** True if this member may translate now, recording the attempt. Per server instance. */
+function underTranslateLimit(memberId: string, now = Date.now()): boolean {
+  const recent = (recentTranslations.get(memberId) ?? []).filter((at) => now - at < TRANSLATE_WINDOW_MS);
+  if (recent.length >= TRANSLATE_LIMIT) {
+    recentTranslations.set(memberId, recent);
+    return false;
+  }
+  recent.push(now);
+  recentTranslations.set(memberId, recent);
+  return true;
+}
+
+/**
+ * PB-17 Auto-translate: the English message in another language, for the
+ * author to check and edit before posting. Nothing is saved here.
+ *
+ * Bound to the team the dialog was opened for, like postAnnouncement, so only
+ * members of that team can use it, and checked again here: the browser
+ * can call this with anything.
+ */
+export async function autoTranslate(teamId: string, english: unknown, language: unknown): Promise<TranslateResult> {
+  if (typeof english !== "string" || typeof language !== "string") {
+    return { ok: false, message: "The translation didn't work. Try again." };
+  }
+  const problem = translationProblem(english, language);
+  if (problem) return { ok: false, message: problem };
+  if (!canAutoTranslate()) return { ok: false, message: "Auto-translate isn't set up yet." };
+
+  const me = await getMembershipFor(teamId);
+  if (!me) return { ok: false, message: "You're not on this team any more. Refresh the page." };
+  if (!underTranslateLimit(me.memberId)) {
+    return { ok: false, message: "That's a lot of translations. Wait a few minutes and try again." };
+  }
+
+  return translateAnnouncement(english, language as LanguageCode);
 }

@@ -3,8 +3,9 @@ import Link from "next/link";
 import { DateTime } from "luxon";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
-import { postAnnouncement } from "@/app/(app)/announcements/actions";
+import { autoTranslate, postAnnouncement } from "@/app/(app)/announcements/actions";
 import { loadTeamAnnouncements } from "@/lib/announcements/announcements-data";
+import { canAutoTranslate } from "@/lib/announcements/translate-server";
 import AnnouncementCard from "./AnnouncementCard";
 import ComposeAnnouncement from "./ComposeAnnouncement";
 
@@ -69,7 +70,14 @@ export default async function AnnouncementsScreen({ composing }: { composing: bo
         </ol>
       )}
 
-      {composing && data && <ComposeAnnouncement teamName={data.team.name} action={postAnnouncement.bind(null, data.team.id)} />}
+      {composing && data && (
+        <ComposeAnnouncement
+          teamName={data.team.name}
+          action={postAnnouncement.bind(null, data.team.id)}
+          // Only offered when the server has a translation key (ANTHROPIC_API_KEY).
+          translate={canAutoTranslate() ? autoTranslate.bind(null, data.team.id) : undefined}
+        />
+      )}
 
       <div className="flex-1" />
       <AppFooter />
