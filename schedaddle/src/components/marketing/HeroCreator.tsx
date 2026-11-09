@@ -7,7 +7,14 @@ import { useMemo, useState, useSyncExternalStore, type ComponentProps, type Form
 import ManualEntry from "@/components/availability/ManualEntry";
 import PaintGrid from "@/components/event/PaintGrid";
 import { rememberGuest, rememberOrganizer } from "@/components/event/useGuestIdentity";
-import { buildGrid, hoursLabel, rangesFromCells, type SlotMinutes } from "@/lib/scheduling/event-grid";
+import {
+  buildGrid,
+  cellsFromRanges,
+  hoursLabel,
+  rangesFromCells,
+  timeLostBySlotChange,
+  type SlotMinutes,
+} from "@/lib/scheduling/event-grid";
 import { getSupabase } from "@/lib/supabase/client";
 
 const label = "text-[12px] font-medium text-[#1a1d29]";
@@ -113,6 +120,32 @@ export default function HeroCreator() {
       }),
     [week, slotMinutes, zone]
   );
+
+  /**
+   * PB-12 AC 3: keep what's marked when the slot size changes. A coarser
+   * size can't show part-filled slots (1-hour slots can't show 9:15), so
+   * rather than silently dropping that time, stay on this size and say which
+   * times don't fit.
+   */
+  function changeSlotSize(next: SlotMinutes) {
+    const nextGrid = buildGrid({
+      startDate: week.value,
+      endDate: week.endDate,
+      dayStartHour: DAY_START_HOUR,
+      dayEndHour: DAY_END_HOUR,
+      slotMinutes: next,
+      timeZone: zone,
+    });
+    const lost = timeLostBySlotChange(grid, cells, nextGrid);
+    if (lost.length > 0) {
+      const shown = lost.slice(0, 3).join(", ") + (lost.length > 3 ? ` and ${lost.length - 3} more` : "");
+      const names: Record<SlotMinutes, string> = { 60: "1-hour", 30: "30-minute", 15: "15-minute" };
+      return setError(`${names[next]} slots can't show ${shown}. Change or clear ${lost.length === 1 ? "that time" : "those times"} first.`);
+    }
+    setError("");
+    setCells(cellsFromRanges(nextGrid, rangesFromCells(grid, cells)));
+    setSlotMinutes(next);
+  }
 
   async function handleCreate(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
@@ -235,10 +268,7 @@ export default function HeroCreator() {
           <span className={label}>Slot size</span>
           <Select
             value={slotMinutes}
-            onChange={(e) => {
-              setSlotMinutes(Number(e.target.value) as SlotMinutes);
-              setCells(new Set());
-            }}
+            onChange={(e) => changeSlotSize(Number(e.target.value) as SlotMinutes)}
             disabled={creating}
           >
             {SLOT_SIZES.map((option) => (

@@ -6,6 +6,7 @@ import AvailabilityInput from "@/components/availability/AvailabilityInput";
 import LinkShell from "@/components/app/LinkShell";
 import { loadInvitePoll } from "@/lib/polls/poll-data";
 import { formatRange, prefillFromSaved } from "@/lib/polls/polls";
+import { finestSlotFor } from "@/lib/scheduling/event-grid";
 import { submitPollResponse } from "./actions";
 
 /**
@@ -62,7 +63,8 @@ export default async function InvitePage({ params }: InvitePageProps) {
         endDate={poll.endDate}
         dayStartHour={poll.earliestMinute / 60}
         dayEndHour={poll.latestMinute / 60}
-        slotMinutes={poll.slotMinutes}
+        // Finer than the poll if the saved times need it, so none are hidden (PB-12 AC 3).
+        slotMinutes={finestSlotFor(initial, poll.timeZone, poll.slotMinutes)}
         timeZone={poll.timeZone}
         initialRanges={initial.map((range) => ({ start: range.start.toISOString(), end: range.end.toISOString() }))}
         prefilledFromSaved={respondedAt === null && prefill.length > 0}

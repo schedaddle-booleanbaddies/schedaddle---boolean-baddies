@@ -136,6 +136,23 @@ export function rangesFromCells(grid: EventGrid, cells: Set<string>): TimeRange[
 }
 
 /**
+ * PB-12 AC 3: the slot size to open a grid at so `ranges` show exactly: the
+ * largest size, up to `preferred`, that every start and end falls on (in
+ * `timeZone`). A 1-hour poll answered at 2:15–2:45 reopens at 15 minutes
+ * instead of hiding that time (and losing it on the next save).
+ */
+export function finestSlotFor(ranges: TimeRange[], timeZone: string, preferred: SlotMinutes): SlotMinutes {
+  const minutes = ranges.flatMap((range) =>
+    [range.start, range.end].map((date) => {
+      const local = DateTime.fromJSDate(date, { zone: timeZone });
+      return local.hour * 60 + local.minute;
+    }),
+  );
+  const sizes = ([60, 30, 15] as const).filter((size) => size <= preferred);
+  return sizes.find((size) => minutes.every((minute) => minute % size === 0)) ?? 15;
+}
+
+/**
  * PB-12 AC 3: the marked time that moving from grid `from` to grid `to`
  * would drop, as labels like "Tue 09:15–09:45". Going finer never loses
  * anything; going coarser loses any slot that is only partly marked, since
