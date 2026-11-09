@@ -69,7 +69,7 @@ export default async function AnnouncementsScreen({ composing }: { composing: bo
         </ol>
       )}
 
-      {composing && data && <ComposeAnnouncement teamName={data.team.name} action={postAnnouncement} />}
+      {composing && data && <ComposeAnnouncement teamName={data.team.name} action={postAnnouncement.bind(null, data.team.id)} />}
 
       <div className="flex-1" />
       <AppFooter />

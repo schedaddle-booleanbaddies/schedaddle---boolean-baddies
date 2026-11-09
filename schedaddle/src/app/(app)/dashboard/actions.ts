@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { getMembershipFor } from "@/lib/auth/current-user";
 import { normalizeLayout, sameLayout, DEFAULT_LAYOUT, type LayoutEntry } from "@/lib/dashboard/layout";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -16,13 +16,16 @@ import { getSupabase } from "@/lib/supabase/client";
 
 export type SaveLayoutResult = { ok: true } | { ok: false; message: string };
 
-export async function saveDashboardLayout(layout: LayoutEntry[]): Promise<SaveLayoutResult> {
+export async function saveDashboardLayout(teamId: string, layout: LayoutEntry[]): Promise<SaveLayoutResult> {
   const normalized = normalizeLayout(layout);
-  const user = await getCurrentUser();
+  // The Dashboard binds the team it showed (layouts are per team membership
+  // since PB-18), so switching team in another tab can't save it to another.
+  const me = await getMembershipFor(teamId);
+  if (!me) return { ok: false, message: "You're not on this team any more. Refresh the page." };
 
   const { error } = await getSupabase().rpc("save_my_dashboard_layout", {
-    p_member_id: user.memberId,
-    p_member_token: user.memberToken,
+    p_member_id: me.memberId,
+    p_member_token: me.memberToken,
     p_layout: sameLayout(normalized, DEFAULT_LAYOUT) ? null : normalized,
   });
 

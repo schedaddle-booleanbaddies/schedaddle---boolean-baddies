@@ -11,6 +11,7 @@ import StatTiles from "@/components/dashboard/StatTiles";
 import ToDoCard from "@/components/dashboard/ToDoCard";
 import WeekAtAGlance from "@/components/dashboard/WeekAtAGlance";
 import ConnectCalendar from "@/components/calendar/ConnectCalendar";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { getDisplayUser } from "@/lib/auth/display-user";
 import { getCalendarConnection } from "@/lib/calendar/calendar-access";
 import { dashboardRows, type CardId } from "@/lib/dashboard/layout";
@@ -50,10 +51,11 @@ const CARDS: Record<CardId, () => ReactNode> = {
 };
 
 export default async function DashboardPage() {
-  const [user, connection, { layout, loaded }] = await Promise.all([
+  const [user, connection, { layout, loaded }, { teamId }] = await Promise.all([
     getDisplayUser(),
     getCalendarConnection(),
     loadDashboardLayout(),
+    getCurrentUser(),
   ]);
 
   return (
@@ -64,7 +66,7 @@ export default async function DashboardPage() {
         <GreetingRow
           name={user.firstName}
           subline="Friday, 17 April · 3 things need you today"
-          action={<CustomiseDashboard layout={layout} loaded={loaded} save={saveDashboardLayout} />}
+          action={<CustomiseDashboard layout={layout} loaded={loaded} save={saveDashboardLayout.bind(null, teamId)} />}
         />
       </div>
 

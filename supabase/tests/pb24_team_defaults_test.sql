@@ -26,18 +26,26 @@
 
 begin;
 
--- One team: Ada (admin), Max (manager), Mo (member).
+-- One team: Ada (admin), Max (manager), Mo (member), all signed
+-- in, plus Dee, a manager who never signed in (like the shared
+-- demo seeds, whose tokens are public). A second team, for AC 4.
 insert into public.teams (id, name, manager_token)
-values ('f0000000-0000-4000-8000-00000000000a', 'Defaults team', 'f0000000-0000-4000-8000-0000000000aa');
+values
+  ('f0000000-0000-4000-8000-00000000000a', 'Defaults team', 'f0000000-0000-4000-8000-0000000000aa'),
+  ('f0000000-0000-4000-8000-00000000000b', 'Other team', 'f0000000-0000-4000-8000-0000000000bb');
 
-insert into public.team_members (id, team_id, display_name, role, member_token)
+insert into public.team_members (id, team_id, display_name, role, member_token, account_key)
 values
   ('f1000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-00000000000a', 'Ada', 'admin',
-   'f1000000-0000-4000-8000-0000000000a1'),
+   'f1000000-0000-4000-8000-0000000000a1', repeat('a', 64)),
   ('f1000000-0000-4000-8000-000000000002', 'f0000000-0000-4000-8000-00000000000a', 'Max', 'manager',
-   'f1000000-0000-4000-8000-0000000000b2'),
+   'f1000000-0000-4000-8000-0000000000b2', repeat('b', 64)),
   ('f1000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-00000000000a', 'Mo', 'member',
-   'f1000000-0000-4000-8000-0000000000c3');
+   'f1000000-0000-4000-8000-0000000000c3', repeat('c', 64)),
+  ('f1000000-0000-4000-8000-000000000004', 'f0000000-0000-4000-8000-00000000000a', 'Dee', 'manager',
+   'f1000000-0000-4000-8000-0000000000d4', null),
+  ('f1000000-0000-4000-8000-000000000005', 'f0000000-0000-4000-8000-00000000000b', 'Ola', 'admin',
+   'f1000000-0000-4000-8000-0000000000e5', repeat('e', 64));
 
 -- Fails the run unless `statement` raises an error containing `expected`.
 create function pg_temp.expect_error(check_name text, statement text, expected text)
@@ -101,6 +109,29 @@ begin
     array['f1000000-0000-4000-8000-000000000003'::uuid]);
   assert (select time_zone = 'America/New_York' from public.events where id = (v_poll ->> 'event_id')::uuid),
     'FAILED: a new poll should use the team''s saved time zone';
+
+  -- ---- AC 4: another team keeps its own defaults ------------------------
+  assert (select time_zone <> 'America/New_York' and week_start = 1 and default_shift_minutes = 480
+          from public.teams where id = 'f0000000-0000-4000-8000-00000000000b'),
+    'FAILED: saving one team''s defaults must not change another team''s';
+  perform public.save_team_defaults(
+    'f1000000-0000-4000-8000-000000000005', 'f1000000-0000-4000-8000-0000000000e5',
+    'Asia/Tokyo', 7, 600);
+  assert (select time_zone = 'America/New_York' and week_start = 6 and default_shift_minutes = 240
+          from public.teams where id = 'f0000000-0000-4000-8000-00000000000a'),
+    'FAILED: the other team''s save must leave this team''s defaults alone';
+
+  -- ---- A manager who never signed in can't change them (migration 023) ---
+  assert (public.get_team_defaults('f1000000-0000-4000-8000-000000000004',
+            'f1000000-0000-4000-8000-0000000000d4') ->> 'can_edit')::boolean = false,
+    'FAILED: a manager with no account should see the defaults read-only';
+  assert (public.get_team_defaults('f1000000-0000-4000-8000-000000000002',
+            'f1000000-0000-4000-8000-0000000000b2') ->> 'can_edit')::boolean = true,
+    'FAILED: a signed-in manager should be able to edit the defaults';
+  perform pg_temp.expect_error('manager with no account saves defaults',
+    $sql$select public.save_team_defaults('f1000000-0000-4000-8000-000000000004',
+      'f1000000-0000-4000-8000-0000000000d4', 'Europe/London', 1, 480)$sql$,
+    'Only a team admin or manager');
 
   -- ---- A member can't change them ---------------------------------------
   perform pg_temp.expect_error('member saves defaults',

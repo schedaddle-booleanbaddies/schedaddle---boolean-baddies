@@ -3,12 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { announcementProblem } from "@/lib/announcements/announcements";
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { getMembershipFor } from "@/lib/auth/current-user";
 import { getSignedInName } from "@/lib/auth/display-user";
 import { getSupabase } from "@/lib/supabase/client";
 
 /**
- * PB-17 AC 1: post an announcement to the signed-in member's team.
+ * PB-17 AC 1: post an announcement to the team the dialog was opened for.
+ *
+ * The page binds that team, so switching team in another tab in between
+ * can't send the post to a different team than the dialog named (the same
+ * way PB-18's changeRole works). The member is looked up for that team here.
  *
  * Server actions can be called with a plain POST, so the draft is checked
  * again here (AC 4), and post_team_announcement (migrations 014 and 015)
@@ -33,6 +37,7 @@ function field(formData: FormData, name: string): string {
 }
 
 export async function postAnnouncement(
+  teamId: string,
   _previous: PostAnnouncementResult,
   formData: FormData,
 ): Promise<PostAnnouncementResult> {
@@ -47,10 +52,11 @@ export async function postAnnouncement(
   const problem = announcementProblem(title, body, second);
   if (problem) return { ok: false, message: problem };
 
-  const [user, authorName] = await Promise.all([getCurrentUser(), getSignedInName()]);
+  const [me, authorName] = await Promise.all([getMembershipFor(teamId), getSignedInName()]);
+  if (!me) return { ok: false, message: "You're not on this team any more. Refresh the page." };
   const { error } = await getSupabase().rpc("post_team_announcement", {
-    p_member_id: user.memberId,
-    p_member_token: user.memberToken,
+    p_member_id: me.memberId,
+    p_member_token: me.memberToken,
     p_title: title.trim() || null,
     p_body: body.trim(),
     // The post shows whoever is signed in; nobody signed in → the member's name.
