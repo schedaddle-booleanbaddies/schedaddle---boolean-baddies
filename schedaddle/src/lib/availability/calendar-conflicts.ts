@@ -16,12 +16,17 @@ export type CalendarConflicts = {
  * Null when no calendar is connected (AC 3: availability works without one)
  * or the calendar can't be read, so the page never breaks over it.
  */
-export async function loadCalendarConflicts(from: Date, to: Date): Promise<CalendarConflicts | null> {
+export async function loadCalendarConflicts(
+  from: Date,
+  to: Date,
+  timeZone: string,
+): Promise<CalendarConflicts | null> {
   const access = await getCalendarAccess();
   if (!access) return null;
 
   try {
-    const busy = await fetchBusyRanges(access, from, to);
+    // The zone places Outlook all-day events on the right day.
+    const busy = await fetchBusyRanges(access, from, to, timeZone);
     return { provider: access.provider, busy: busy.map(toStrings) };
   } catch (error) {
     console.error("Couldn't read calendar for conflict warnings:", error);

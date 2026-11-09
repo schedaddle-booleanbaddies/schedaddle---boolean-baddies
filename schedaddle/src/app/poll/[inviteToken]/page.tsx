@@ -43,7 +43,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
   const afterLastDay = DateTime.fromISO(poll.endDate, { zone: poll.timeZone }).plus({ days: 1 }).startOf("day");
   const conflicts = poll.isClosed
     ? null
-    : await loadCalendarConflicts(firstDay.toJSDate(), afterLastDay.toJSDate());
+    : await loadCalendarConflicts(firstDay.toJSDate(), afterLastDay.toJSDate(), poll.timeZone);
 
   return (
     <LinkShell breadcrumb={`${poll.teamName} / Availability / Add Availability`} who={invitee.displayName}>
