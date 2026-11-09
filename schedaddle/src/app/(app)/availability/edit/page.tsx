@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Add Availability" };
  */
 async function weeklyConflicts(timeZone: string): Promise<CalendarConflicts | null> {
   const monday = weekStartFor(undefined, timeZone);
-  const conflicts = await loadCalendarConflicts(monday.toJSDate(), monday.plus({ weeks: 1 }).toJSDate());
+  const conflicts = await loadCalendarConflicts(monday.toJSDate(), monday.plus({ weeks: 1 }).toJSDate(), timeZone);
   if (!conflicts) return null;
 
   const busy = toReferenceWeek(busyFromStrings(conflicts.busy), monday, timeZone);
