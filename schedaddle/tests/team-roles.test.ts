@@ -94,15 +94,15 @@ describe("compareMembers (PB-18 AC 2)", () => {
   });
 });
 
-describe("memberSubtitle (PB-18 AC 2)", () => {
+describe("memberSubtitle (PB-18 AC 1: the role is on a badge, not here)", () => {
   it("shows the title, and You for the current user", () => {
-    expect(memberSubtitle({ title: "Shift Lead", role: "member", isMe: true })).toBe("Shift Lead · You");
-    expect(memberSubtitle({ title: "Shift Lead", role: "member", isMe: false })).toBe("Shift Lead");
+    expect(memberSubtitle({ title: "Shift Lead", isMe: true })).toBe("Shift Lead · You");
+    expect(memberSubtitle({ title: "Shift Lead", isMe: false })).toBe("Shift Lead");
   });
 
-  it("falls back to the role when there's no title", () => {
-    expect(memberSubtitle({ title: null, role: "manager", isMe: true })).toBe("Manager · You");
-    expect(memberSubtitle({ title: "  ", role: "admin", isMe: false })).toBe("Admin");
+  it("is just You, or empty, when there's no title", () => {
+    expect(memberSubtitle({ title: null, isMe: true })).toBe("You");
+    expect(memberSubtitle({ title: "  ", isMe: false })).toBe("");
   });
 });
 
