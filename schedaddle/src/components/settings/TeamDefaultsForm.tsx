@@ -45,12 +45,15 @@ export default function TeamDefaultsForm({
   initial,
   zones,
   canEdit,
+  readOnlyNote,
   action,
 }: {
   teamName: string;
   initial: TeamDefaults;
   zones: { value: string; label: string }[];
   canEdit: boolean;
+  /** Why the form is read-only, when it isn't about the member's role. */
+  readOnlyNote?: string;
   action: Action;
 }) {
   const [values, setValues] = useState(initial);
@@ -129,7 +132,7 @@ export default function TeamDefaultsForm({
 
       <p aria-live="polite" className="min-h-[16px] text-[13px]">
         {!canEdit ? (
-          <span className="text-[#676e7c]">Only an admin or manager of {teamName} can change these.</span>
+          <span className="text-[#676e7c]">{readOnlyNote ?? `Only an admin or manager of ${teamName} can change these.`}</span>
         ) : saving ? (
           <span className="text-[#676e7c]">Saving...</span>
         ) : result ? (

@@ -1,16 +1,21 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { getMembershipFor, getMemberships } from "@/lib/auth/current-user";
 import { getSupabase } from "@/lib/supabase/client";
 import { isWeekStart, teamDefaultsProblem, type WeekStart } from "@/lib/teams/team-defaults";
 
 /**
- * PB-24: save the current team's defaults (AC 1, AC 3).
+ * PB-24: save a team's defaults (AC 1, AC 3).
+ *
+ * Settings binds the team it showed, so switching team in another tab in
+ * between can't send these values to a different team (AC 4), the same way
+ * PB-18's changeRole works. The member is looked up for that team here.
  *
  * Server actions can be called with a plain POST, so this checks the values
- * again, and save_team_defaults (migration 021) checks them once more along
- * with the member token and that they're an admin or manager.
+ * again, and save_team_defaults (migrations 021 and 023) checks them once
+ * more along with the member token, that they're an admin or manager, and
+ * that they signed in (the shared demo teams can't be changed).
  */
 
 export type SaveDefaultsResult = { ok: boolean; message: string } | null;
@@ -29,6 +34,7 @@ function field(formData: FormData, name: string): string {
 }
 
 export async function saveTeamDefaults(
+  teamId: string,
   _previous: SaveDefaultsResult,
   formData: FormData,
 ): Promise<SaveDefaultsResult> {
@@ -42,10 +48,14 @@ export async function saveTeamDefaults(
   const problem = teamDefaultsProblem(defaults);
   if (problem) return { ok: false, message: problem };
 
-  const user = await getCurrentUser();
+  const [{ isDemo }, me] = await Promise.all([getMemberships(), getMembershipFor(teamId)]);
+  // The demo teams are shared by everyone who isn't on a team.
+  if (isDemo) return { ok: false, message: "Sign in to change team defaults." };
+  if (!me) return { ok: false, message: "You're not on this team any more. Refresh the page." };
+
   const { error } = await getSupabase().rpc("save_team_defaults", {
-    p_member_id: user.memberId,
-    p_member_token: user.memberToken,
+    p_member_id: me.memberId,
+    p_member_token: me.memberToken,
     p_time_zone: defaults.timeZone,
     p_week_start: defaults.weekStart,
     p_default_shift_minutes: defaults.defaultShiftMinutes,
@@ -58,5 +68,5 @@ export async function saveTeamDefaults(
   }
 
   refresh();
-  return { ok: true, message: `Saved. New polls and schedules in ${user.teamName} use these.` };
+  return { ok: true, message: `Saved. New polls and schedules in ${me.teamName} use these.` };
 }
