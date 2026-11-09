@@ -11,6 +11,7 @@ import {
   hoursLabel,
   moveCell,
   rangesFromCells,
+  finestSlotFor,
   shortTimeLabel,
   timeLostBySlotChange,
 } from "../src/lib/scheduling/event-grid";
@@ -222,5 +223,43 @@ describe("timeLostBySlotChange (PB-12 AC 3: no silent removal)", () => {
     const hourCells = cellsFromRanges(at(60), rangesFromCells(quarter, wholeHour));
     expect(timeLostBySlotChange(at(60), hourCells, at(15))).toEqual([]);
     expect(timeLostBySlotChange(at(60), hourCells, at(30))).toEqual([]);
+  });
+});
+
+describe("finestSlotFor (PB-12 AC 3: reopened answers show every saved time)", () => {
+  const range = (start: string, end: string): TimeRange => ({
+    start: DateTime.fromISO(start, { zone }).toJSDate(),
+    end: DateTime.fromISO(end, { zone }).toJSDate(),
+  });
+
+  it("keeps the poll's size when every time fits it", () => {
+    expect(finestSlotFor([range("2026-04-20T09:00", "2026-04-20T11:00")], zone, 60)).toBe(60);
+    expect(finestSlotFor([], zone, 60)).toBe(60);
+  });
+
+  it("opens finer when a saved time needs it", () => {
+    // A 1-hour poll answered at 2:15–2:45 PM.
+    expect(finestSlotFor([range("2026-04-20T14:15", "2026-04-20T14:45")], zone, 60)).toBe(15);
+    expect(finestSlotFor([range("2026-04-20T09:30", "2026-04-20T11:00")], zone, 60)).toBe(30);
+  });
+
+  it("never opens coarser than the poll", () => {
+    expect(finestSlotFor([range("2026-04-20T09:00", "2026-04-20T11:00")], zone, 15)).toBe(15);
+  });
+
+  it("reads times in the poll's zone, not UTC", () => {
+    // 09:30 in Kolkata (UTC+5:30) is 04:00 UTC: on the hour in UTC, but not locally.
+    const kolkata = { start: DateTime.fromISO("2026-04-20T09:30", { zone: "Asia/Kolkata" }).toJSDate(), end: DateTime.fromISO("2026-04-20T10:30", { zone: "Asia/Kolkata" }).toJSDate() };
+    expect(finestSlotFor([kolkata], "Asia/Kolkata", 60)).toBe(30);
+  });
+
+  it("opened at that size, the grid shows the saved time exactly", () => {
+    const answer = [range("2026-04-20T14:15", "2026-04-20T14:45")];
+    const size = finestSlotFor(answer, zone, 60);
+    const grid = buildGrid({ ...event, slotMinutes: size });
+    const shown = rangesFromCells(grid, cellsFromRanges(grid, answer));
+    expect(shown.map((r) => [r.start.toISOString(), r.end.toISOString()])).toEqual(
+      answer.map((r) => [r.start.toISOString(), r.end.toISOString()]),
+    );
   });
 });
