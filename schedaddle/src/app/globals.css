@@ -42,5 +42,6 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Inter, the Figma's typeface, loaded by app/layout.tsx under this variable. */
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }

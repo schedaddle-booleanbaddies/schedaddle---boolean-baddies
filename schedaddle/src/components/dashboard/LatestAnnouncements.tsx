@@ -12,7 +12,7 @@ export default async function LatestAnnouncements() {
   const now = DateTime.now();
 
   return (
-    <section className="flex min-h-[316px] flex-col rounded-2xl bg-surface-card p-6">
+    <section className="flex h-full min-h-[316px] flex-col rounded-2xl border border-[#e5e7eb] bg-surface-card p-6">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-xl font-semibold text-ink">Latest announcements</h2>
         <Link href="/announcements" className="shrink-0 text-sm font-medium whitespace-nowrap text-brand-strong">

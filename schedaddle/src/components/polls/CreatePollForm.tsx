@@ -227,7 +227,7 @@ export default function CreatePollForm({
           {noTeammates ? (
             // PB-21 AC 1 (Figma "Create Poll - No Teammates"): say why a poll can't
             // go out yet, and route to the step that fixes it (AC 2).
-            <div className="flex flex-col items-center gap-[10px] rounded-[12px] border border-dashed border-[#c9d8ce] px-[24px] py-[32px] text-center">
+            <div className="flex flex-col items-center gap-[10px] rounded-[12px] border-[1.5px] border-dashed border-[#b9d3c3] bg-white px-[24px] py-[32px] text-center">
               <span className="flex size-[48px] items-center justify-center rounded-full bg-[#e7f1eb]">
                 <Image src="/figma/glyph-teams.svg" alt="" width={22} height={22} />
               </span>
