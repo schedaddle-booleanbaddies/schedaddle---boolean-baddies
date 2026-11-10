@@ -19,7 +19,7 @@ import type { TimeRange } from "../src/lib/scheduling/shift-conflicts";
 
 const zone = "America/Los_Angeles";
 
-/** Mon 20 to Fri 24 April 2026, 8 AM to 6 PM Pacific: the Figma event, in hour slots. */
+/** Mon, April 20 to Fri, April 24, 2026, 8 AM to 6 PM Pacific: the Figma event, in hour slots. */
 const event = {
   startDate: "2026-04-20",
   endDate: "2026-04-24",
@@ -60,7 +60,7 @@ describe("buildGrid", () => {
 
   it("keeps hours in the event's zone across a daylight saving change", () => {
     const march = buildGrid({ ...event, startDate: "2026-03-07", endDate: "2026-03-09" });
-    // Clocks go forward on Sun 8 March, between these two cells.
+    // Clocks go forward on Sun, March 8, between these two cells.
     const [sat, mon] = rangesFromCells(march, new Set([cellKey(0, 0), cellKey(2, 0)]));
     expect(DateTime.fromJSDate(sat.start, { zone }).hour).toBe(8);
     expect(DateTime.fromJSDate(mon.start, { zone }).hour).toBe(8);

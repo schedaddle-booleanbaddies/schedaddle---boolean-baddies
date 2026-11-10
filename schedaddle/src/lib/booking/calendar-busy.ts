@@ -84,7 +84,7 @@ async function outlookBusy(accessToken: string, from: Date, to: Date, timeZone: 
     if (!response.ok) throw new Error(`Microsoft Graph ${response.status}: ${await response.text()}`);
     const json = (await response.json()) as { value?: GraphEvent[]; "@odata.nextLink"?: string };
     for (const event of json.value ?? []) {
-      // "free" events (and cancelled ones) don't make the host busy.
+      // "free" events (and canceled ones) don't make the host busy.
       if (event.isCancelled || event.showAs === "free") continue;
       busy.push(
         event.isAllDay

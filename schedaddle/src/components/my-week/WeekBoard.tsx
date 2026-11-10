@@ -20,7 +20,7 @@ export default function WeekBoard({
 
   return (
     <div className="w-full overflow-x-auto rounded-[12px] bg-[#f4f8f5] shadow-[0px_1px_3px_1px_rgba(20,32,26,0.04),0px_1px_2px_0px_rgba(20,32,26,0.06)]">
-      <ol aria-label={`Week of ${weekStart.toFormat("d MMMM")}`} className="flex items-start gap-[10px] p-[18px]">
+      <ol aria-label={`Week of ${weekStart.toFormat("MMMM d")}`} className="flex items-start gap-[10px] p-[18px]">
         {weekDays(weekStart).map((day) => (
           <DayColumn
             key={day.toISODate()}

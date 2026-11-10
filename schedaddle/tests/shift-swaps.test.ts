@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Shift } from "../src/lib/scheduling/schedule-week";
 import { checkSwap, whyNotSwappable } from "../src/lib/scheduling/shift-swaps";
 
-/** Monday 13 April 2026, UTC. */
+/** Monday, April 13, 2026, UTC. */
 const at = (day: number, hour: number) => new Date(Date.UTC(2026, 3, 13 + day, hour));
 const BEFORE = at(-7, 0);
 

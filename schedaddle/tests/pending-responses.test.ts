@@ -45,7 +45,7 @@ const data: PendingData = {
   waitingOnOthers: [
     {
       eventId: "e2",
-      title: "Week of 2 November, Scrum 1",
+      title: "Week of November 2, Scrum 1",
       sentAt: ago(3 * DAY),
       organizerToken: "org-2",
       memberId: "m1",
@@ -53,7 +53,7 @@ const data: PendingData = {
     },
     {
       eventId: "e2",
-      title: "Week of 2 November, Scrum 1",
+      title: "Week of November 2, Scrum 1",
       sentAt: ago(3 * DAY),
       organizerToken: "org-2",
       memberId: "m2",

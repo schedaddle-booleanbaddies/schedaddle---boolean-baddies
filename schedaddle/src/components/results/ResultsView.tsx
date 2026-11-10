@@ -47,13 +47,13 @@ function initials(name: string): string {
     .join("");
 }
 
-/** "Mon 20 Apr · 09:00–12:00, 13:00–15:00", one line per day, in the event's zone. */
+/** "Mon, Apr 20 · 09:00–12:00, 13:00–15:00", one line per day, in the event's zone. */
 function describeTimes(ranges: ResultsPerson["ranges"], timeZone: string): string[] {
   const days = new Map<string, string[]>();
   for (const range of [...ranges].sort((a, b) => a.start.localeCompare(b.start))) {
     const start = DateTime.fromISO(range.start, { zone: timeZone });
     const end = DateTime.fromISO(range.end, { zone: timeZone });
-    const day = start.toFormat("ccc d LLL");
+    const day = start.toFormat("ccc, LLL d");
     days.set(day, [...(days.get(day) ?? []), `${start.toFormat("HH:mm")}–${end.toFormat("HH:mm")}`]);
   }
   return [...days].map(([day, times]) => `${day} · ${times.join(", ")}`);

@@ -13,7 +13,7 @@ import {
 } from "../src/lib/announcements/announcements";
 
 const zone = "America/Los_Angeles";
-/** Tue 21 Oct 2026, 3 PM Pacific. */
+/** Tue, Oct 21, 2026, 3 PM Pacific. */
 const now = DateTime.fromISO("2026-10-21T15:00:00", { zone });
 
 function post(id: string, createdAt: string): Announcement {
@@ -93,13 +93,13 @@ describe("postedLabel", () => {
   });
 
   it("falls back to a date after a week", () => {
-    expect(at("2026-10-01T09:00:00")).toBe("1 Oct");
-    expect(at("2025-12-30T09:00:00")).toBe("30 Dec 2025");
+    expect(at("2026-10-01T09:00:00")).toBe("Oct 1");
+    expect(at("2025-12-30T09:00:00")).toBe("Dec 30, 2025");
   });
 });
 
 describe("initialOf", () => {
-  it("is the first letter, capitalised", () => {
+  it("is the first letter, capitalized", () => {
     expect(initialOf(" maya ")).toBe("M");
     expect(initialOf("")).toBe("?");
   });

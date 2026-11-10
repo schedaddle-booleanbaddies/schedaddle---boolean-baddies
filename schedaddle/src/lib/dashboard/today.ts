@@ -12,9 +12,9 @@ export function greetingFor(now: DateTime): string {
   return "Good Evening";
 }
 
-/** "Sunday, 8 November". */
+/** "Sunday, November 8". */
 export function todayLabel(now: DateTime): string {
-  return now.toFormat("cccc, d MMMM");
+  return now.toFormat("cccc, MMMM d");
 }
 
 /**

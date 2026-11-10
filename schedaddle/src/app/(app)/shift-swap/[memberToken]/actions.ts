@@ -118,7 +118,7 @@ export async function cancelSwap(
   if (error) return failure(error);
 
   refresh();
-  return { ok: true, message: "Cancelled." };
+  return { ok: true, message: "Canceled." };
 }
 
 const NOT_ON_TEAM: SwapActionResult = {

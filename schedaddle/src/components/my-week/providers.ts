@@ -1,6 +1,6 @@
 import type { CalendarProvider } from "@/lib/calendar/calendar-access";
 
-/** How each connected calendar is labelled on My Week. Google icons are from Figma 463:7 / 463:32. */
+/** How each connected calendar is labeled on My Week. Google icons are from Figma 463:7 / 463:32. */
 export const CALENDAR_LABELS: Record<CalendarProvider, { name: string; badgeIcon: string; eventIcon: string }> = {
   google: {
     name: "Google Calendar",

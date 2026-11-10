@@ -149,7 +149,7 @@ describe("team labels (PB-18 AC 2)", () => {
 
   it("says when the team was created, in its time zone", () => {
     expect(teamCreatedLabel("2026-04-02T18:00:00Z", zone, now)).toBe("created Apr 2");
-    // 2 AM UTC on 3 Apr is still 2 Apr in Los Angeles.
+    // 2 AM UTC on Apr 3 is still Apr 2 in Los Angeles.
     expect(teamCreatedLabel("2026-04-03T02:00:00Z", zone, now)).toBe("created Apr 2");
   });
 

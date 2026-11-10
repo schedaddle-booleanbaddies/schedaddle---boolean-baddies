@@ -16,7 +16,7 @@ const CALENDAR_BUTTON =
 /**
  * Booking confirmed (Figma 508:8). PB-09 AC 3. Email isn't set up, so instead
  * of an emailed invite the guest adds the booking to their own calendar here.
- * Times are in the host's zone, labelled, as the Figma shows them.
+ * Times are in the host's zone, labeled, as the Figma shows them.
  */
 export default async function BookingConfirmedPage({
   params,
@@ -53,7 +53,7 @@ export default async function BookingConfirmedPage({
               <div className="flex flex-col gap-px font-medium">
                 <dt className="text-[11px] text-[#676e7c]">When</dt>
                 <dd className="text-[14px] text-[#1a1d29]">
-                  {start.toFormat("cccc d MMMM")} · {start.toFormat("HH:mm")} – {end.toFormat("HH:mm")}
+                  {start.toFormat("cccc, MMMM d")} · {start.toFormat("HH:mm")} – {end.toFormat("HH:mm")}
                 </dd>
               </div>
             </div>

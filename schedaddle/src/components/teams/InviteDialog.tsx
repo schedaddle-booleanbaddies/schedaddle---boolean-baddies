@@ -12,7 +12,7 @@ type Action = (previous: RegenerateInviteResult, formData: FormData) => Promise<
 
 /** The team's code and when it expires, or why it isn't shown. */
 export type InviteShown =
-  | { ok: true; code: string; /** e.g. "Expires 20 April · 7 days from now" */ expiry: string }
+  | { ok: true; code: string; /** e.g. "Expires April 20 · 7 days from now" */ expiry: string }
   | { ok: false; reason: "not-allowed" | "demo" | "error" };
 
 const SECONDARY =

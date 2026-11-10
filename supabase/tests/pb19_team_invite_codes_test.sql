@@ -433,8 +433,8 @@ begin
   perform pg_temp.expect_error('a replaced code in lower case',
     pg_temp.join_sql(new_key, lower(old_code_a), 'New'), 'That code has been replaced');
 
-  -- Team B's code expires at 03:00 UTC on 14 April, which is
-  -- still 13 April in the team's time zone.
+  -- Team B's code expires at 03:00 UTC on April 14, which is
+  -- still April 13 in the team's time zone.
   update public.team_invite_codes
   set created_at = '2026-04-07 03:00+00', expires_at = '2026-04-14 03:00+00'
   where code = code_b;

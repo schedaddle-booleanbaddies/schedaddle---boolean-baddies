@@ -40,12 +40,12 @@ export function spokenCode(code: string): string {
 }
 
 /**
- * "Expires 20 April · 7 days from now", or "· tomorrow" or "· today" near
+ * "Expires April 20 · 7 days from now", or "· tomorrow" or "· today" near
  * the end, counting days in the team's time zone (AC 1).
  */
 export function expiryLabel(expiresAt: string, zone: string, now: DateTime = DateTime.now()): string {
-  const expires = DateTime.fromISO(expiresAt).setZone(zone).setLocale("en-GB");
-  const date = expires.toFormat("d MMMM");
+  const expires = DateTime.fromISO(expiresAt).setZone(zone).setLocale("en-US");
+  const date = expires.toFormat("MMMM d");
   if (expires.toMillis() <= now.toMillis()) return `Expired ${date}`;
 
   // Rounded, as a day across a clock change isn't 24 hours.
