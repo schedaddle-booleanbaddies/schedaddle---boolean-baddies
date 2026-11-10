@@ -17,7 +17,7 @@ const zone = "America/Los_Angeles";
 const now = DateTime.fromISO("2026-10-21T15:00:00", { zone });
 
 function post(id: string, createdAt: string): Announcement {
-  return { id, title: null, body: "Hi", second: null, authorName: "Riley Chen", authorRole: "member", createdAt };
+  return { id, title: null, body: "Hi", second: null, authorName: "Riley Chen", authorRole: "member", createdAt, editedAt: null, mine: false };
 }
 
 describe("announcementProblem (PB-17 AC 4)", () => {

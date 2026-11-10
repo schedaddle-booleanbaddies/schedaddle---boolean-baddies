@@ -41,6 +41,10 @@ export type Announcement = {
   authorName: string;
   authorRole: TeamRole | null;
   createdAt: string;
+  /** When the text last changed (migration 028), or null. */
+  editedAt: string | null;
+  /** Posted by the reader, so they can edit or delete it. */
+  mine: boolean;
 };
 
 /**
