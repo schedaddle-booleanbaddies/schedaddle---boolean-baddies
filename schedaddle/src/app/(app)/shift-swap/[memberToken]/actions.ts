@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { getMembershipFor } from "@/lib/auth/current-user";
 import { getSupabase } from "@/lib/supabase/client";
 import { looksLikeId } from "@/lib/scheduling/schedule-data";
+import { americanMessage } from "@/lib/text/american";
 
 /**
  * PB-06 actions for a team member. Like the PB-05 actions, these trust
@@ -44,7 +45,7 @@ function failure(error: { message: string }): SwapActionResult {
   if (error.message.includes("Member not found")) return BAD_LINK;
   const known = KNOWN_ERRORS.find((text) => error.message.includes(text));
   if (!known) console.error("Swap update failed:", error);
-  return { ok: false, message: known ? `${error.message}.` : "That didn't save. Try again." };
+  return { ok: false, message: known ? `${americanMessage(error.message)}.` : "That didn't save. Try again." };
 }
 
 function field(formData: FormData, name: string): string {
