@@ -5,7 +5,7 @@ import { DateTime } from "luxon";
 import { notFound } from "next/navigation";
 import EventShell from "@/components/event/EventShell";
 import { bookingPath, loadBookingConfirmation } from "@/lib/booking/booking-data";
-import { googleCalendarUrl, outlookCalendarUrl } from "@/lib/booking/calendar-links";
+import { googleCalendarUrl, outlookCalendarUrl } from "@/lib/calendar/calendar-links";
 import { zoneName } from "@/lib/booking/zone-label";
 
 export const metadata: Metadata = { title: "You're booked" };

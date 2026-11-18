@@ -49,6 +49,7 @@ export default async function InviteResultsPage({ params }: InviteResultsPagePro
       </div>
 
       <ResultsView
+        eventTitle={poll.title}
         event={{
           startDate: poll.startDate,
           endDate: poll.endDate,
