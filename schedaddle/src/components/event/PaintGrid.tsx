@@ -30,8 +30,8 @@ type PaintGridProps = {
   /** How a cell's day is read out. Saved weekly hours have no real date, so they pass "cccc". */
   dayNameFormat?: string;
   /**
-   * PB-08: cells that overlap a busy time in the user's calendar. Drawn grey
-   * (green with grey stripes once marked) but still free to mark.
+   * PB-08: cells that overlap a busy time in the user's calendar. Drawn gray
+   * (green with gray stripes once marked) but still free to mark.
    */
   busyCells?: Set<string>;
 };
@@ -77,7 +77,7 @@ export default function PaintGrid({
   onCommit,
   mode = "auto",
   size = "event",
-  dayNameFormat = "cccc d LLLL",
+  dayNameFormat = "cccc, LLLL d",
   busyCells = NO_CELLS,
 }: PaintGridProps) {
   const drag = useRef<Drag | null>(null);

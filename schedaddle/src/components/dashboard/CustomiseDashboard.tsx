@@ -27,7 +27,7 @@ function Grip() {
 }
 
 /**
- * Customise button + "Customise your dashboard" dialog (Figma "Customise
+ * Customize button + "Customize your dashboard" dialog (Figma "Customise
  * Dashboard"). PB-14.
  *
  * Changes are a draft until Save Layout (AC 1, AC 2); Cancel or Escape throws
@@ -109,7 +109,7 @@ export default function CustomiseDashboard({
         className="flex shrink-0 items-center justify-center gap-[8px] rounded-[8px] border border-line bg-white px-[16px] py-[11px] hover:bg-surface-subtle"
       >
         <Image src="/figma/icon-customise.svg" alt="" width={16} height={16} className="size-[16px]" />
-        <span className="text-[14px] font-medium text-ink">Customise</span>
+        <span className="text-[14px] font-medium text-ink">Customize</span>
       </button>
 
       {open && (
@@ -122,7 +122,7 @@ export default function CustomiseDashboard({
         >
           <div className="flex flex-col gap-[6px]">
             <h2 id="customise-title" className="text-[22px] font-bold text-ink">
-              Customise your dashboard
+              Customize your dashboard
             </h2>
             <p id="customise-description" className="text-[14px] text-ink-muted">
               Turn cards on or off, and drag to reorder. A manager and a shift worker want different things here.

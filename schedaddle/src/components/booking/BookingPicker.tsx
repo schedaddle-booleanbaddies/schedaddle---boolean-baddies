@@ -142,7 +142,7 @@ export default function BookingPicker({
                     role="gridcell"
                     disabled={!bookable}
                     aria-selected={selected}
-                    aria-label={`${date.toFormat("cccc d MMMM")}${bookable ? "" : ", no times"}`}
+                    aria-label={`${date.toFormat("cccc, MMMM d")}${bookable ? "" : ", no times"}`}
                     onClick={() => {
                       setPickedDay(iso);
                       setPickedSlot(null);
@@ -190,7 +190,7 @@ export default function BookingPicker({
           <input type="hidden" name="startsAt" value={slot ?? ""} />
 
           <h2 className="text-[16px] font-semibold text-[#1a1d29]">
-            {DateTime.fromISO(day, { zone }).toFormat("cccc d MMMM")}
+            {DateTime.fromISO(day, { zone }).toFormat("cccc, MMMM d")}
           </h2>
           <p className="text-[12px] text-[#676e7c]">Times shown in your timezone</p>
 

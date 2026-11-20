@@ -7,7 +7,7 @@ type Action = { label: string; href: string } | { label: string; onClick: () => 
 type SuccessModalProps = {
   title: string;
   body: string;
-  /** The grey recap line, e.g. "Week of 20 April · Mon 20 to Sun 26". */
+  /** The gray recap line, e.g. "Week of April 20 · Mon 20 to Sun 26". */
   recap: string;
   secondary: Action;
   primary: Action;

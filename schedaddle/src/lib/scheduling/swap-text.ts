@@ -48,6 +48,6 @@ export function statusText(status: SwapStatus, teammateName: string, managerName
     case "declined":
       return "Declined";
     case "cancelled":
-      return "Cancelled";
+      return "Canceled";
   }
 }

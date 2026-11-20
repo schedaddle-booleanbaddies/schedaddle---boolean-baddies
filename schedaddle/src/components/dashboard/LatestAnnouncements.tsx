@@ -5,7 +5,7 @@ import { loadTeamAnnouncements } from "@/lib/announcements/announcements-data";
 
 /**
  * "Latest announcements" Dashboard card: the team's two newest posts (PB-17).
- * Off until the member turns it on in Customise (PB-14).
+ * Off until the member turns it on in Customize (PB-14).
  */
 export default async function LatestAnnouncements() {
   const data = await loadTeamAnnouncements(2);

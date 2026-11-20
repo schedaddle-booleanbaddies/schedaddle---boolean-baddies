@@ -4,7 +4,7 @@ import { bookableSlots, isValidSlug, slugify, type BookingRules } from "../src/l
 import type { WeeklyWindow } from "../src/lib/availability/weekly";
 
 const ZONE = "America/Los_Angeles";
-// Monday 20 April 2026, 08:00 in Los Angeles.
+// Monday, April 20, 2026, 08:00 in Los Angeles.
 const NOW = DateTime.fromISO("2026-04-20T08:00", { zone: ZONE }).toJSDate();
 const RULES: BookingRules = { durationMinutes: 30, bufferMinutes: 10, maxPerDay: null, horizonDays: 7 };
 

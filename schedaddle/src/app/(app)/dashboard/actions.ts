@@ -9,7 +9,7 @@ import { getSupabase } from "@/lib/supabase/client";
  * PB-14: save the signed-in member's Dashboard layout.
  *
  * Server actions can be called with a plain POST, so the layout is
- * normalised here and save_my_dashboard_layout (migration 013) checks the
+ * normalized here and save_my_dashboard_layout (migration 013) checks the
  * member token and the shape again. The default layout is stored as null, so
  * a member who resets picks up cards added later with their default settings.
  */

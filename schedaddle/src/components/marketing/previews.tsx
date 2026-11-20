@@ -19,13 +19,13 @@ const pillGhost =
 const pillBrand =
   "shrink-0 rounded-[999px] border border-[#2f7d4f] bg-[#2f7d4f] px-[16px] py-[8px] text-[13px] leading-[18px] font-medium text-white";
 
-/** node 680:2 — 384 wide, p-18, its own 8-row dataset totalling 18 hours. */
+/** node 680:2 — 384 wide, p-18, its own 8-row dataset totaling 18 hours. */
 export function PollPreview() {
   return (
     <div aria-hidden className={`${card} flex w-[384px] flex-col items-start gap-[12px] p-[18px]`}>
       <div className="flex w-full flex-col gap-[2px]">
         <p className="text-[13px] leading-[18px] font-semibold text-[#1a1d29]">
-          Scrum 1 standup · Week of 20 April
+          Scrum 1 standup · Week of April 20
         </p>
         <p className="text-[11px] leading-[15px] text-[#676e7c]">
           Drag across the times you are free
@@ -74,7 +74,7 @@ export function RotaPreview() {
   return (
     <div aria-hidden className={`${card} flex flex-col items-start gap-[10px] p-[20px]`}>
       <p className="text-[13px] leading-[18px] font-medium text-[#676e7c]">
-        Week of 20 April · Front of house
+        Week of April 20 · Front of house
       </p>
       <div className="flex items-center gap-[6px]">
         <div className="h-[16px] w-[64px] shrink-0" />
@@ -264,7 +264,7 @@ export function CalendarPreview() {
             Front of house · Morning shift
           </span>
           <span className="text-[13px] leading-[18px] text-[#676e7c]">
-            Thu 23 Apr · 9:00 – 13:00
+            Thu, Apr 23 · 9:00 – 13:00
           </span>
         </div>
       </div>

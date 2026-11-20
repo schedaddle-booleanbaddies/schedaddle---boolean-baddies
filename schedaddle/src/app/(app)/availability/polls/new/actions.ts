@@ -126,11 +126,11 @@ export async function createPoll(_previous: CreatePollResult, formData: FormData
     organizerToken: created.organizer_token,
     teamName: myTeam.team.name,
     asked: new Set(invitees).size,
-    // "Week of 20 April · Mon 20 to Sun 26" (Figma 578:11).
-    weekLabel: `Week of ${weekStart.toFormat("d MMMM")} · ${weekStart.toFormat("ccc d")} to ${weekStart
+    // "Week of April 20 · Mon 20 to Sun 26" (Figma 578:11 has "Week of 20 April").
+    weekLabel: `Week of ${weekStart.toFormat("MMMM d")} · ${weekStart.toFormat("ccc d")} to ${weekStart
       .plus({ days: 6 })
       .toFormat("ccc d")}`,
-    closesLabel: closesAt.toFormat("cccc d MMMM 'at' HH:mm"),
+    closesLabel: closesAt.toFormat("cccc, MMMM d 'at' HH:mm"),
     links,
   };
 }

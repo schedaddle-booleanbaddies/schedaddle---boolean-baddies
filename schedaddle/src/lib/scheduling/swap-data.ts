@@ -116,7 +116,7 @@ export async function loadMemberSwapWeek(
   };
 }
 
-/** Open swaps and ones decided in the last fortnight, for the manager. */
+/** Open swaps and ones decided in the last two weeks, for the manager. */
 export async function loadTeamSwaps(teamId: string, managerToken: string): Promise<Swap[]> {
   const { data, error } = await getSupabase().rpc("get_team_swaps", {
     p_team_id: teamId,

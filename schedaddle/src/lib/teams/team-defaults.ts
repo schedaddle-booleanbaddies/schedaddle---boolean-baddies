@@ -90,7 +90,7 @@ export function timeZoneLabel(zone: string): string {
 }
 
 /**
- * Zones for the Time Zone select, labelled and sorted. Always includes
+ * Zones for the Time Zone select, labeled and sorted. Always includes
  * `current`, so a team's saved zone shows even if the runtime doesn't list it.
  */
 export function timeZoneOptions(current: string): { value: string; label: string }[] {
