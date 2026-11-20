@@ -35,6 +35,7 @@ export default async function LatestAnnouncements() {
             <li key={a.id}>
               <p className="text-sm font-medium text-ink">
                 {a.authorName} · {postedLabel(a.createdAt, now, data.team.timeZone)}
+                {a.editedAt && " (edited)"}
               </p>
               <p className="mt-1 line-clamp-2 text-sm break-words text-ink-muted">{a.title ?? a.body}</p>
             </li>

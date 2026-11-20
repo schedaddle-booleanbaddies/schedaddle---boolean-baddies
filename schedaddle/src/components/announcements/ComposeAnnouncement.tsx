@@ -6,7 +6,14 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import type { PostAnnouncementResult } from "@/app/(app)/announcements/actions";
 import Dialog from "@/components/app/Dialog";
 import Switch from "@/components/app/Switch";
-import { announcementProblem, BODY_MAX, LANGUAGES, languageName, TITLE_MAX } from "@/lib/announcements/announcements";
+import {
+  announcementProblem,
+  BODY_MAX,
+  LANGUAGES,
+  languageName,
+  TITLE_MAX,
+  type Announcement,
+} from "@/lib/announcements/announcements";
 
 type Action = (previous: PostAnnouncementResult, formData: FormData) => Promise<PostAnnouncementResult>;
 
@@ -16,6 +23,7 @@ const CONTROL =
 
 /**
  * New Announcement dialog (Figma "Compose Announcement"). PB-17 AC 1 and AC 4.
+ * With `editing`, the same dialog changes the member's own post instead.
  *
  * A blank message is stopped here with an explanation, and again by the post
  * action and the database, so nothing is ever created from it.
@@ -24,13 +32,22 @@ const CONTROL =
  * translation service, so it isn't built yet. Pin to top is left out because
  * it would break AC 2's newest-first order.
  */
-export default function ComposeAnnouncement({ teamName, action }: { teamName: string; action: Action }) {
+export default function ComposeAnnouncement({
+  teamName,
+  action,
+  editing,
+}: {
+  teamName: string;
+  action: Action;
+  /** The post being edited; omitted for a new one. */
+  editing?: Announcement;
+}) {
   const router = useRouter();
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [secondOn, setSecondOn] = useState(false);
-  const [language, setLanguage] = useState<string>(LANGUAGES[0].code);
-  const [secondBody, setSecondBody] = useState("");
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [body, setBody] = useState(editing?.body ?? "");
+  const [secondOn, setSecondOn] = useState(Boolean(editing?.second));
+  const [language, setLanguage] = useState<string>(editing?.second?.language ?? LANGUAGES[0].code);
+  const [secondBody, setSecondBody] = useState(editing?.second?.body ?? "");
   const [shownProblem, setShownProblem] = useState<string | null>(null);
   const [result, submit, posting] = useActionState(action, null);
   const titleInput = useRef<HTMLInputElement>(null);
@@ -56,7 +73,7 @@ export default function ComposeAnnouncement({ teamName, action }: { teamName: st
       onClose={close}
       closeDisabled={posting}
       // The page changes on close, so the button that opened this is replaced.
-      returnFocusTo="[data-compose-opener]"
+      returnFocusTo={editing ? `[data-edit-opener="${editing.id}"]` : "[data-compose-opener]"}
       className="shadow-[0px_8px_24px_0px_rgba(20,32,26,0.16)]"
     >
       <form
@@ -77,9 +94,13 @@ export default function ComposeAnnouncement({ teamName, action }: { teamName: st
       >
         <div className="flex flex-col gap-[6px]">
           <h2 id="compose-title" className="text-[30px] leading-[38px] font-bold text-ink sm:text-[36px] sm:leading-[44px]">
-            New Announcement
+            {editing ? "Edit Announcement" : "New Announcement"}
           </h2>
-          <p className="text-[14px] text-ink-muted">Posted to all members of {teamName}.</p>
+          <p className="text-[14px] text-ink-muted">
+            {editing
+              ? `Everyone in ${teamName} sees the change, marked (edited).`
+              : `Posted to all members of ${teamName}.`}
+          </p>
         </div>
 
         <label className="flex flex-col gap-[8px]">
@@ -211,7 +232,7 @@ export default function ComposeAnnouncement({ teamName, action }: { teamName: st
             disabled={posting}
             className="rounded-[8px] bg-brand px-[24px] py-[12px] text-[14px] font-medium text-white hover:bg-brand-strong disabled:opacity-70"
           >
-            {posting ? "Posting…" : "Post"}
+            {editing ? (posting ? "Saving…" : "Save Changes") : posting ? "Posting…" : "Post"}
           </button>
         </div>
       </form>

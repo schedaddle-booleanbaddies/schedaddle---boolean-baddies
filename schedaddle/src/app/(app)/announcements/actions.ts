@@ -8,20 +8,21 @@ import { getSignedInName } from "@/lib/auth/display-user";
 import { getSupabase } from "@/lib/supabase/client";
 
 /**
- * PB-17 AC 1: post an announcement to the team the dialog was opened for.
+ * PB-17: post, edit and delete announcements on the team the screen was
+ * opened for.
  *
  * The page binds that team, so switching team in another tab in between
- * can't send the post to a different team than the dialog named (the same
+ * can't send the change to a different team than the screen named (the same
  * way PB-18's changeRole works). The member is looked up for that team here.
  *
  * Server actions can be called with a plain POST, so the draft is checked
- * again here (AC 4), and post_team_announcement (migrations 014 and 015)
- * checks the member token and the message once more.
+ * again here (AC 4), and the database functions (migrations 014, 015 and
+ * 028) check the member token, the message and who wrote the post once more.
  */
 
 export type PostAnnouncementResult = { ok: false; message: string } | null;
 
-/** Messages raised by migrations 014 and 015 that are safe and useful to show. */
+/** Messages raised by migrations 014, 015 and 028 that are safe and useful to show. */
 const KNOWN_ERRORS = [
   "Write a message before posting",
   "Messages can be up to 2000 characters",
@@ -29,18 +30,19 @@ const KNOWN_ERRORS = [
   "Add the second-language message, or turn the second language off",
   "Choose a language from the list",
   "You're posting too quickly",
+  "You can only edit your own announcements",
+  "You can only delete your own announcements",
 ];
+
+const NOT_ON_TEAM = "You're not on this team any more. Refresh the page.";
 
 function field(formData: FormData, name: string): string {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";
 }
 
-export async function postAnnouncement(
-  teamId: string,
-  _previous: PostAnnouncementResult,
-  formData: FormData,
-): Promise<PostAnnouncementResult> {
+/** The title, message and second language from the compose form, or the first problem with them. */
+function readDraft(formData: FormData) {
   const title = field(formData, "title");
   const body = field(formData, "body");
   // The second-language fields only count while that switch is on.
@@ -48,12 +50,33 @@ export async function postAnnouncement(
     field(formData, "secondOn") === "on"
       ? { language: field(formData, "secondLanguage"), body: field(formData, "secondBody") }
       : null;
+  return { title, body, second, problem: announcementProblem(title, body, second) };
+}
 
-  const problem = announcementProblem(title, body, second);
+/** The database's own message when it's one of KNOWN_ERRORS, otherwise `fallback`. */
+function failure(error: { message: string }, fallback: string): PostAnnouncementResult {
+  const known = KNOWN_ERRORS.find((message) => error.message.includes(message));
+  if (!known) console.error("Announcement change failed:", error);
+  return { ok: false, message: known ? `${error.message}.` : fallback };
+}
+
+function backToFeed(): never {
+  revalidatePath("/announcements");
+  revalidatePath("/dashboard");
+  redirect("/announcements");
+}
+
+/** AC 1: post a new announcement. */
+export async function postAnnouncement(
+  teamId: string,
+  _previous: PostAnnouncementResult,
+  formData: FormData,
+): Promise<PostAnnouncementResult> {
+  const { title, body, second, problem } = readDraft(formData);
   if (problem) return { ok: false, message: problem };
 
   const [me, authorName] = await Promise.all([getMembershipFor(teamId), getSignedInName()]);
-  if (!me) return { ok: false, message: "You're not on this team any more. Refresh the page." };
+  if (!me) return { ok: false, message: NOT_ON_TEAM };
   const { error } = await getSupabase().rpc("post_team_announcement", {
     p_member_id: me.memberId,
     p_member_token: me.memberToken,
@@ -65,13 +88,46 @@ export async function postAnnouncement(
     ...(second && { p_second_language: second.language, p_second_body: second.body.trim() }),
   });
 
-  if (error) {
-    const known = KNOWN_ERRORS.find((message) => error.message.includes(message));
-    if (!known) console.error("Posting announcement failed:", error);
-    return { ok: false, message: known ? `${error.message}.` : "Your announcement didn't post. Try again." };
-  }
+  if (error) return failure(error, "Your announcement didn't post. Try again.");
+  backToFeed();
+}
 
-  revalidatePath("/announcements");
-  revalidatePath("/dashboard");
-  redirect("/announcements");
+/** Change the title, message or second language of the member's own post. */
+export async function editAnnouncement(
+  teamId: string,
+  announcementId: string,
+  _previous: PostAnnouncementResult,
+  formData: FormData,
+): Promise<PostAnnouncementResult> {
+  const { title, body, second, problem } = readDraft(formData);
+  if (problem) return { ok: false, message: problem };
+
+  const me = await getMembershipFor(teamId);
+  if (!me) return { ok: false, message: NOT_ON_TEAM };
+  const { error } = await getSupabase().rpc("edit_team_announcement", {
+    p_member_id: me.memberId,
+    p_member_token: me.memberToken,
+    p_announcement_id: announcementId,
+    p_title: title.trim() || null,
+    p_body: body.trim(),
+    p_second_language: second?.language ?? null,
+    p_second_body: second ? second.body.trim() : null,
+  });
+
+  if (error) return failure(error, "Your changes didn't save. Try again.");
+  backToFeed();
+}
+
+/** Delete the member's own post. */
+export async function deleteAnnouncement(teamId: string, announcementId: string): Promise<PostAnnouncementResult> {
+  const me = await getMembershipFor(teamId);
+  if (!me) return { ok: false, message: NOT_ON_TEAM };
+  const { error } = await getSupabase().rpc("delete_team_announcement", {
+    p_member_id: me.memberId,
+    p_member_token: me.memberToken,
+    p_announcement_id: announcementId,
+  });
+
+  if (error) return failure(error, "Your announcement wasn't deleted. Try again.");
+  backToFeed();
 }
