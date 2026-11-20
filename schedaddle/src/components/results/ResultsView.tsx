@@ -2,9 +2,11 @@
 
 import { DateTime } from "luxon";
 import { useMemo, useState, useTransition, type MouseEvent } from "react";
+import AddToCalendar from "@/components/calendar/AddToCalendar";
 import HeatMap, { SHADES } from "@/components/event/HeatMap";
 import {
   buildGrid,
+  cellRange,
   clockLabel,
   countAvailability,
   findBestTime,
@@ -30,6 +32,8 @@ type ResultsViewProps = {
   people: ResultsPerson[];
   /** Organizer only: mark someone Required or Optional. */
   onSetRequired?: (key: string, isRequired: boolean) => Promise<{ ok: boolean; message: string }>;
+  /** The poll's name. Given, the best time can be added to a calendar (PB-22). */
+  eventTitle?: string;
 };
 
 /** Figma 57:2's responder avatars, in turn. */
@@ -76,9 +80,10 @@ function bestTimeDetail(grid: EventGrid, best: NonNullable<ReturnType<typeof fin
  * best time, and who has responded. Required people count double towards
  * the best time. Right-click a responder (or use their ⋯ button) to set
  * priority or leave them out of the results for now. Select a responder's
- * name to see just their times (PB-01 AC 3).
+ * name to see just their times (PB-01 AC 3). The best time can be added to
+ * a calendar (PB-22).
  */
-export default function ResultsView({ event, people, onSetRequired }: ResultsViewProps) {
+export default function ResultsView({ event, people, onSetRequired, eventTitle }: ResultsViewProps) {
   const grid = useMemo(() => buildGrid({ ...event, dayLabel: "ccc" }), [event]);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -196,6 +201,17 @@ export default function ResultsView({ event, people, onSetRequired }: ResultsVie
               {grid.days[best.day].label} {clockLabel(grid.slots[best.slot])}
             </p>
             <p className="text-[12px] text-[#676e7c]">{bestTimeDetail(grid, best, counted.length)}</p>
+            {eventTitle && (
+              <AddToCalendar
+                event={{
+                  id: `${grid.days[best.day].key}-${grid.slots[best.slot]}`,
+                  title: eventTitle,
+                  description: `The time that works for the most people, from your Schedaddle poll "${eventTitle}".`,
+                  ...cellRange(grid, best.day, best.slot),
+                }}
+                filename="schedaddle-best-time.ics"
+              />
+            )}
           </>
         ) : (
           <>

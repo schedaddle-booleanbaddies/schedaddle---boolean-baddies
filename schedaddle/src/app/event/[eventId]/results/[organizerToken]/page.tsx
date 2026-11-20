@@ -91,6 +91,7 @@ export default async function ResultsPage({ params }: ResultsPageProps) {
         </div>
 
         <ResultsView
+          eventTitle={event.title}
           event={{
             startDate: event.start_date,
             endDate: event.end_date,

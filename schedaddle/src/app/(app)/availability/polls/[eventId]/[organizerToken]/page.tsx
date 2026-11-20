@@ -65,6 +65,7 @@ export default async function PollResultsPage({ params }: PollPageProps) {
       </div>
 
       <ResultsView
+        eventTitle={poll.title}
         event={{
           startDate: poll.startDate,
           endDate: poll.endDate,
