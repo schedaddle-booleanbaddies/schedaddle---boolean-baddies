@@ -38,7 +38,7 @@ export function rowGap(grid: EventGrid, slot: number): number {
   return grid.slotMinutes === 30 ? 2 : 1;
 }
 
-/** Rows are labelled on the hour only, like the Figma. */
+/** Rows are labeled on the hour only, like the Figma. */
 export function rowLabelled(grid: EventGrid, slot: number): boolean {
   return grid.slots[slot] % 60 === 0;
 }

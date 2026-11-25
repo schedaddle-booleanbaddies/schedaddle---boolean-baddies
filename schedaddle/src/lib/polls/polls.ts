@@ -98,14 +98,12 @@ export function prefillFromSaved(windows: WeeklyWindow[], bounds: PollBounds): T
   return ranges.slice(0, MAX_POLL_RANGES);
 }
 
-/** "Mon 19 – Sun 25 October", or across months "Mon 26 October – Sun 1 November". */
+/** "Mon, October 19 – Sun, October 25", or across months "Mon, October 26 – Sun, November 1". */
 export function describePollDates(bounds: PollBounds): string {
   const first = DateTime.fromISO(bounds.startDate, { zone: bounds.timeZone });
   const last = DateTime.fromISO(bounds.endDate, { zone: bounds.timeZone });
-  if (first.hasSame(last, "day")) return first.toFormat("ccc d MMMM");
-  return first.hasSame(last, "month")
-    ? `${first.toFormat("ccc d")} – ${last.toFormat("ccc d MMMM")}`
-    : `${first.toFormat("ccc d MMMM")} – ${last.toFormat("ccc d MMMM")}`;
+  if (first.hasSame(last, "day")) return first.toFormat("ccc, MMMM d");
+  return `${first.toFormat("ccc, MMMM d")} – ${last.toFormat("ccc, MMMM d")}`;
 }
 
 export function describePollHours(bounds: PollBounds): string {
@@ -117,16 +115,16 @@ export function zoneName(bounds: PollBounds): string {
   return DateTime.fromISO(bounds.startDate, { zone: bounds.timeZone }).offsetNameLong ?? bounds.timeZone;
 }
 
-/** "Friday 17 April, 17:00" in the team's zone. */
+/** "Friday, April 17, 17:00" in the team's zone. */
 export function formatDeadline(iso: string, zone: string): string {
-  return DateTime.fromISO(iso, { zone }).toFormat("cccc d MMMM, HH:mm");
+  return DateTime.fromISO(iso, { zone }).toFormat("cccc, MMMM d, HH:mm");
 }
 
-/** "Tue 20 Oct, 09:00 – 12:00" in the team's zone. */
+/** "Tue, Oct 20, 09:00 – 12:00" in the team's zone. */
 export function formatRange(range: TimeRange, zone: string): string {
   const start = DateTime.fromJSDate(range.start, { zone });
   const end = DateTime.fromJSDate(range.end, { zone });
-  return `${start.toFormat("ccc d MMM, HH:mm")} – ${end.toFormat("HH:mm")}`;
+  return `${start.toFormat("ccc, MMM d, HH:mm")} – ${end.toFormat("HH:mm")}`;
 }
 
 /**

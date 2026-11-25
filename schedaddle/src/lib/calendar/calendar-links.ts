@@ -1,7 +1,8 @@
 /**
- * "Add to calendar" for a confirmed booking (Figma 508:90): Google Calendar
- * and Outlook links that open a pre-filled event, and an .ics file for
- * everything else. Pure, so it can be tested.
+ * "Add to calendar" for a confirmed time (Figma 508:90): Google Calendar and
+ * Outlook links that open a pre-filled event, and an .ics file for everything
+ * else. Shared by booking confirmations (PB-09) and poll results (PB-22).
+ * Pure, so it can be tested.
  */
 
 export type CalendarEventDetails = {
@@ -48,7 +49,7 @@ export function icsFile(event: CalendarEventDetails, now = new Date()): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Schedaddle//Booking Links//EN",
+    "PRODID:-//Schedaddle//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",

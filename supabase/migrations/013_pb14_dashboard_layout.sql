@@ -1,6 +1,6 @@
 -- =========================================================
 -- SCHEDADDLE PB-14
--- Dashboard Widget Customisation
+-- Dashboard Widget Customization
 --
 -- Each member keeps their own Dashboard layout: which cards
 -- are shown and in what order. Stored as a JSON array on
@@ -9,7 +9,7 @@
 --   [ { "id": "stats", "visible": true },
 --     { "id": "week",  "visible": false }, ... ]
 --
--- null means "never customised": the app shows its default
+-- null means "never customized": the app shows its default
 -- layout. Saving null (Reset to default) goes back to that.
 --
 -- The card IDs belong to the app (lib/dashboard/layout.ts),

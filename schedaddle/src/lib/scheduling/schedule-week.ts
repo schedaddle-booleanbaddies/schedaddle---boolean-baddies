@@ -123,9 +123,9 @@ export function formatShiftTime(range: TimeRange, zone: string): { short: string
   };
 }
 
-/** "Wed 15 Oct, 13:00–18:00, Front Desk", for lists and summaries. */
+/** "Wed, Oct 15, 13:00–18:00, Front Desk", for lists and summaries. */
 export function describeShift(shift: Shift, zone: string): string {
-  const day = DateTime.fromJSDate(shift.start, { zone }).toFormat("ccc d LLL");
+  const day = DateTime.fromJSDate(shift.start, { zone }).toFormat("ccc, LLL d");
   return `${day}, ${formatShiftTime(shift, zone).short}, ${shift.position}`;
 }
 

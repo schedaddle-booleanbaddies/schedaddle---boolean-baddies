@@ -124,7 +124,7 @@ describe("database rows", () => {
 });
 
 describe("expandWindows", () => {
-  // Monday 13 April 2026 in Los Angeles.
+  // Monday, April 13, 2026 in Los Angeles.
   const monday = DateTime.fromISO("2026-04-13", { zone: ZONE });
 
   it("places each window on its weekday in the team's zone", () => {
@@ -144,7 +144,7 @@ describe("expandWindows", () => {
   });
 
   it("keeps wall-clock times on a daylight saving day", () => {
-    // Sunday 8 March 2026: clocks go forward at 2 AM in Los Angeles.
+    // Sunday, March 8, 2026: clocks go forward at 2 AM in Los Angeles.
     const sunday = DateTime.fromISO("2026-03-08", { zone: ZONE });
     const [range] = expandWindows([w(7, 9, 17)], sunday, 1);
     const start = DateTime.fromJSDate(range.start, { zone: ZONE });

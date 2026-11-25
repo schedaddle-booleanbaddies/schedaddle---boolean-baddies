@@ -7,7 +7,7 @@ import { buildGrid } from "../src/lib/scheduling/event-grid";
 const ZONE = "America/Los_Angeles";
 const at = (iso: string) => DateTime.fromISO(iso, { zone: ZONE }).toJSDate();
 
-// Tue 21 – Wed 22 April 2026, 9:00–12:00, hour slots: cells "day-slot".
+// Tue, April 21 – Wed, April 22, 2026, 9:00–12:00, hour slots: cells "day-slot".
 const pollGrid = buildGrid({
   startDate: "2026-04-21",
   endDate: "2026-04-22",
@@ -67,14 +67,14 @@ describe("toReferenceWeek", () => {
   const weekly = weeklyGrid({ dayStartHour: 9, dayEndHour: 12 }, 60, ZONE);
 
   it("puts a real week's busy time on the same weekday and clock time of the weekly grid", () => {
-    // Wednesday 22 April 2026, 10:00–11:00 → the weekly grid's Wednesday 10:00 cell.
+    // Wednesday, April 22, 2026, 10:00–11:00 → the weekly grid's Wednesday 10:00 cell.
     const monday = DateTime.fromISO("2026-04-20", { zone: ZONE });
     const busy = toReferenceWeek([{ start: at("2026-04-22T10:00"), end: at("2026-04-22T11:00") }], monday, ZONE);
     expect([...conflictCells(weekly, busy)]).toEqual(["2-1"]);
   });
 
   it("keeps the wall-clock time across a daylight saving change", () => {
-    // The week of Monday 9 March 2026 starts the day after US clocks change.
+    // The week of Monday, March 9, 2026 starts the day after US clocks change.
     const monday = DateTime.fromISO("2026-03-09", { zone: ZONE });
     const busy = toReferenceWeek([{ start: at("2026-03-09T09:00"), end: at("2026-03-09T10:00") }], monday, ZONE);
     expect([...conflictCells(weekly, busy)]).toEqual(["0-0"]);

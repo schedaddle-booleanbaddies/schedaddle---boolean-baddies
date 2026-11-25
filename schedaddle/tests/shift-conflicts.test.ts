@@ -6,7 +6,7 @@ import {
   type TimeRange,
 } from "../src/lib/scheduling/shift-conflicts";
 
-/** Monday 13 April 2026, UTC, so the tests don't depend on the machine's zone. */
+/** Monday, April 13, 2026, UTC, so the tests don't depend on the machine's zone. */
 const at = (day: number, hour: number, minute = 0) =>
   new Date(Date.UTC(2026, 3, 13 + day, hour, minute));
 

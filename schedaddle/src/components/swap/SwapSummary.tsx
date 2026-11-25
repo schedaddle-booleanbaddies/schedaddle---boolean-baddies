@@ -8,7 +8,7 @@ const TONE_SYMBOL = { ok: "✓", warn: "?", bad: "!" } as const;
 
 /**
  * One swap request in words: what changes hands, why, where it's up to, and
- * what it would mean for each person's availability. Rows are labelled from
+ * what it would mean for each person's availability. Rows are labeled from
  * the reader's side, e.g. "You'd take" for the teammate being asked.
  */
 export default function SwapSummary({

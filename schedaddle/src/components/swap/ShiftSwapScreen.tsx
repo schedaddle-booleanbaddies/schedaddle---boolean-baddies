@@ -85,7 +85,7 @@ export default function ShiftSwapScreen({
           </Link>
         </nav>
         <p className="text-[13px] text-[#676e7c]">
-          Week of {weekStart.toFormat("d MMMM")}, {weekStart.toFormat("ccc")} to {weekEnd.toFormat("ccc")} ({weekEnd.toFormat("d MMMM")}) · published shifts only
+          Week of {weekStart.toFormat("MMMM d")}, {weekStart.toFormat("ccc")} to {weekEnd.toFormat("ccc")} ({weekEnd.toFormat("MMMM d")}) · published shifts only
         </p>
       </div>
 
