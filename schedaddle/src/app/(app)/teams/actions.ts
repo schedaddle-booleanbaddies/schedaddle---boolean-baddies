@@ -227,3 +227,46 @@ export async function regenerateInvite(teamId: string): Promise<RegenerateInvite
   refresh();
   return { ok: true, message: "New code ready. The old one no longer works." };
 }
+
+/** Messages raised by remove_team_member (migration 027) that are safe and useful to show. */
+const REMOVE_ERRORS = [
+  "Only a team admin can remove members",
+  "You can't remove yourself",
+  "Member is not on this team",
+  "A team needs at least one admin. Make someone else an admin first",
+];
+
+export type RemoveMemberResult = { ok: boolean; message: string } | null;
+
+/**
+ * An admin removes a member from the team the Teams screen showed (bound,
+ * like changeRole). remove_team_member checks everything again: admins who
+ * signed in only, not themselves, never the last admin.
+ */
+export async function removeMember(
+  teamId: string,
+  _previous: RemoveMemberResult,
+  formData: FormData,
+): Promise<RemoveMemberResult> {
+  const memberId = field(formData, "memberId");
+
+  const [{ isDemo }, me] = await Promise.all([getMemberships(), getMembershipFor(teamId)]);
+  if (isDemo) return { ok: false, message: "Sign in to manage a team." };
+  if (!me) return { ok: false, message: "You're not on this team." };
+  if (!looksLikeId(memberId)) return { ok: false, message: "Member is not on this team." };
+
+  const { error } = await getSupabase().rpc("remove_team_member", {
+    p_member_id: me.memberId,
+    p_member_token: me.memberToken,
+    p_target_member_id: memberId,
+  });
+
+  if (error) {
+    const known = REMOVE_ERRORS.find((message) => error.message.includes(message));
+    if (!known) console.error("Removing member failed:", error);
+    return { ok: false, message: known ? `${error.message}.` : "They weren't removed. Try again." };
+  }
+
+  refresh();
+  return { ok: true, message: "Removed from the team." };
+}

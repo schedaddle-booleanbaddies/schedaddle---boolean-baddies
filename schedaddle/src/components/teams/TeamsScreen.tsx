@@ -5,7 +5,7 @@ import AppHeader from "@/components/app/AppHeader";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import MicrosoftSignInButton from "@/components/auth/MicrosoftSignInButton";
 import { avatarTint } from "@/lib/announcements/announcements";
-import { changeRole, regenerateInvite } from "@/app/(app)/teams/actions";
+import { changeRole, regenerateInvite, removeMember } from "@/app/(app)/teams/actions";
 import { getCurrentUser, getMembershipFor, getMemberships } from "@/lib/auth/current-user";
 import { getSignedInName } from "@/lib/auth/display-user";
 import { expiryLabel, joinPath } from "@/lib/teams/invites";
@@ -26,6 +26,7 @@ import { loadTeamInvite, loadTeamOverview } from "@/lib/teams/teams-data";
 import CreateTeamDialog from "./CreateTeamDialog";
 import InviteDialog, { type InviteShown } from "./InviteDialog";
 import JoinTeamDialog from "./JoinTeamDialog";
+import RemoveMemberButton from "./RemoveMemberButton";
 import RoleSelect from "./RoleSelect";
 
 const PRIMARY = "rounded-[8px] bg-brand px-[20px] py-[12px] text-[15px] font-medium text-white hover:bg-brand-strong";
@@ -109,6 +110,7 @@ export default async function TeamsScreen({
   // Admins and managers of a real team get Invite Members.
   const inviting = !isDemo && canInvite(role);
   const changeRoleOnTeam = changeRole.bind(null, user.teamId);
+  const removeMemberFromTeam = removeMember.bind(null, user.teamId);
   // The last admin can't step down (set_member_role), so they get no control that could only fail.
   const admins = overview?.members.filter((member) => member.role === "admin").length ?? 0;
   const onlyAdmin = managing && role === "admin" && admins === 1;
@@ -240,6 +242,14 @@ export default async function TeamsScreen({
                         role={member.role}
                       />
                     ))}
+                  {managing && !member.isMe && (
+                    <RemoveMemberButton
+                      action={removeMemberFromTeam}
+                      memberId={member.id}
+                      name={member.displayName}
+                      teamName={user.teamName}
+                    />
+                  )}
                 </li>
               ))}
             </ul>
