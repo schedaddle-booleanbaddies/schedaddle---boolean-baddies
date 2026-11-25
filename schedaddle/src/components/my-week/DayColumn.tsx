@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { DateTime } from "luxon";
 import { timeRange, type WeekItem } from "@/lib/my-week/week";
 
-/** Colours for each kind, shared with the key on My Week. Corners are set where they're used. */
+/** Colors for each kind, shared with the key on My Week. Corners are set where they're used. */
 export const ITEM_STYLES = {
   // Figma 463:28 — solid green Schedaddle shift.
   shift: "bg-[#7ac792]",

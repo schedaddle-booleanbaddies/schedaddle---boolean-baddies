@@ -36,15 +36,13 @@ export function weekNavigation(weekStart: DateTime): { previous: string; next: s
   };
 }
 
-/** "Monday 13 – Sunday 19 April", or across months "Monday 27 April – Sunday 3 May". */
+/** "Monday, April 13 – Sunday, April 19", or across months "Monday, April 27 – Sunday, May 3". */
 export function weekRangeLabel(weekStart: DateTime): string {
   const weekEnd = weekStart.plus({ days: 6 });
   if (weekStart.year !== weekEnd.year) {
-    return `${weekStart.toFormat("cccc d MMMM yyyy")} – ${weekEnd.toFormat("cccc d MMMM yyyy")}`;
+    return `${weekStart.toFormat("cccc, MMMM d, yyyy")} – ${weekEnd.toFormat("cccc, MMMM d, yyyy")}`;
   }
-  return weekStart.month === weekEnd.month
-    ? `${weekStart.toFormat("cccc d")} – ${weekEnd.toFormat("cccc d MMMM")}`
-    : `${weekStart.toFormat("cccc d MMMM")} – ${weekEnd.toFormat("cccc d MMMM")}`;
+  return `${weekStart.toFormat("cccc, MMMM d")} – ${weekEnd.toFormat("cccc, MMMM d")}`;
 }
 
 /** Everything on the board, with times in the zone the week is shown in. */

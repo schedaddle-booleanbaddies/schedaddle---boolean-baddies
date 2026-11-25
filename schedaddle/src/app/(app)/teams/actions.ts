@@ -10,6 +10,7 @@ import { TEAM_COOKIE } from "@/lib/auth/demo-memberships";
 import { looksLikeId } from "@/lib/scheduling/schedule-data";
 import { getSupabase } from "@/lib/supabase/client";
 import { inviteCodeProblem } from "@/lib/teams/invites";
+import { americanMessage } from "@/lib/text/american";
 import { createTeamProblem, isTeamRole } from "@/lib/teams/roles";
 
 /**
@@ -146,7 +147,7 @@ export async function joinTeam(_previous: JoinTeamResult, formData: FormData): P
   if (error || !data) {
     const known = JOIN_ERRORS.find((message) => error?.message.includes(message));
     if (!known) console.error("Joining team failed:", error);
-    return { ok: false, message: known ? `${error!.message}.` : "We couldn't add you to the team. Try again." };
+    return { ok: false, message: known ? `${americanMessage(error!.message)}.` : "We couldn't add you to the team. Try again." };
   }
 
   const { team_id: teamId, already_member: already } = data as {

@@ -176,11 +176,11 @@ begin
   perform public.assign_shift(team, manager_token, shift_c, ana);
   assert (select status from public.shift_swaps where id = second_swap) = 'cancelled',
     'FAILED: reassigning a shift should cancel the open swap it is in';
-  perform pg_temp.expect_error('approving a cancelled request',
+  perform pg_temp.expect_error('approving a canceled request',
     format('select public.decide_swap(%L, %L, %L, true)', team, manager_token, second_swap),
     'This swap request is no longer open');
   assert pg_temp.holder(shift_a) = ben,
-    'FAILED: a cancelled request must not change the shifts';
+    'FAILED: a canceled request must not change the shifts';
 
   -- ---- The app's public key can call these, not the table --
   assert has_function_privilege('anon', 'public.request_swap(uuid, uuid, uuid, text)', 'execute')

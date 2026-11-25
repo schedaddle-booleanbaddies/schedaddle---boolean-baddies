@@ -44,7 +44,7 @@ export default function CreateAccountForm({ providerError }: { providerError: bo
         <TextInput size="md" id="signup-invite" name="inviteCode" placeholder="e.g. SCRUM1-A4F2" />
       </Field>
 
-      {/* Figma 16:47 shows the box ticked; it starts unticked so agreeing is the user's choice. */}
+      {/* Figma 16:47 shows the box checked; it starts unchecked so agreeing is the user's choice. */}
       <label className="flex items-center gap-[10px]">
         <input
           type="checkbox"

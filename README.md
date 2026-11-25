@@ -68,7 +68,7 @@ thread.
 
 The full 25-story product backlog lives on the
 [project board](https://github.com/orgs/schedaddle-booleanbaddies/projects/1). Every story is
-tracked as a GitHub issue labelled with its epic, priority and story points.
+tracked as a GitHub issue labeled with its epic, priority and story points.
 
 ---
 
@@ -154,8 +154,8 @@ throughout:
 
 - **Contrast.** Every text pairing clears WCAG AA. The two most common pairings clear AAA, at
   16.78:1 and 8.46:1.
-- **Colour is never the only signal.** The availability heat map uses a single-hue density ramp
-  rather than a red-to-green scale, so it stays readable for colourblind users.
+- **Color is never the only signal.** The availability heat map uses a single-hue density ramp
+  rather than a red-to-green scale, so it stays readable for colorblind users.
 
 Availability can be entered by dragging or by typing. The typed path is an equal route, not a
 fallback, so the grid is never the only way to submit times.

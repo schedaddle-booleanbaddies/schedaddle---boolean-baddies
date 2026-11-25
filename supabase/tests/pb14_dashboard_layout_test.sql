@@ -60,7 +60,7 @@ declare
   ben_token constant uuid := 'd1000000-0000-4000-8000-0000000000b2';
   saved jsonb;
 begin
-  -- ---- Never customised: null, so the app shows its default --
+  -- ---- Never customized: null, so the app shows its default --
   assert public.get_my_dashboard_layout(ana, ana_token) is null,
     'FAILED: a new member has no saved layout';
 

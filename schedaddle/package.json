@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:db": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f ../supabase/tests/pb06_shift_swaps_test.sql -f ../supabase/tests/pb14_dashboard_layout_test.sql -f ../supabase/tests/pb17_team_announcements_test.sql -f ../supabase/tests/pb18_team_roles_test.sql -f ../supabase/tests/pb19_team_invite_codes_test.sql -f ../supabase/tests/pb24_team_defaults_test.sql -f ../supabase/tests/pb13_calendar_fails_closed_test.sql -f ../supabase/tests/pb18_remove_members_test.sql"
+    "test:db": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f ../supabase/tests/pb06_shift_swaps_test.sql -f ../supabase/tests/pb14_dashboard_layout_test.sql -f ../supabase/tests/pb17_team_announcements_test.sql -f ../supabase/tests/pb17_edit_delete_announcements_test.sql -f ../supabase/tests/pb18_team_roles_test.sql -f ../supabase/tests/pb19_team_invite_codes_test.sql -f ../supabase/tests/pb24_team_defaults_test.sql -f ../supabase/tests/pb13_calendar_fails_closed_test.sql -f ../supabase/tests/pb18_remove_members_test.sql"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.2",

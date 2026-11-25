@@ -661,10 +661,10 @@ $$;
 
 
 -- =========================================================
--- 12. ASSIGN_SHIFT, NOW CANCELLING STALE SWAPS
+-- 12. ASSIGN_SHIFT, NOW CANCELING STALE SWAPS
 --
 -- Same as 003, plus: if the shift changes hands, any open
--- swap it's in is cancelled.
+-- swap it's in is canceled.
 -- =========================================================
 
 create or replace function public.assign_shift(

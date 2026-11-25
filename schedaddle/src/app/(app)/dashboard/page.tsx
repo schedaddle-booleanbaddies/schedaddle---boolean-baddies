@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DateTime } from "luxon";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
@@ -11,10 +12,13 @@ import PendingResponses from "@/components/dashboard/PendingResponses";
 import StatTiles from "@/components/dashboard/StatTiles";
 import ToDoCard from "@/components/dashboard/ToDoCard";
 import WeekAtAGlance from "@/components/dashboard/WeekAtAGlance";
-import ConnectCalendar from "@/components/calendar/ConnectCalendar";
+import CalendarReminder from "@/components/dashboard/CalendarReminder";
+import { CALENDAR_LABELS } from "@/components/my-week/providers";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getDisplayUser } from "@/lib/auth/display-user";
 import { getCalendarConnection } from "@/lib/calendar/calendar-access";
+import { REMINDER_COOKIE, showCalendarReminder } from "@/lib/calendar/reminder";
+import { dismissCalendarReminder } from "@/lib/calendar/reminder-actions";
 import { DEFAULT_ZONE } from "@/lib/calendar/week-events";
 import { greetingFor, todayLabel } from "@/lib/dashboard/today";
 import { dashboardRows, type CardId } from "@/lib/dashboard/layout";
@@ -54,11 +58,12 @@ const CARDS: Record<CardId, () => ReactNode> = {
 };
 
 export default async function DashboardPage() {
-  const [user, connection, { layout, loaded }, { teamId }] = await Promise.all([
+  const [user, connection, { layout, loaded }, { teamId }, cookieStore] = await Promise.all([
     getDisplayUser(),
     getCalendarConnection(),
     loadDashboardLayout(),
     getCurrentUser(),
+    cookies(),
   ]);
 
   // The team's zone until the Dashboard reads each team's own (PB-24).
@@ -68,6 +73,16 @@ export default async function DashboardPage() {
     <div className="flex min-h-screen flex-col px-[24px] py-[32px] lg:px-[56px] lg:py-[56px]">
       <AppHeader page="Dashboard" />
 
+      {/* PB-23: a second chance to connect the calendar skipped at sign-in (PB-07). */}
+      {connection && showCalendarReminder(connection, cookieStore.get(REMINDER_COOKIE)?.value) && (
+        <div className="mt-[24px]">
+          <CalendarReminder
+            calendarName={CALENDAR_LABELS[connection.provider].name}
+            dismiss={dismissCalendarReminder}
+          />
+        </div>
+      )}
+
       <div className="mt-[24px]">
         <GreetingRow
           greeting={greetingFor(now)}
@@ -76,17 +91,6 @@ export default async function DashboardPage() {
           action={<CustomiseDashboard layout={layout} loaded={loaded} save={saveDashboardLayout.bind(null, teamId)} />}
         />
       </div>
-
-      {/* PB-07: signed in but skipped (or refused) calendar access. */}
-      {connection && !connection.connected && (
-        <div className="mt-[24px]">
-          <ConnectCalendar
-            connection={connection}
-            next="/dashboard"
-            message="Connect your calendar to see your events in Schedaddle."
-          />
-        </div>
-      )}
 
       {dashboardRows(layout).map((row) =>
         row.kind === "wide" ? (

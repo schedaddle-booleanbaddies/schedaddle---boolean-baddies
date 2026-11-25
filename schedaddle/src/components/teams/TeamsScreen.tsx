@@ -270,7 +270,7 @@ export default async function TeamsScreen({
                 return (
                   <div key={permission.label} className="flex items-start justify-between gap-[12px] border-t border-line py-[10px]">
                     <dt className="text-[13px] text-ink">{permission.label}</dt>
-                    {/* A symbol and a word, never colour alone. */}
+                    {/* A symbol and a word, never color alone. */}
                     <dd
                       className={`inline-flex shrink-0 items-center gap-[4px] rounded-[999px] px-[8px] py-[2px] text-[11px] font-semibold ${
                         allowed ? "bg-brand-subtle text-brand-strong" : "border border-line bg-white text-ink-muted"
