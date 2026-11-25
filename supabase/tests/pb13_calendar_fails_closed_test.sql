@@ -87,13 +87,16 @@ begin
     format('select public.book_slot(%L, %L, %L, %L, %L)', 'pb13-ana', 'chat', pg_temp.ten_am(10), 'Guest Two', 'two@example.com'),
     'That time is no longer available');
 
+  -- The page reports that time as busy too, so it isn't offered. (Since
+  -- 026 it may arrive as one block per day of offered hours.)
   page := public.get_booking_page('pb13-ana', 'chat');
   assert exists (
     select 1
     from jsonb_array_elements(page -> 'busy') b
-    where (b ->> 'starts_at')::timestamptz <= now() + interval '5 days' + interval '1 second'
-      and (b ->> 'ends_at')::timestamptz >= now() + interval '29 days'
-  ), format('FAILED: the booking page should treat everything past the snapshot as busy, got %s', page -> 'busy');
+    where not (b ->> 'same_link')::boolean
+      and (b ->> 'starts_at')::timestamptz <= pg_temp.ten_am(10)
+      and (b ->> 'ends_at')::timestamptz >= pg_temp.ten_am(10) + interval '30 minutes'
+  ), format('FAILED: the booking page should treat time past the snapshot as busy, got %s', page -> 'busy');
 
   -- ---- Same slot, fresh snapshot: bookable again ------------------
   update public.member_calendar_sync
