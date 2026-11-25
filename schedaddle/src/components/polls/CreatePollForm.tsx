@@ -87,7 +87,7 @@ export default function CreatePollForm({
   teamName: string;
   /** PB-21: where Invite Teammates goes when nobody else is on the team. */
   inviteHref: string;
-  /** e.g. "Week of 19 October, Scrum 1", for the first week offered. */
+  /** e.g. "Week of October 19, Scrum 1", for the first week offered. */
   defaultTitle: string;
   members: TeamMember[];
   /** Mondays a poll can ask about, in the team's zone. */

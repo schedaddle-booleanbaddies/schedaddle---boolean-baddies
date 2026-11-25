@@ -3,7 +3,8 @@ import Link from "next/link";
 import { DateTime } from "luxon";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
-import { autoTranslate, postAnnouncement } from "@/app/(app)/announcements/actions";
+import { notFound } from "next/navigation";
+import { autoTranslate, deleteAnnouncement, editAnnouncement, postAnnouncement } from "@/app/(app)/announcements/actions";
 import { loadTeamAnnouncements } from "@/lib/announcements/announcements-data";
 import { canAutoTranslate } from "@/lib/announcements/translate-server";
 import AnnouncementCard from "./AnnouncementCard";
@@ -18,10 +19,16 @@ const PRIMARY = "rounded-[8px] bg-brand px-[20px] py-[12px] text-[15px] font-med
  * New Announcement dialog over the feed, so Post the First Announcement and
  * + New Announcement are plain links. Both carry data-compose-opener so focus
  * goes back to them when the dialog closes.
+ *
+ * /announcements/<id>/edit opens the same dialog on the member's own post.
  */
-export default async function AnnouncementsScreen({ composing }: { composing: boolean }) {
+export default async function AnnouncementsScreen({ composing, editingId }: { composing: boolean; editingId?: string }) {
   const data = await loadTeamAnnouncements();
   const now = DateTime.now();
+  const editing = editingId ? data?.announcements.find((a) => a.id === editingId && a.mine) : undefined;
+  // Someone else's post, a deleted one, or a made-up ID.
+  if (data && editingId && !editing) notFound();
+  const translate = data && canAutoTranslate() ? autoTranslate.bind(null, data.team.id) : undefined;
 
   return (
     <div className="flex min-h-screen flex-col gap-[24px] px-[24px] py-[32px] lg:p-[48px]">
@@ -64,7 +71,12 @@ export default async function AnnouncementsScreen({ composing }: { composing: bo
         <ol aria-label={`${data.team.name} announcements, newest first`} className="flex flex-col gap-[16px]">
           {data.announcements.map((announcement) => (
             <li key={announcement.id}>
-              <AnnouncementCard announcement={announcement} now={now} timeZone={data.team.timeZone} />
+              <AnnouncementCard
+                announcement={announcement}
+                now={now}
+                timeZone={data.team.timeZone}
+                deleteAction={announcement.mine ? deleteAnnouncement.bind(null, data.team.id, announcement.id) : undefined}
+              />
             </li>
           ))}
         </ol>
@@ -75,7 +87,16 @@ export default async function AnnouncementsScreen({ composing }: { composing: bo
           teamName={data.team.name}
           action={postAnnouncement.bind(null, data.team.id)}
           // Only offered when the server has a translation key (ANTHROPIC_API_KEY).
-          translate={canAutoTranslate() ? autoTranslate.bind(null, data.team.id) : undefined}
+          translate={translate}
+        />
+      )}
+      {editing && data && (
+        <ComposeAnnouncement
+          key={editing.id}
+          teamName={data.team.name}
+          action={editAnnouncement.bind(null, data.team.id, editing.id)}
+          editing={editing}
+          translate={translate}
         />
       )}
 

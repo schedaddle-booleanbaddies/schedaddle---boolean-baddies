@@ -2,7 +2,7 @@
  * PB-14: which Dashboard cards a member sees, and in what order.
  *
  * The saved layout lives on team_members.dashboard_layout (migration 013) as
- * [{ id, visible }]. These helpers are pure so the page, the Customise dialog
+ * [{ id, visible }]. These helpers are pure so the page, the Customize dialog
  * and the save action all agree on what a valid layout is.
  */
 
@@ -10,12 +10,12 @@ export type CardId = "stats" | "week" | "todo" | "calendar" | "pending" | "annou
 
 export type CardInfo = {
   id: CardId;
-  /** Shown in Customise Dashboard (Figma "Customise Dashboard"). */
+  /** Shown in Customize Dashboard (Figma "Customise Dashboard"). */
   title: string;
   description: string;
   /** Full-width cards take a whole row; the rest share a three-column grid. */
   wide: boolean;
-  /** Visible before the member customises anything. */
+  /** Visible before the member customizes anything. */
   visibleByDefault: boolean;
 };
 

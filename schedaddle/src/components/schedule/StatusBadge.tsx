@@ -1,7 +1,7 @@
 import type { ShiftCheckStatus } from "@/lib/scheduling/shift-conflicts";
 
 /**
- * Availability status for an assigned shift. Colour is never the only signal
+ * Availability status for an assigned shift. Color is never the only signal
  * (README, Accessibility): every badge carries a symbol and a word.
  */
 const STYLES: Record<ShiftCheckStatus | "open", { label: string; symbol: string; className: string }> = {

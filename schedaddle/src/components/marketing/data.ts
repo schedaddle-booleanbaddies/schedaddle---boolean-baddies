@@ -35,7 +35,7 @@ export const PREVIEW_MARKED: readonly (readonly number[])[] = [
 
 export const PREVIEW_HOURS = PREVIEW_MARKED.flat().length; // 18
 
-/** Rota preview (node 672:34). Columns are Mon–Fri. */
+/** Roster preview (node 672:34). Columns are Mon–Fri. */
 export const ROTA: { name: string; on: number[] }[] = [
   { name: "Maya", on: [0, 1, 3] },
   { name: "Jordan", on: [1, 2, 4] },

@@ -14,7 +14,7 @@ import type { CalendarEvent } from "../src/lib/calendar/week-events";
 
 const zone = "America/Los_Angeles";
 const at = (iso: string) => DateTime.fromISO(iso, { zone });
-/** Mon 13 April 2026, the Figma's week. */
+/** Mon, April 13, 2026, the Figma's week. */
 const monday = at("2026-04-13T00:00");
 
 const shifts: MyShift[] = [
@@ -96,8 +96,8 @@ describe("labels", () => {
   });
 
   it("describes the week like the Figma", () => {
-    expect(weekRangeLabel(monday)).toBe("Monday 13 – Sunday 19 April");
-    expect(weekRangeLabel(at("2026-04-27T00:00"))).toBe("Monday 27 April – Sunday 3 May");
-    expect(weekRangeLabel(at("2026-12-28T00:00"))).toBe("Monday 28 December 2026 – Sunday 3 January 2027");
+    expect(weekRangeLabel(monday)).toBe("Monday, April 13 – Sunday, April 19");
+    expect(weekRangeLabel(at("2026-04-27T00:00"))).toBe("Monday, April 27 – Sunday, May 3");
+    expect(weekRangeLabel(at("2026-12-28T00:00"))).toBe("Monday, December 28, 2026 – Sunday, January 3, 2027");
   });
 });

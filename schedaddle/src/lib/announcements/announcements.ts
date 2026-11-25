@@ -41,6 +41,10 @@ export type Announcement = {
   authorName: string;
   authorRole: TeamRole | null;
   createdAt: string;
+  /** When the text last changed (migration 028), or null. */
+  editedAt: string | null;
+  /** Posted by the reader, so they can edit or delete it. */
+  mine: boolean;
 };
 
 /**
@@ -72,7 +76,7 @@ export function newestFirst(announcements: readonly Announcement[]): Announcemen
 
 /**
  * "Just now", "5 min ago", "2h ago", "Yesterday", "3 days ago", then a date
- * like "14 Apr" (or "14 Apr 2025" in another year), in the team's time zone.
+ * like "Apr 14" (or "Apr 14, 2025" in another year), in the team's time zone.
  */
 export function postedLabel(createdAt: string, now: DateTime, zone: string): string {
   const posted = DateTime.fromISO(createdAt).setZone(zone);
@@ -87,7 +91,7 @@ export function postedLabel(createdAt: string, now: DateTime, zone: string): str
   if (days === 1) return "Yesterday";
   if (days < 7) return `${days} days ago`;
 
-  return posted.toFormat(posted.year === current.year ? "d LLL" : "d LLL yyyy");
+  return posted.toFormat(posted.year === current.year ? "LLL d" : "LLL d, yyyy");
 }
 
 export function initialOf(name: string): string {

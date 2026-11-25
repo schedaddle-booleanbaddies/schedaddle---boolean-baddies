@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
  * Figma node 486:88.
  *
  * The page passes the greeting for the time of day and today's date
- * (lib/dashboard/today.ts). `action` is the Customise button (PB-14,
+ * (lib/dashboard/today.ts). `action` is the Customize button (PB-14,
  * components/dashboard/CustomiseDashboard.tsx).
  */
 export default function GreetingRow({

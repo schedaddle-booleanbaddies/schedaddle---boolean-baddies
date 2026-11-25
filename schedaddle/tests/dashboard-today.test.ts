@@ -16,7 +16,7 @@ describe("greetingFor", () => {
 
 describe("todayLabel", () => {
   it("reads like the Figma's subline", () => {
-    expect(todayLabel(at("2026-04-17T10:00"))).toBe("Friday, 17 April");
+    expect(todayLabel(at("2026-04-17T10:00"))).toBe("Friday, April 17");
   });
 });
 

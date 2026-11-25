@@ -141,7 +141,7 @@ export default function SwapPicker({
                             const visible = pending ? `${time.short} Swap pending` : time.short;
                             const label = [
                               owner,
-                              start.toFormat("cccc d MMMM"),
+                              start.toFormat("cccc, MMMM d"),
                               endsNextDay ? `${visible}, ends the next day` : visible,
                               shift.position,
                             ].join(", ");
