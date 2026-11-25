@@ -1,7 +1,9 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { getMembershipFor } from "@/lib/auth/current-user";
 import { getSupabase } from "@/lib/supabase/client";
+import { loadScheduleLink } from "@/lib/teams/teams-data";
 import { loadTeamWeek, looksLikeId } from "@/lib/scheduling/schedule-data";
 import { shiftRangeFromForm, summarizeWeek } from "@/lib/scheduling/schedule-week";
 import { validateShiftTimes } from "@/lib/scheduling/shift-conflicts";
@@ -11,7 +13,16 @@ import { validateShiftTimes } from "@/lib/scheduling/shift-conflicts";
  *
  * Server actions can be called with a plain POST, so none of these trust the
  * page: each one passes the manager token to a database function that checks
- * it (migration 003). Teams and tokens are bound in by the page.
+ * it (migration 003).
+ *
+ * Two ways in:
+ *   - createShift, assignShift, ... take the token from a shared manager link
+ *     (/teams/<id>/schedule/<token>), like the demo team's.
+ *   - The *ForTeam versions are for /teams/<id>/schedule, a signed-in admin's
+ *     or manager's own page. The page binds only the team; the token is
+ *     looked up here, for whoever is signed in, so it never appears in the
+ *     address bar, history or logs, and someone who has lost the role
+ *     (PB-18) is refused straight away.
  */
 
 export type ActionResult = { ok: boolean; message: string } | null;
@@ -188,4 +199,60 @@ export async function decideSwap(
 
   refresh();
   return { ok: true, message: approve ? "Approved. The shifts have swapped." : "Declined." };
+}
+
+const NOT_ALLOWED: ActionResult = {
+  ok: false,
+  message: "Only team admins and managers can change the schedule. Refresh the page.",
+};
+
+/** The team's manager token, if the current user may open its schedule (PB-18). Found on the server. */
+async function managerTokenFor(teamId: string): Promise<string | null> {
+  if (!looksLikeId(teamId)) return null;
+  const member = await getMembershipFor(teamId);
+  if (!member) return null;
+  const link = await loadScheduleLink(member);
+  return link.ok && link.teamId === teamId ? link.managerToken : null;
+}
+
+export async function createShiftForTeam(
+  teamId: string,
+  week: string,
+  previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const token = await managerTokenFor(teamId);
+  return token ? createShift(teamId, token, week, previous, formData) : NOT_ALLOWED;
+}
+
+export async function assignShiftForTeam(
+  teamId: string,
+  previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const token = await managerTokenFor(teamId);
+  return token ? assignShift(teamId, token, previous, formData) : NOT_ALLOWED;
+}
+
+export async function deleteShiftForTeam(
+  teamId: string,
+  previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const token = await managerTokenFor(teamId);
+  return token ? deleteShift(teamId, token, previous, formData) : NOT_ALLOWED;
+}
+
+export async function publishWeekForTeam(teamId: string, week: string): Promise<ActionResult> {
+  const token = await managerTokenFor(teamId);
+  return token ? publishWeek(teamId, token, week) : NOT_ALLOWED;
+}
+
+export async function decideSwapForTeam(
+  teamId: string,
+  previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const token = await managerTokenFor(teamId);
+  return token ? decideSwap(teamId, token, previous, formData) : NOT_ALLOWED;
 }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from "react";
 import type { PostAnnouncementResult } from "@/app/(app)/announcements/actions";
 import Dialog from "@/components/app/Dialog";
 import Switch from "@/components/app/Switch";
@@ -14,8 +14,20 @@ import {
   TITLE_MAX,
   type Announcement,
 } from "@/lib/announcements/announcements";
+import type { TranslateResult } from "@/lib/announcements/translation";
 
 type Action = (previous: PostAnnouncementResult, formData: FormData) => Promise<PostAnnouncementResult>;
+type Translate = (english: string, language: string) => Promise<TranslateResult>;
+
+/** The Figma's translate glyph ("文A"), drawn inline in the brand green. */
+function TranslateIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M4 5h9M8.5 3v2M6 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8" stroke="#2f7d4f" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M12.5 21l4-9 4 9M14 18h5" stroke="#2f7d4f" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 const LABEL = "text-[14px] font-medium text-ink";
 const CONTROL =
@@ -28,19 +40,23 @@ const CONTROL =
  * A blank message is stopped here with an explanation, and again by the post
  * action and the database, so nothing is ever created from it.
  *
- * The second language is written by the author; Auto-translate needs a
- * translation service, so it isn't built yet. Pin to top is left out because
- * it would break AC 2's newest-first order.
+ * The second language can be written by the author, or filled in with
+ * Auto-translate (Claude, through the autoTranslate server action) and then
+ * checked and edited before posting. `translate` is missing when the server
+ * has no translation key, and so is the button. Pin to top is left out
+ * because it would break AC 2's newest-first order.
  */
 export default function ComposeAnnouncement({
   teamName,
   action,
   editing,
+  translate,
 }: {
   teamName: string;
   action: Action;
   /** The post being edited; omitted for a new one. */
   editing?: Announcement;
+  translate?: Translate;
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(editing?.title ?? "");
@@ -48,6 +64,9 @@ export default function ComposeAnnouncement({
   const [secondOn, setSecondOn] = useState(Boolean(editing?.second));
   const [language, setLanguage] = useState<string>(editing?.second?.language ?? LANGUAGES[0].code);
   const [secondBody, setSecondBody] = useState(editing?.second?.body ?? "");
+  const [translating, startTranslating] = useTransition();
+  // Shown under the second message: Auto-translate's problems, or a reminder to check it.
+  const [translateNote, setTranslateNote] = useState<{ error: boolean; text: string } | null>(null);
   const [shownProblem, setShownProblem] = useState<string | null>(null);
   const [result, submit, posting] = useActionState(action, null);
   const titleInput = useRef<HTMLInputElement>(null);
@@ -164,6 +183,7 @@ export default function ComposeAnnouncement({
                 disabled={!secondOn}
                 onChange={(event) => {
                   setLanguage(event.target.value);
+                  setTranslateNote(null);
                   edited();
                 }}
                 className="appearance-none rounded-[8px] border border-line bg-white py-[8px] pr-[32px] pl-[12px] text-[14px] text-ink focus:border-brand focus:outline-none disabled:opacity-60"
@@ -186,14 +206,46 @@ export default function ComposeAnnouncement({
 
           {secondOn && (
             <>
-              <label className="flex flex-col gap-[8px]">
-                <span className="text-[13px] font-medium text-ink">Message · {languageName(language)}</span>
+              <div className="flex flex-col gap-[8px]">
+                <div className="flex flex-wrap items-center justify-between gap-[8px]">
+                  <label htmlFor="compose-second-body" className="text-[13px] font-medium text-ink">
+                    Message · {languageName(language)}
+                  </label>
+                  {translate && (
+                    // Figma: the small "Auto-translate" button beside the label.
+                    <button
+                      type="button"
+                      disabled={translating || posting || !body.trim()}
+                      title={body.trim() ? undefined : "Write the English message first"}
+                      onClick={() => {
+                        setTranslateNote(null);
+                        startTranslating(async () => {
+                          const result = await translate(body, language);
+                          if (result.ok) {
+                            setSecondBody(result.text);
+                            edited();
+                            setTranslateNote({ error: false, text: "Translated automatically. Check it before posting." });
+                          } else {
+                            setTranslateNote({ error: true, text: result.message });
+                          }
+                        });
+                      }}
+                      className="flex items-center gap-[6px] rounded-[6px] border border-line bg-white px-[10px] py-[5px] text-[12px] font-medium text-brand hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <TranslateIcon />
+                      {translating ? "Translating…" : "Auto-translate"}
+                    </button>
+                  )}
+                </div>
                 <textarea
+                  id="compose-second-body"
                   ref={secondInput}
                   name="secondBody"
                   value={secondBody}
                   maxLength={BODY_MAX}
                   rows={2}
+                  aria-busy={translating || undefined}
+                  aria-describedby={translateNote ? "compose-translate-note" : undefined}
                   aria-invalid={shownProblem && body.trim() && !secondBody.trim() ? true : undefined}
                   onChange={(event) => {
                     setSecondBody(event.target.value);
@@ -202,7 +254,16 @@ export default function ComposeAnnouncement({
                   placeholder={`The same message in ${languageName(language)}`}
                   className="w-full resize-y rounded-[8px] border border-line bg-white px-[14px] py-[10px] text-[14px] text-ink placeholder:text-[#8b919c] focus:border-brand focus:outline-none"
                 />
-              </label>
+                {translateNote && (
+                  <p
+                    id="compose-translate-note"
+                    role={translateNote.error ? "alert" : "status"}
+                    className={`text-[12px] ${translateNote.error ? "text-[#8a1c1c]" : "text-ink-muted"}`}
+                  >
+                    {translateNote.text}
+                  </p>
+                )}
+              </div>
               <p className="flex items-start gap-[8px] text-[12px] text-ink-muted">
                 <Image src="/figma/booking-created-info.svg" alt="" width={14} height={14} className="mt-[1px] shrink-0" />
                 Everyone receives one post containing both languages - no separate sends, and nobody is left out.

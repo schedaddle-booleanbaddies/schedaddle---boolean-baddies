@@ -4,8 +4,9 @@ import { DateTime } from "luxon";
 import AppFooter from "@/components/app/AppFooter";
 import AppHeader from "@/components/app/AppHeader";
 import { notFound } from "next/navigation";
-import { deleteAnnouncement, editAnnouncement, postAnnouncement } from "@/app/(app)/announcements/actions";
+import { autoTranslate, deleteAnnouncement, editAnnouncement, postAnnouncement } from "@/app/(app)/announcements/actions";
 import { loadTeamAnnouncements } from "@/lib/announcements/announcements-data";
+import { canAutoTranslate } from "@/lib/announcements/translate-server";
 import AnnouncementCard from "./AnnouncementCard";
 import ComposeAnnouncement from "./ComposeAnnouncement";
 
@@ -27,6 +28,7 @@ export default async function AnnouncementsScreen({ composing, editingId }: { co
   const editing = editingId ? data?.announcements.find((a) => a.id === editingId && a.mine) : undefined;
   // Someone else's post, a deleted one, or a made-up ID.
   if (data && editingId && !editing) notFound();
+  const translate = data && canAutoTranslate() ? autoTranslate.bind(null, data.team.id) : undefined;
 
   return (
     <div className="flex min-h-screen flex-col gap-[24px] px-[24px] py-[32px] lg:p-[48px]">
@@ -80,13 +82,21 @@ export default async function AnnouncementsScreen({ composing, editingId }: { co
         </ol>
       )}
 
-      {composing && data && <ComposeAnnouncement teamName={data.team.name} action={postAnnouncement.bind(null, data.team.id)} />}
+      {composing && data && (
+        <ComposeAnnouncement
+          teamName={data.team.name}
+          action={postAnnouncement.bind(null, data.team.id)}
+          // Only offered when the server has a translation key (ANTHROPIC_API_KEY).
+          translate={translate}
+        />
+      )}
       {editing && data && (
         <ComposeAnnouncement
           key={editing.id}
           teamName={data.team.name}
           action={editAnnouncement.bind(null, data.team.id, editing.id)}
           editing={editing}
+          translate={translate}
         />
       )}
 
