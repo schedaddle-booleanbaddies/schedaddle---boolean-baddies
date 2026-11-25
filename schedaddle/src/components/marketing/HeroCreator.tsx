@@ -78,7 +78,7 @@ function upcomingWeeks(zone: string) {
     const monday = first.plus({ weeks: index });
     return {
       value: monday.toISODate() ?? "",
-      label: `Week of ${monday.toFormat("d MMMM")}`,
+      label: `Week of ${monday.toFormat("MMMM d")}`,
       endDate: monday.plus({ days: 6 }).toISODate() ?? "",
     };
   });

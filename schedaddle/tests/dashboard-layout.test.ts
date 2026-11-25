@@ -80,7 +80,7 @@ describe("dropIndex (dragging a row with a mouse or a finger)", () => {
   // Five 60px rows starting at y=100: middles at 130, 190, 250, 310, 370.
   const middles = [130, 190, 250, 310, 370];
 
-  it("stays put until the pointer passes a neighbour's middle", () => {
+  it("stays put until the pointer passes a neighbor's middle", () => {
     expect(dropIndex(150, middles, 0)).toBe(0);
     expect(dropIndex(185, middles, 0)).toBe(0);
     expect(dropIndex(250, middles, 2)).toBe(2);

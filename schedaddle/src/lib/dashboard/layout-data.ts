@@ -9,7 +9,7 @@ import { normalizeLayout, type LayoutEntry } from "./layout";
  *
  * Never fails the Dashboard: if the layout can't be loaded (say migration 013
  * hasn't run) the default layout is shown, and `loaded` is false so
- * Customise can warn that saving may not work.
+ * Customize can warn that saving may not work.
  */
 export async function loadDashboardLayout(): Promise<{ layout: LayoutEntry[]; loaded: boolean }> {
   // The layout changes between visits (AC 3), so never prerender it.

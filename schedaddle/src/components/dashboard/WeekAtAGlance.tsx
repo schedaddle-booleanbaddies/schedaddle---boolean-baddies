@@ -18,8 +18,8 @@ export default async function WeekAtAGlance() {
   const weekEnd = weekStart.plus({ days: 6 });
   const range =
     weekStart.month === weekEnd.month
-      ? `${weekStart.toFormat("d")} – ${weekEnd.toFormat("d MMMM")}`
-      : `${weekStart.toFormat("d MMMM")} – ${weekEnd.toFormat("d MMMM")}`;
+      ? `${weekStart.toFormat("MMMM d")} – ${weekEnd.toFormat("d")}`
+      : `${weekStart.toFormat("MMMM d")} – ${weekEnd.toFormat("MMMM d")}`;
 
   return (
     <section className="rounded-2xl bg-surface-card p-6 shadow-[0px_1px_3px_1px_rgba(20,32,26,0.04),0px_1px_2px_0px_rgba(20,32,26,0.06)]">

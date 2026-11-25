@@ -23,7 +23,7 @@ export default async function NewPollPage() {
   const today = now.startOf("day");
   const days = Array.from({ length: 7 * (weeks.length + 1) }, (_, offset) => {
     const day = today.plus({ days: offset });
-    return { value: day.toISODate() ?? "", label: day.toFormat("cccc d MMMM") };
+    return { value: day.toISODate() ?? "", label: day.toFormat("cccc, MMMM d") };
   });
 
   const firstMonday = weeks[0] ? DateTime.fromISO(weeks[0].value, { zone }) : now;
@@ -43,7 +43,7 @@ export default async function NewPollPage() {
         <CreatePollForm
           teamName={myTeam.team.name}
           inviteHref={`/teams/${myTeam.team.id}/invite`}
-          defaultTitle={`Week of ${firstMonday.toFormat("d MMMM")}, ${myTeam.team.name}`}
+          defaultTitle={`Week of ${firstMonday.toFormat("MMMM d")}, ${myTeam.team.name}`}
           members={myTeam.members}
           weeks={weeks}
           days={days}

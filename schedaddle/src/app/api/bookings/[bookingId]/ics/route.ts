@@ -1,5 +1,5 @@
 import { loadBookingConfirmation } from "@/lib/booking/booking-data";
-import { icsFile } from "@/lib/booking/calendar-links";
+import { icsFile } from "@/lib/calendar/calendar-links";
 
 /** GET /api/bookings/<id>/ics — the confirmed booking as a calendar file (PB-09). */
 export async function GET(_request: Request, { params }: RouteContext<"/api/bookings/[bookingId]/ics">) {

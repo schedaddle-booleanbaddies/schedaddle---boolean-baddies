@@ -6,8 +6,8 @@ import { newestFirst, type Announcement } from "./announcements";
 
 /**
  * Loads the signed-in member's team announcements (PB-17) through
- * get_team_announcements, which checks their member token (migrations 014
- * and 015).
+ * get_team_announcements, which checks their member token (migrations 014,
+ * 015 and 028).
  */
 
 export type TeamAnnouncements = {
@@ -26,6 +26,9 @@ type AnnouncementsRow = {
     author_name: string;
     author_role: TeamRole | null;
     created_at: string;
+    // Added by migration 028; missing before it runs.
+    edited_at?: string | null;
+    mine?: boolean;
   }[];
 };
 
@@ -61,6 +64,8 @@ export async function loadTeamAnnouncements(limit?: number): Promise<TeamAnnounc
         authorName: a.author_name,
         authorRole: a.author_role,
         createdAt: a.created_at,
+        editedAt: a.edited_at ?? null,
+        mine: a.mine === true,
       })),
     ),
   };

@@ -312,7 +312,7 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
             // event page; otherwise it marks. Not Available always unmarks.
             mode={mode === "paint" ? "auto" : "erase"}
             size="input"
-            dayNameFormat={props.kind === "weekly" ? "cccc" : "cccc d LLLL"}
+            dayNameFormat={props.kind === "weekly" ? "cccc" : "cccc, LLLL d"}
             busyCells={busyCells}
             onChange={setCells}
             onCommit={setCells}
@@ -323,7 +323,7 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
           {calendar && (
             <>
               <p className="text-[12px] text-[#676e7c]">
-                Green = you are free · Grey = busy in {calendar.name}
+                Green = you are free · Gray = busy in {calendar.name}
               </p>
               {/* PB-08 AC 2: a heads-up, never a block. What's marked is what's saved. */}
               <p className="text-[12px] text-[#6b5313] empty:hidden" aria-live="polite">

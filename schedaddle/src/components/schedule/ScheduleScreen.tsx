@@ -138,10 +138,7 @@ export default async function ScheduleScreen({
   }
 
   const weekEnd = weekStart.plus({ days: 6 });
-  const weekLabel =
-    weekStart.month === weekEnd.month
-      ? `${weekStart.toFormat("cccc d")} – ${weekEnd.toFormat("cccc d MMMM")}`
-      : `${weekStart.toFormat("cccc d MMMM")} – ${weekEnd.toFormat("cccc d MMMM")}`;
+  const weekLabel = `${weekStart.toFormat("cccc, MMMM d")} – ${weekEnd.toFormat("cccc, MMMM d")}`;
 
   const counts = [
     plural(summary.total, "shift"),
@@ -208,7 +205,7 @@ export default async function ScheduleScreen({
                       href={`${basePath}?week=${swapWeek.toISODate()}`}
                       className="text-[13px] text-[#24603c] underline underline-offset-2"
                     >
-                      Open the week of {swapWeek.toFormat("d MMMM")} to check availability
+                      Open the week of {swapWeek.toFormat("MMMM d")} to check availability
                     </Link>
                   )}
                   <DecisionButtons
@@ -232,7 +229,7 @@ export default async function ScheduleScreen({
 
       <div className="mt-[24px]">
         <AddShiftForm
-          days={days.map((day) => ({ value: day.toISODate() ?? "", label: day.toFormat("cccc d MMMM") }))}
+          days={days.map((day) => ({ value: day.toISODate() ?? "", label: day.toFormat("cccc, MMMM d") }))}
           zone={zone}
           defaultShiftMinutes={defaults.defaultShiftMinutes}
           members={members}
@@ -254,7 +251,7 @@ export default async function ScheduleScreen({
             return (
               <li
                 key={day.toISODate()}
-                aria-label={day.toFormat("cccc d MMMM")}
+                aria-label={day.toFormat("cccc, MMMM d")}
                 className={`flex min-w-0 flex-col gap-[8px] rounded-[12px] border p-[8px] ${
                   isToday ? "border-[#2f7d4f] bg-[#e7f1eb]" : "border-[#dce5df] bg-white"
                 }`}

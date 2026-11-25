@@ -12,7 +12,7 @@ import {
 
 const ZONE = "America/Los_Angeles";
 
-/** Monday 19 – Sunday 25 October 2026, 8 AM – 6 PM Pacific. */
+/** Monday, October 19 – Sunday, October 25, 2026, 8 AM – 6 PM Pacific. */
 const poll: PollBounds = {
   startDate: "2026-10-19",
   endDate: "2026-10-25",
@@ -34,9 +34,9 @@ describe("poll days", () => {
   });
 
   it("describes the dates", () => {
-    expect(describePollDates(poll)).toBe("Mon 19 – Sun 25 October");
+    expect(describePollDates(poll)).toBe("Mon, October 19 – Sun, October 25");
     expect(describePollDates({ ...poll, startDate: "2026-10-26", endDate: "2026-11-01" })).toBe(
-      "Mon 26 October – Sun 1 November",
+      "Mon, October 26 – Sun, November 1",
     );
   });
 });
@@ -104,11 +104,11 @@ describe("prefillFromSaved", () => {
 
 describe("upcomingWeeks", () => {
   it("offers weeks starting the Monday after now, in the team's zone", () => {
-    // Wednesday 14 October 2026.
+    // Wednesday, October 14, 2026.
     const weeks = upcomingWeeks(ZONE, DateTime.fromISO("2026-10-14T12:00", { zone: ZONE }), 2);
     expect(weeks).toEqual([
-      { value: "2026-10-19", label: "Mon 19 – Sun 25 October" },
-      { value: "2026-10-26", label: "Mon 26 October – Sun 1 November" },
+      { value: "2026-10-19", label: "Mon, October 19 – Sun, October 25" },
+      { value: "2026-10-26", label: "Mon, October 26 – Sun, November 1" },
     ]);
   });
 });

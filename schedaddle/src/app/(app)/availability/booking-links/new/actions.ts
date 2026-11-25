@@ -48,7 +48,7 @@ export async function createBookingLink(
   const buffer = whole(formData, "buffer");
   const maxPerDay = field(formData, "maxPerDay") === "none" ? null : whole(formData, "maxPerDay");
   const horizon = whole(formData, "horizon");
-  // A checkbox sends "on" when ticked and nothing when not.
+  // A checkbox sends "on" when checked and nothing when not.
   const blockConflicts = formData.get("blockConflicts") === "on";
 
   if (!name) return { ok: false, message: "Give the link a name." };

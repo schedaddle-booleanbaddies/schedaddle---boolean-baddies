@@ -8,7 +8,7 @@ import {
   rangesFromCells,
 } from "../src/lib/scheduling/event-grid";
 
-/** Mon 20 to Fri 24 April 2026, 8 AM to 6 PM Pacific, in hour slots: slot 0 is 08:00. */
+/** Mon, April 20 to Fri, April 24, 2026, 8 AM to 6 PM Pacific, in hour slots: slot 0 is 08:00. */
 const grid = buildGrid({
   startDate: "2026-04-20",
   endDate: "2026-04-24",

@@ -15,7 +15,7 @@ import {
 } from "../src/lib/teams/team-defaults";
 
 const zone = "America/Los_Angeles";
-/** Wednesday 22 April 2026, 15:00 Pacific. */
+/** Wednesday, April 22, 2026, 15:00 Pacific. */
 const wednesday = DateTime.fromISO("2026-04-22T15:00", { zone });
 
 describe("where a team's week starts (PB-24 AC 2)", () => {
@@ -45,7 +45,7 @@ describe("where a team's week starts (PB-24 AC 2)", () => {
 
     const sunday = upcomingWeeks(zone, wednesday, 2, 7);
     expect(sunday.map((week) => week.value)).toEqual(["2026-04-26", "2026-05-03"]);
-    expect(sunday[0].label).toBe("Sun 26 April – Sat 2 May");
+    expect(sunday[0].label).toBe("Sun, April 26 – Sat, May 2");
   });
 });
 

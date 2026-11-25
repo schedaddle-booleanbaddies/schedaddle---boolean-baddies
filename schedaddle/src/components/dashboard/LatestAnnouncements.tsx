@@ -5,7 +5,7 @@ import { loadTeamAnnouncements } from "@/lib/announcements/announcements-data";
 
 /**
  * "Latest announcements" Dashboard card: the team's two newest posts (PB-17).
- * Off until the member turns it on in Customise (PB-14).
+ * Off until the member turns it on in Customize (PB-14).
  */
 export default async function LatestAnnouncements() {
   const data = await loadTeamAnnouncements(2);
@@ -35,6 +35,7 @@ export default async function LatestAnnouncements() {
             <li key={a.id}>
               <p className="text-sm font-medium text-ink">
                 {a.authorName} · {postedLabel(a.createdAt, now, data.team.timeZone)}
+                {a.editedAt && " (edited)"}
               </p>
               <p className="mt-1 line-clamp-2 text-sm break-words text-ink-muted">{a.title ?? a.body}</p>
             </li>
