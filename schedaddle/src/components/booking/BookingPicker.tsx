@@ -4,9 +4,11 @@ import Image from "next/image";
 import { DateTime } from "luxon";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import type { BookSlotResult } from "@/app/book/[handle]/[slug]/actions";
+import type { BookSlotResult, RequestTimeResult } from "@/app/book/[handle]/[slug]/actions";
+import RequestTimeForm from "./RequestTimeForm";
 
 type Action = (previous: BookSlotResult, formData: FormData) => Promise<BookSlotResult>;
+type RequestAction = (previous: RequestTimeResult, formData: FormData) => Promise<RequestTimeResult>;
 
 const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const INPUT =
@@ -24,7 +26,8 @@ function useVisitorZone(hostZone: string): string {
 /**
  * The picker half of the public booking page (Figma 477:81), and the "fully
  * booked" state (Figma 509:119). PB-09 AC 2 and AC 3: pick a highlighted
- * day, then a time, add your name and email, and confirm.
+ * day, then a time, add your name and email, and confirm. PB-20: when
+ * nothing is free, the visitor asks for a time instead.
  */
 export default function BookingPicker({
   handle,
@@ -34,6 +37,7 @@ export default function BookingPicker({
   hostZone,
   slots,
   action,
+  requestAction,
 }: {
   handle: string;
   slug: string;
@@ -43,6 +47,8 @@ export default function BookingPicker({
   /** Bookable start times as ISO strings, earliest first. */
   slots: string[];
   action: Action;
+  /** requestTime, for the fully booked state (PB-20). */
+  requestAction: RequestAction;
 }) {
   const router = useRouter();
   const zone = useVisitorZone(hostZone);
@@ -174,6 +180,7 @@ export default function BookingPicker({
           <p className="text-[13px] text-[#676e7c]">
             No free times in the next {horizonDays} days. Existing bookings have taken every slot this link offers.
           </p>
+          <RequestTimeForm handle={handle} slug={slug} hostFirstName={hostFirstName} action={requestAction} />
         </div>
       ) : (
         <form

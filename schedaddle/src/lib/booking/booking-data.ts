@@ -6,6 +6,7 @@ import { looksLikeId } from "@/lib/scheduling/schedule-data";
 import { getSupabase } from "@/lib/supabase/client";
 import { syncCalendarBusy } from "./calendar-busy";
 import type { BookingRules, BusyTime } from "./slots";
+import { timeRequestsFromRows, type TimeRequest } from "./time-requests";
 
 /**
  * PB-09 booking links, through the functions in migration 011. Member reads
@@ -182,4 +183,23 @@ export async function loadBookingConfirmation(bookingId: string): Promise<Bookin
     hostName: row.host.display_name,
     timeZone: row.time_zone,
   };
+}
+
+/**
+ * PB-20: the member's pending time requests across their links (migration
+ * 029), newest first. Null when they can't be loaded (for example before 029
+ * has run), so the rest of the page still works.
+ */
+export async function loadMyTimeRequests(): Promise<TimeRequest[] | null> {
+  await connection();
+  const user = await getCurrentUser();
+  const { data, error } = await getSupabase().rpc("get_my_time_requests", {
+    p_member_id: user.memberId,
+    p_member_token: user.memberToken,
+  });
+  if (error) {
+    console.error("Failed to load time requests:", error);
+    return null;
+  }
+  return timeRequestsFromRows(data);
 }
