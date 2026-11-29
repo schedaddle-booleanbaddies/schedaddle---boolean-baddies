@@ -5,8 +5,9 @@ import AppHeader from "@/components/app/AppHeader";
 import LoadError from "@/components/availability/LoadError";
 import TeamPollsCard from "@/components/availability/TeamPollsCard";
 import BookingLinksCard from "@/components/booking/BookingLinksCard";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { loadMyAvailability } from "@/lib/availability/availability-data";
-import { loadMyBookingLinks } from "@/lib/booking/booking-data";
+import { loadMyBookingLinks, loadMyTimeRequests } from "@/lib/booking/booking-data";
 import { publicOrigin } from "@/lib/booking/public-origin";
 import { formatHours, summarize, totalMinutes } from "@/lib/availability/weekly";
 import { loadTeamPolls } from "@/lib/polls/poll-data";
@@ -23,11 +24,13 @@ export const metadata: Metadata = { title: "Availability" };
  *   Booking Links   PB-09
  */
 export default async function AvailabilityPage() {
-  const [availability, polls, bookingLinks, origin] = await Promise.all([
+  const [availability, polls, bookingLinks, timeRequests, origin, user] = await Promise.all([
     loadMyAvailability(),
     loadTeamPolls(),
     loadMyBookingLinks(),
+    loadMyTimeRequests(),
     publicOrigin(),
+    getCurrentUser(),
   ]);
   const hasWindows = Boolean(availability && availability.windows.length > 0);
 
@@ -81,7 +84,7 @@ export default async function AvailabilityPage() {
 
       <div className="flex flex-col items-start gap-[20px] lg:flex-row">
         <TeamPollsCard polls={polls} timeZone={availability?.team.timeZone ?? "UTC"} />
-        <BookingLinksCard data={bookingLinks} origin={origin} />
+        <BookingLinksCard data={bookingLinks} origin={origin} requests={timeRequests} teamId={user.teamId} />
       </div>
 
       <div className="flex-1" />

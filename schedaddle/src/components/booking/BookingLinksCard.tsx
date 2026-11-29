@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { CARD, OutputTag } from "@/components/availability/TeamPollsCard";
 import { bookingPath, type MyBookingLinks } from "@/lib/booking/booking-data";
+import { resolveTimeRequest } from "@/app/(app)/availability/booking-links/actions";
 import { displayAddress } from "@/lib/booking/address";
+import { replyHref, type TimeRequest } from "@/lib/booking/time-requests";
 import CopyLinkButton from "./CopyLinkButton";
+import MarkHandledButton from "./MarkHandledButton";
 
 /** "just now", "5 minutes ago", "3 hours ago" … */
 function ago(iso: string): string {
@@ -14,13 +17,34 @@ function ago(iso: string): string {
   return format.format(-Math.round(minutes / 1440), "day");
 }
 
+/** " · 2 time requests" for a link with pending requests, else nothing. */
+function requestCount(requests: TimeRequest[] | null, linkId: string): string {
+  const count = requests?.filter((request) => request.linkId === linkId).length ?? 0;
+  if (count === 0) return "";
+  return ` · ${count} time ${count === 1 ? "request" : "requests"}`;
+}
+
 /**
  * Booking Links on the Availability Overview (Figma 474:41). PB-09: each link
  * with this week's bookings, Preview (opens the public page) and Copy.
  * PB-13: says what links hide, and when the calendar's busy times were last
  * saved (opening this page refreshes them).
+ * PB-20: time requests from visitors who found a link fully booked, until the
+ * host marks them handled.
  */
-export default function BookingLinksCard({ data, origin }: { data: MyBookingLinks | null; origin: string }) {
+export default function BookingLinksCard({
+  data,
+  origin,
+  requests,
+  teamId,
+}: {
+  data: MyBookingLinks | null;
+  origin: string;
+  /** Pending time requests (PB-20); null when they couldn't be loaded. */
+  requests: TimeRequest[] | null;
+  /** The team the page showed, for Mark handled. */
+  teamId: string;
+}) {
   return (
     <section aria-labelledby="booking-links-heading" className={CARD}>
       <OutputTag>OUTPUT 2</OutputTag>
@@ -54,6 +78,7 @@ export default function BookingLinksCard({ data, origin }: { data: MyBookingLink
                     <span className="truncate text-[14px] font-medium text-[#1a1d29]">{link.name}</span>
                     <span className="text-[12px] text-[#676e7c]">
                       {link.bookedThisWeek} booked this week
+                      {requestCount(requests, link.id)}
                       {!link.blockConflicts && " · ignores shifts and calendar"}
                     </span>
                   </div>
@@ -71,6 +96,37 @@ export default function BookingLinksCard({ data, origin }: { data: MyBookingLink
             );
           })}
         </ul>
+      )}
+
+      {requests && requests.length > 0 && (
+        <section aria-labelledby="time-requests-heading" className="flex w-full flex-col gap-[10px] border-t border-[#dce5df] pt-[12px]">
+          <div className="flex flex-col gap-[2px]">
+            <h3 id="time-requests-heading" className="text-[14px] font-semibold text-[#1a1d29]">
+              Time requests ({requests.length})
+            </h3>
+            <p className="text-[12px] text-[#676e7c]">People who asked for a time when a link was fully booked.</p>
+          </div>
+          <ul className="flex w-full flex-col gap-[8px]">
+            {requests.map((request) => (
+              <li key={request.id} className="flex w-full items-start gap-[12px] rounded-[10px] border border-[#dce5df] bg-white px-[14px] py-[12px]">
+                <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+                  <span className="text-[13px] font-medium text-[#1a1d29]">
+                    {request.guestName}
+                    <span className="font-normal text-[#676e7c]">
+                      {" "}
+                      · {request.linkName} · {ago(request.createdAt)}
+                    </span>
+                  </span>
+                  <p className="text-[13px] break-words whitespace-pre-line text-[#1a1d29]">&ldquo;{request.preferred}&rdquo;</p>
+                  <a href={replyHref(request)} className="w-fit truncate text-[12px] text-[#2f7d4f] underline underline-offset-2">
+                    Reply to {request.guestEmail}
+                  </a>
+                </div>
+                <MarkHandledButton action={resolveTimeRequest.bind(null, teamId, request.id)} guestName={request.guestName} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <div className="flex pt-[6px]">

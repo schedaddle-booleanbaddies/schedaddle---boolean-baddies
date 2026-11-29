@@ -6,7 +6,7 @@ import EventShell from "@/components/event/EventShell";
 import { loadBookingPage } from "@/lib/booking/booking-data";
 import { bookableSlots } from "@/lib/booking/slots";
 import { zoneLabel } from "@/lib/booking/zone-label";
-import { bookSlot } from "./actions";
+import { bookSlot, requestTime } from "./actions";
 
 export const metadata: Metadata = { title: "Book a time" };
 
@@ -21,7 +21,8 @@ function initials(name: string): string {
 
 /**
  * Public booking page (Figma 477:2, fully booked 509:2). PB-09 AC 2: anyone
- * with the link sees the host's free times, no account needed.
+ * with the link sees the host's free times, no account needed. PB-20: when
+ * the link is fully booked, they can ask for a time instead.
  */
 export default async function BookingPage({ params }: PageProps<"/book/[handle]/[slug]">) {
   const { handle, slug } = await params;
@@ -72,6 +73,7 @@ export default async function BookingPage({ params }: PageProps<"/book/[handle]/
             hostZone={page.timeZone}
             slots={slots.map((slot) => slot.toISOString())}
             action={bookSlot}
+            requestAction={requestTime}
           />
         </div>
       </div>

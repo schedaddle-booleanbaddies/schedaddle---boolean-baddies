@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { timeRequestProblem } from "@/lib/booking/time-requests";
 import { getSupabase } from "@/lib/supabase/client";
 
 /**
@@ -92,4 +93,50 @@ export async function bookSlot(_previous: BookSlotResult, formData: FormData): P
 
   const booking = data as { id: string };
   redirect(`/book/${handle}/${slug}/confirmed/${booking.id}`);
+}
+
+/**
+ * PB-20: on a fully booked link, the visitor asks for a time instead.
+ * request_preferred_time (migration 029) stores it for the host and limits
+ * how many a link and an email can send.
+ */
+export type RequestTimeResult = { ok: true } | { ok: false; message: string } | null;
+
+/** Messages raised by migration 029 that are safe and useful to show. */
+const REQUEST_ERRORS = [
+  "Booking link not found",
+  "Enter your name",
+  "Enter a valid email address",
+  "Say when suits you, in up to 500 characters",
+  "This link is getting a lot of requests right now. Try again later",
+  "You already sent this host a request today",
+];
+
+export async function requestTime(_previous: RequestTimeResult, formData: FormData): Promise<RequestTimeResult> {
+  const input = {
+    name: field(formData, "name"),
+    email: field(formData, "email"),
+    preferred: field(formData, "preferred"),
+  };
+  const problem = timeRequestProblem(input);
+  if (problem) return { ok: false, message: problem };
+  // Shares the booking attempt limit's window, counted separately.
+  if (!underAttemptLimit(`request:${await visitorKey()}`)) {
+    return { ok: false, message: "That's a lot of requests. Wait a few minutes and try again." };
+  }
+
+  const { error } = await getSupabase().rpc("request_preferred_time", {
+    p_handle: field(formData, "handle"),
+    p_slug: field(formData, "slug"),
+    p_guest_name: input.name,
+    p_guest_email: input.email,
+    p_preferred: input.preferred,
+  });
+
+  if (error) {
+    const known = REQUEST_ERRORS.find((message) => error.message.includes(message));
+    if (!known) console.error("Failed to send time request:", error);
+    return { ok: false, message: known ? `${known}.` : "Your request wasn't sent. Try again." };
+  }
+  return { ok: true };
 }
