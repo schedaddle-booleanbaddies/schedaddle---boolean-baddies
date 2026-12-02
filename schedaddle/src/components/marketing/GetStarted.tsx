@@ -66,7 +66,7 @@ export default function GetStarted() {
                     </span>
                   )}
                 </span>
-                <span className="text-center text-[12px] leading-tight text-[#676e7c]">{app.name}</span>
+                <span className="text-center text-[12px] leading-tight text-[#5e6471]">{app.name}</span>
               </li>
             ))}
           </ul>
