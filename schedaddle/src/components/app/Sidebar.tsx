@@ -20,7 +20,7 @@ export default function Sidebar({ user, roleLine }: { user: DisplayUser; roleLin
           height={30}
           className="size-[30px] rounded-[7px] object-contain"
         />
-        <span className="text-[18px] leading-[28px] font-semibold tracking-[-0.3px] text-[#2f7d4f]">
+        <span className="text-[18px] leading-[28px] font-semibold tracking-[-0.3px] text-[#2a7047]">
           Schedaddle
         </span>
       </Link>
@@ -32,9 +32,9 @@ export default function Sidebar({ user, roleLine }: { user: DisplayUser; roleLin
       >
         <span className="flex items-center gap-[9px]">
           <Image src="/figma/icon-search.svg" alt="" width={16} height={16} className="size-[16px]" />
-          <span className="text-[14px] text-[#676e7c]">Search</span>
+          <span className="text-[14px] text-[#5e6471]">Search</span>
         </span>
-        <span className="rounded-[5px] bg-[#f1f4f2] px-[6px] py-[3px] text-[11px] font-medium text-[#676e7c]">
+        <span className="rounded-[5px] bg-[#f1f4f2] px-[6px] py-[3px] text-[11px] font-medium text-[#5e6471]">
           ⌘K
         </span>
       </button>
@@ -83,7 +83,7 @@ export default function Sidebar({ user, roleLine }: { user: DisplayUser; roleLin
         </span>
         <span className="flex flex-col gap-px">
           <span className="text-[13px] font-medium text-[#1a1d29]">{user.name}</span>
-          <span className="text-[11px] text-[#676e7c]">{roleLine}</span>
+          <span className="text-[11px] text-[#5e6471]">{roleLine}</span>
         </span>
       </div>
     </aside>

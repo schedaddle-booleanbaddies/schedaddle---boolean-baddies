@@ -47,7 +47,7 @@ export default function SuccessModal({ title, body, recap, secondary, primary, c
         <h2 id="success-modal-title" className="text-[24px] font-semibold text-[#1a1d29]">
           {title}
         </h2>
-        <p className="max-w-[360px] text-[14px] text-[#676e7c]">{body}</p>
+        <p className="max-w-[360px] text-[14px] text-[#5e6471]">{body}</p>
         <p className="rounded-[8px] bg-[#f4f8f5] px-[18px] py-[12px] text-[13px] font-medium text-[#1a1d29]">
           {recap}
         </p>

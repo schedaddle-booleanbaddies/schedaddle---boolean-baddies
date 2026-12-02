@@ -9,13 +9,13 @@ export default function GetStarted() {
       <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-[72px] px-6 py-[96px] lg:px-[80px]">
         {/* CTA — node 680:113 */}
         <div className="flex flex-col items-center gap-[16px]">
-          <p className="text-[12px] leading-[15px] font-semibold tracking-[1.6px] text-[#2f7d4f]">
+          <p className="text-[12px] leading-[15px] font-semibold tracking-[1.6px] text-[#2a7047]">
             GET STARTED
           </p>
           <h2 className="text-center text-[34px] leading-[42px] font-semibold text-[#1a1d29] lg:text-[44px] lg:leading-[52px]">
             Start scheduling for free.
           </h2>
-          <p className="max-w-[640px] text-center text-[18px] leading-[28px] text-[#676e7c]">
+          <p className="max-w-[640px] text-center text-[18px] leading-[28px] text-[#5e6471]">
             Create a poll, share one link, and get everyone&rsquo;s times back in
             minutes. Sign up free when you want to keep your events, teams and
             announcements in one place.
@@ -38,7 +38,7 @@ export default function GetStarted() {
 
           <div className="flex items-center gap-[9px] rounded-[999px] bg-[#e4f0e8] py-[9px] pr-[16px] pl-[14px]">
             <Image src="/figma/icon-check.svg" alt="" width={16} height={16} className="size-[16px]" />
-            <span className="text-[14px] font-medium text-[#2f7d4f]">
+            <span className="text-[14px] font-medium text-[#2a7047]">
               No account needed to start
             </span>
           </div>
@@ -46,10 +46,10 @@ export default function GetStarted() {
 
         {/* Integrations — node 360:2 */}
         <div className="flex w-full flex-col items-center gap-[26px]">
-          <p className="text-[12px] font-semibold tracking-[1.6px] text-[#2f7d4f]">
+          <p className="text-[12px] font-semibold tracking-[1.6px] text-[#2a7047]">
             INTEGRATIONS
           </p>
-          <p className="text-center text-[17px] text-[#676e7c]">
+          <p className="text-center text-[17px] text-[#5e6471]">
             Works with the tools your team already has open.
           </p>
           <ul className="flex flex-wrap items-center justify-center gap-[3px]">

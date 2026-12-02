@@ -71,7 +71,7 @@ function HoursOption({
       />
       <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
         <span className="text-[14px] font-medium text-[#1a1d29]">{title}</span>
-        <span className="text-[12px] text-[#676e7c]">{detail}</span>
+        <span className="text-[12px] text-[#5e6471]">{detail}</span>
       </span>
     </div>
   );
@@ -165,7 +165,7 @@ export default function NewBookingLinkForm({
           <label className={FIELD}>
             <span className={LABEL}>Public address</span>
             <span className={`${CONTROL} flex items-center font-mono focus-within:border-[#2f7d4f]`}>
-              <span className="shrink-0 text-[#676e7c]">{prefix}</span>
+              <span className="shrink-0 text-[#5e6471]">{prefix}</span>
               <input
                 name="slug"
                 required
@@ -187,7 +187,7 @@ export default function NewBookingLinkForm({
             <h2 id="which-hours" className="text-[18px] font-semibold text-[#1a1d29]">
               Which Hours to Offer
             </h2>
-            <p className="text-[13px] text-[#676e7c]">Booking links read from the same availability your team polls use.</p>
+            <p className="text-[13px] text-[#5e6471]">Booking links read from the same availability your team polls use.</p>
           </div>
           <div role="radiogroup" aria-labelledby="which-hours" className="flex flex-col gap-[16px]">
             <HoursOption
@@ -199,7 +199,7 @@ export default function NewBookingLinkForm({
                 ) : (
                   <>
                     No availability saved yet.{" "}
-                    <Link href="/availability/edit" className="font-medium text-[#2f7d4f] underline">
+                    <Link href="/availability/edit" className="font-medium text-[#2a7047] underline">
                       Add your availability
                     </Link>
                   </>
@@ -220,7 +220,7 @@ export default function NewBookingLinkForm({
             <h2 id="guardrails" className="text-[18px] font-semibold text-[#1a1d29]">
               Guardrails
             </h2>
-            <p className="text-[13px] text-[#676e7c]">Stops the link filling your day with back-to-back meetings.</p>
+            <p className="text-[13px] text-[#5e6471]">Stops the link filling your day with back-to-back meetings.</p>
           </div>
           <div className="flex flex-col gap-[16px] md:flex-row">
             <label className={FIELD}>
@@ -270,7 +270,7 @@ export default function NewBookingLinkForm({
             >
               <span className="size-[18px] rounded-full bg-white" />
             </button>
-            <span id="clash-label" className="text-[13px] text-[#676e7c]">
+            <span id="clash-label" className="text-[13px] text-[#5e6471]">
               Block slots that clash with a shift or a calendar event
             </span>
           </div>

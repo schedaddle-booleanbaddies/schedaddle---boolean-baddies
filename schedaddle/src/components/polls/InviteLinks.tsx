@@ -33,7 +33,7 @@ export default function InviteLinks({ links }: { links: InviteLink[] }) {
           onClick={() =>
             copy(links.map((link) => `${link.name}: ${url(link.path)}`).join("\n"), "Copied everyone's links.")
           }
-          className="text-[12px] font-medium text-[#2f7d4f] hover:underline"
+          className="text-[12px] font-medium text-[#2a7047] hover:underline"
         >
           Copy all
         </button>
@@ -56,7 +56,7 @@ export default function InviteLinks({ links }: { links: InviteLink[] }) {
           </li>
         ))}
       </ul>
-      <p role="status" aria-live="polite" className="min-h-[16px] text-[12px] break-all text-[#2f7d4f]">
+      <p role="status" aria-live="polite" className="min-h-[16px] text-[12px] break-all text-[#2a7047]">
         {status}
       </p>
     </div>

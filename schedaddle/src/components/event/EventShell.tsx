@@ -12,7 +12,7 @@ export default function EventShell({ children }: { children: React.ReactNode }) 
           <Link href="/" aria-label="Schedaddle home">
             <Logo size={18} markSize={28} />
           </Link>
-          <Link href="/" className="text-[14px] leading-[20px] text-[#676e7c] hover:text-[#1a1d29]">
+          <Link href="/" className="text-[14px] leading-[20px] text-[#5e6471] hover:text-[#1a1d29]">
             ← Back to Home
           </Link>
         </div>
@@ -21,7 +21,7 @@ export default function EventShell({ children }: { children: React.ReactNode }) 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-6 py-[32px] lg:px-[80px]">{children}</main>
 
       <footer className="border-t border-[#dce5df] bg-[#f8faf8]">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[12px] px-6 py-[28px] text-[13px] text-[#676e7c] sm:flex-row sm:items-center sm:justify-between lg:px-[80px]">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-[12px] px-6 py-[28px] text-[13px] text-[#5e6471] sm:flex-row sm:items-center sm:justify-between lg:px-[80px]">
           <p>© 2026 Schedaddle</p>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-[24px] font-medium">
             {FOOTER_LINKS.map((label) => (

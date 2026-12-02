@@ -11,8 +11,12 @@
   --brand: #2f7d4f;
   --brand-strong: #24603c;
   --brand-subtle: #e7f1eb;
+  /* PB-25: brand green for text. --brand is 4.3:1 on the light green tints,
+     under WCAG AA's 4.5:1; this shade passes on every surface below (4.65:1+).
+     Buttons keep --brand: white on it is 5.04:1. */
+  --brand-text: #2a7047;
   --ink: #1a1d29;
-  --ink-muted: #676e7c;
+  --ink-muted: #5e6471;
   --line: #dce5df;
   --surface-subtle: #f8faf8;
   --surface-card: #f4f8f5;
@@ -30,6 +34,7 @@
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-subtle: var(--brand-subtle);
+  --color-brand-text: var(--brand-text);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-line: var(--line);

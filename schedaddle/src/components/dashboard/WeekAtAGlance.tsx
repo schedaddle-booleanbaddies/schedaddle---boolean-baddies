@@ -49,7 +49,7 @@ export default async function WeekAtAGlance() {
               className={`flex flex-col gap-1.5 rounded-xl border p-3 text-center ${isToday ? "border-brand bg-brand-subtle" : "border-line bg-white"}`}
             >
               <p className="text-xs text-ink-muted">{day.toFormat("ccc")}</p>
-              <p className={`text-xl font-semibold ${isToday ? "text-brand" : "text-ink"}`}>{day.toFormat("d")}</p>
+              <p className={`text-xl font-semibold ${isToday ? "text-brand-text" : "text-ink"}`}>{day.toFormat("d")}</p>
               {!myWeek ? null : shifts.length === 0 ? (
                 <p className="rounded-lg bg-[#eef1ef] px-2 py-1.5 text-xs font-medium text-ink-muted">Off</p>
               ) : (

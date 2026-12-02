@@ -14,7 +14,7 @@ export default function MarkHandledButton({ action, guestName }: { action: Actio
       <button
         type="submit"
         disabled={saving}
-        className="shrink-0 rounded-[8px] border border-[#dce5df] bg-white px-[12px] py-[7px] text-[12px] font-medium text-[#1a1d29] hover:bg-[#f4f8f5] disabled:text-[#676e7c]"
+        className="shrink-0 rounded-[8px] border border-[#dce5df] bg-white px-[12px] py-[7px] text-[12px] font-medium text-[#1a1d29] hover:bg-[#f4f8f5] disabled:text-[#5e6471]"
       >
         {saving ? "Saving…" : "Mark handled"}
         <span className="sr-only">: {guestName}&apos;s request</span>

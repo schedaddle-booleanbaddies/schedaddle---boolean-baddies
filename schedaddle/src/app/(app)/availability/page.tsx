@@ -41,7 +41,7 @@ export default async function AvailabilityPage() {
       <div className="flex flex-wrap items-center justify-between gap-[16px]">
         <div className="flex flex-col gap-[5px]">
           <h1 className="text-[34px] font-semibold text-[#1a1d29]">Availability</h1>
-          <p className="text-[15px] text-[#676e7c]">Set your hours once. Use them for team polls and for booking links.</p>
+          <p className="text-[15px] text-[#5e6471]">Set your hours once. Use them for team polls and for booking links.</p>
         </div>
         <Link
           href="/availability/edit"
@@ -59,7 +59,7 @@ export default async function AvailabilityPage() {
           className="flex flex-wrap items-center gap-[20px] rounded-[12px] border-[1.5px] border-[#2f7d4f] bg-[#e9f3ec] px-[24px] py-[22px]"
         >
           <div className="flex min-w-0 flex-1 flex-col items-start gap-[5px]">
-            <span className="rounded-full bg-white px-[9px] py-[3px] text-[10px] font-semibold tracking-[1px] text-[#2f7d4f]">
+            <span className="rounded-full bg-white px-[9px] py-[3px] text-[10px] font-semibold tracking-[1px] text-[#2a7047]">
               YOUR INPUT
             </span>
             <h2 id="your-input-heading" className="text-[19px] font-semibold text-[#1a1d29]">
@@ -67,7 +67,7 @@ export default async function AvailabilityPage() {
                 ? `My availability - ${formatHours(totalMinutes(availability.windows))} hours free this week`
                 : "You haven't added your availability yet"}
             </h2>
-            <p className="text-[13px] text-[#676e7c]">
+            <p className="text-[13px] text-[#5e6471]">
               {hasWindows
                 ? `${summarize(availability.windows)} · Repeat weekly is on, so you only set this once.`
                 : "Add the hours you're usually free. Polls and booking links will use them."}

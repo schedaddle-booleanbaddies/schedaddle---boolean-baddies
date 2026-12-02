@@ -20,7 +20,7 @@ function Select({ children, ...props }: ComponentProps<"select">) {
     <span className="relative flex">
       <select
         {...props}
-        className="w-full appearance-none rounded-[8px] border border-[#dce5df] bg-white py-[12px] pr-[36px] pl-[14px] text-[14px] text-[#1a1d29] disabled:cursor-not-allowed disabled:text-[#676e7c]"
+        className="w-full appearance-none rounded-[8px] border border-[#dce5df] bg-white py-[12px] pr-[36px] pl-[14px] text-[14px] text-[#1a1d29] disabled:cursor-not-allowed disabled:text-[#5e6471]"
       >
         {children}
       </select>
@@ -77,7 +77,7 @@ export default function TeamDefaultsForm({
         <h2 id="team-defaults-heading" className="text-[19px] font-semibold text-[#1a1d29]">
           Team Defaults
         </h2>
-        <p className="text-[13px] text-[#676e7c]">Applied to every new poll and schedule in {teamName}.</p>
+        <p className="text-[13px] text-[#5e6471]">Applied to every new poll and schedule in {teamName}.</p>
       </div>
 
       <div className="flex flex-col gap-[16px] md:flex-row">
@@ -132,11 +132,11 @@ export default function TeamDefaultsForm({
 
       <p aria-live="polite" className="min-h-[16px] text-[13px]">
         {!canEdit ? (
-          <span className="text-[#676e7c]">{readOnlyNote ?? `Only an admin or manager of ${teamName} can change these.`}</span>
+          <span className="text-[#5e6471]">{readOnlyNote ?? `Only an admin or manager of ${teamName} can change these.`}</span>
         ) : saving ? (
-          <span className="text-[#676e7c]">Saving...</span>
+          <span className="text-[#5e6471]">Saving...</span>
         ) : result ? (
-          <span role={result.ok ? "status" : "alert"} className={result.ok ? "text-[#2f7d4f]" : "text-[#8a1c1c]"}>
+          <span role={result.ok ? "status" : "alert"} className={result.ok ? "text-[#2a7047]" : "text-[#8a1c1c]"}>
             {result.message}
           </span>
         ) : null}

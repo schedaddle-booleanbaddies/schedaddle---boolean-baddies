@@ -16,9 +16,9 @@ const SECTION =
   "flex flex-col gap-[18px] rounded-[12px] bg-[#f4f8f5] px-[28px] py-[26px] shadow-[0px_1px_3px_1px_rgba(20,32,26,0.04),0px_1px_2px_0px_rgba(20,32,26,0.06)]";
 const ROW = "flex items-center gap-[16px] border-t border-[#dce5df] pt-[14px]";
 const INPUT =
-  "w-full cursor-not-allowed rounded-[8px] border border-[#dce5df] bg-white px-[14px] py-[12px] text-[14px] text-[#676e7c]";
+  "w-full cursor-not-allowed rounded-[8px] border border-[#dce5df] bg-white px-[14px] py-[12px] text-[14px] text-[#5e6471]";
 const QUIET_BUTTON =
-  "shrink-0 cursor-not-allowed rounded-[8px] border border-[#dce5df] bg-white px-[16px] py-[9px] text-[13px] font-medium text-[#676e7c]";
+  "shrink-0 cursor-not-allowed rounded-[8px] border border-[#dce5df] bg-white px-[16px] py-[9px] text-[13px] font-medium text-[#5e6471]";
 const GREEN_BUTTON =
   "shrink-0 cursor-not-allowed rounded-[8px] bg-[#2f7d4f] px-[16px] py-[9px] text-[13px] font-medium text-white opacity-60";
 const DANGER_BUTTON =
@@ -40,7 +40,7 @@ function SectionHead({ title, description, soon = false }: { title: string; desc
         <h2 className="text-[19px] font-semibold text-[#1a1d29]">{title}</h2>
         {soon && <ComingSoon />}
       </div>
-      {description && <p className="text-[13px] text-[#676e7c]">{description}</p>}
+      {description && <p className="text-[13px] text-[#5e6471]">{description}</p>}
     </div>
   );
 }
@@ -69,7 +69,7 @@ function Meta({ title, description, badge }: { title: string; description: strin
         <p className="text-[15px] font-medium text-[#1a1d29]">{title}</p>
         {badge}
       </div>
-      <p className="text-[13px] text-[#676e7c]">{description}</p>
+      <p className="text-[13px] text-[#5e6471]">{description}</p>
     </div>
   );
 }
@@ -107,7 +107,7 @@ export default async function SettingsPage() {
 
       <div className="flex flex-col gap-[6px]">
         <h1 className="text-[36px] leading-[44px] font-semibold text-[#1a1d29]">Settings</h1>
-        <p className="text-[15px] text-[#676e7c]">Manage your profile, notifications and connected apps.</p>
+        <p className="text-[15px] text-[#5e6471]">Manage your profile, notifications and connected apps.</p>
       </div>
 
       <section className={SECTION}>
@@ -121,7 +121,7 @@ export default async function SettingsPage() {
           </span>
           <div className="flex flex-col gap-[3px]">
             <p className="text-[17px] font-semibold text-[#1a1d29]">{user.name}</p>
-            <p className="text-[14px] text-[#676e7c]">
+            <p className="text-[14px] text-[#5e6471]">
               {[user.title ?? roleLabel(user.role), user.teamName].join(" · ")}
             </p>
           </div>
@@ -187,7 +187,7 @@ export default async function SettingsPage() {
       ) : (
         <section role="alert" className={SECTION}>
           <SectionHead title="Team Defaults" />
-          <p className="text-[14px] text-[#676e7c]">
+          <p className="text-[14px] text-[#5e6471]">
             Your team&apos;s defaults couldn&apos;t be loaded. Refresh to try again. If it keeps happening, the
             database may be missing migration 021.
           </p>
@@ -222,7 +222,7 @@ export default async function SettingsPage() {
             title="Lock account after failed sign-ins"
             description="Temporarily lock the account and email a reset link. Protects against someone guessing a password."
           />
-          <span className="shrink-0 cursor-not-allowed rounded-[8px] border border-[#dce5df] bg-white px-[14px] py-[10px] text-[13px] text-[#676e7c]">
+          <span className="shrink-0 cursor-not-allowed rounded-[8px] border border-[#dce5df] bg-white px-[14px] py-[10px] text-[13px] text-[#5e6471]">
             After 5 attempts
           </span>
         </div>

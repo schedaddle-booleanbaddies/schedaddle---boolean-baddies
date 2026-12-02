@@ -30,7 +30,7 @@ export default function CopyLinkButton({ path, label = "Copy Link" }: { path?: s
         {status === "Copied" ? "Copied" : label}
       </button>
       {status && status !== "Copied" && (
-        <p role="status" className="max-w-[320px] text-right text-[12px] break-all text-[#676e7c]">
+        <p role="status" className="max-w-[320px] text-right text-[12px] break-all text-[#5e6471]">
           Copy this link: {status}
         </p>
       )}

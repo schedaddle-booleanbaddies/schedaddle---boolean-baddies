@@ -34,7 +34,7 @@ export default async function NewPollPage() {
 
       <div className="flex flex-col gap-[5px]">
         <h1 className="text-[34px] font-semibold text-[#1a1d29]">Create Availability Poll</h1>
-        <p className="text-[15px] text-[#676e7c]">
+        <p className="text-[15px] text-[#5e6471]">
           Ask your team when they are free. We collect the replies and surface the best time.
         </p>
       </div>
@@ -52,7 +52,7 @@ export default async function NewPollPage() {
       ) : (
         <section role="alert" className="rounded-[12px] bg-[#f4f8f5] p-[24px]">
           <h2 className="text-[19px] font-semibold text-[#1a1d29]">We couldn&apos;t load your team</h2>
-          <p className="mt-[6px] text-[14px] text-[#676e7c]">
+          <p className="mt-[6px] text-[14px] text-[#5e6471]">
             Refresh the page to try again. If it keeps happening, the database may be missing migration 009.
           </p>
         </section>

@@ -19,7 +19,7 @@ import { getSupabase } from "@/lib/supabase/client";
 
 const label = "text-[12px] font-medium text-[#1a1d29]";
 const inputBox =
-  "rounded-[8px] border border-[#dce5df] bg-white px-[14px] py-[12px] text-[14px] text-[#1a1d29] placeholder:text-[#676e7c]";
+  "rounded-[8px] border border-[#dce5df] bg-white px-[14px] py-[12px] text-[14px] text-[#1a1d29] placeholder:text-[#5e6471]";
 
 /** The Figma's 8:00 to 18:00, Monday to Sunday. */
 const DAY_START_HOUR = 8;
@@ -285,13 +285,13 @@ export default function HeroCreator() {
       <PaintGrid grid={grid} cells={cells} locked={creating} onChange={setCells} onCommit={setCells} size="hero" />
 
       <div className="flex w-full flex-wrap items-center justify-between gap-[8px]">
-        <p className="text-[12px] font-medium text-[#2f7d4f]">{hoursLabel(cells.size, slotMinutes)} marked</p>
+        <p className="text-[12px] font-medium text-[#2a7047]">{hoursLabel(cells.size, slotMinutes)} marked</p>
         <button
           type="button"
           aria-expanded={showManual}
           aria-controls="hero-manual-entry"
           onClick={() => setShowManual((open) => !open)}
-          className="text-[12px] font-medium text-[#2f7d4f] underline-offset-2 hover:underline"
+          className="text-[12px] font-medium text-[#2a7047] underline-offset-2 hover:underline"
         >
           {showManual ? "Hide typed times" : "Can't drag? Add times by day"}
         </button>
@@ -325,7 +325,7 @@ export default function HeroCreator() {
         <span className="text-[16px] font-medium text-white">{creating ? "Creating..." : "Create & Copy Link"}</span>
       </button>
 
-      <p className="w-full text-center text-[12px] text-[#676e7c]">
+      <p className="w-full text-center text-[12px] text-[#5e6471]">
         No sign-up. Share the link and everyone adds their times on the same page.
       </p>
     </form>

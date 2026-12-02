@@ -34,20 +34,20 @@ export default function EventRail({ grid, best, names }: EventRailProps) {
         aria-live="polite"
         className="flex w-full flex-col gap-[7px] rounded-[12px] border-[1.5px] border-[#2f7d4f] bg-[#e9f3ec] p-[18px]"
       >
-        <h2 className="text-[10px] font-semibold text-[#2f7d4f]">BEST TIME</h2>
+        <h2 className="text-[10px] font-semibold text-[#2a7047]">BEST TIME</h2>
         {best ? (
           <>
             <p className="text-[19px] font-semibold text-[#1a1d29]">
               {grid.days[best.day].label}, {clockLabel(grid.slots[best.slot])}
             </p>
-            <p className="text-[12px] text-[#676e7c]">
+            <p className="text-[12px] text-[#5e6471]">
               {bestTimeDetail(grid, best, names.length)}
             </p>
           </>
         ) : (
           <>
             <p className="text-[19px] font-semibold text-[#1a1d29]">No times yet</p>
-            <p className="text-[12px] text-[#676e7c]">
+            <p className="text-[12px] text-[#5e6471]">
               Once people mark when they are free, the time that suits the most
               of them shows up here.
             </p>
@@ -56,7 +56,7 @@ export default function EventRail({ grid, best, names }: EventRailProps) {
       </section>
 
       <section className="flex w-full flex-col gap-[10px] rounded-[12px] border border-[#dce5df] bg-white p-[18px]">
-        <h2 className="text-[10px] font-semibold text-[#676e7c]">WHO’S ADDED TIMES</h2>
+        <h2 className="text-[10px] font-semibold text-[#5e6471]">WHO’S ADDED TIMES</h2>
         {names.length > 0 ? (
           <ul className="flex flex-col gap-[10px]">
             {names.map((name, index) => (
@@ -71,7 +71,7 @@ export default function EventRail({ grid, best, names }: EventRailProps) {
         ) : (
           <p className="text-[13px] font-medium text-[#1a1d29]">Nobody yet</p>
         )}
-        <p className="text-[12px] text-[#676e7c]">
+        <p className="text-[12px] text-[#5e6471]">
           Anyone with the link can add theirs - we only know who has turned up so far.
         </p>
       </section>

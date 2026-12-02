@@ -22,7 +22,7 @@ export default function Logo({
         style={{ width: markSize, height: markSize }}
       />
       <span
-        className="font-semibold tracking-[-0.3px] text-[#2f7d4f]"
+        className="font-semibold tracking-[-0.3px] text-[#2a7047]"
         style={{ fontSize: size, lineHeight: "28px" }}
       >
         Schedaddle

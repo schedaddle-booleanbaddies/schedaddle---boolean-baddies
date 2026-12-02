@@ -30,7 +30,7 @@ function Item({ item, eventIcon }: { item: WeekItem; eventIcon: string }) {
       >
         <span className="text-[12px] font-semibold text-[#6b4b0f]">{timeRange(item)}</span>
         <span className="w-full truncate text-[10px] text-[#6b4b0f]">{item.title}</span>
-        <span className="w-full truncate text-[10px] text-[#8a6a2a]">{item.detail}</span>
+        <span className="w-full truncate text-[10px] text-[#876729]">{item.detail}</span>
       </div>
     );
   }
@@ -67,10 +67,10 @@ export default function DayColumn({
         isToday ? "border-[1.5px] border-[#2f7d4f] bg-[#e4f0e8]" : "border border-[#dce5df] bg-white"
       }`}
     >
-      <span className={`text-[11px] font-medium ${isToday ? "text-[#2f7d4f]" : "text-[#676e7c]"}`}>
+      <span className={`text-[11px] font-medium ${isToday ? "text-[#2a7047]" : "text-[#5e6471]"}`}>
         {day.toFormat("ccc")}
       </span>
-      <span className={`text-[20px] font-semibold ${isToday ? "text-[#2f7d4f]" : "text-[#1a1d29]"}`}>
+      <span className={`text-[20px] font-semibold ${isToday ? "text-[#2a7047]" : "text-[#1a1d29]"}`}>
         {day.toFormat("d")}
       </span>
 

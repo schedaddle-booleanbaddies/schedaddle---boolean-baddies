@@ -14,7 +14,7 @@ const TEXT = {
   lg: "px-[16px] text-[16px] leading-[24px]",
   md: "px-[14px] text-[14px] leading-[20px]",
 };
-const INPUT = "w-full bg-transparent text-[#1a1d29] outline-none placeholder:text-[#676e7c]";
+const INPUT = "w-full bg-transparent text-[#1a1d29] outline-none placeholder:text-[#5e6471]";
 
 export function Field({
   label,
@@ -34,7 +34,7 @@ export function Field({
     <div className={`flex w-full min-w-0 flex-col ${gap}`}>
       <label htmlFor={htmlFor} className="flex items-center gap-[6px]">
         <span className="text-[14px] leading-[20px] font-medium text-[#1a1d29]">{label}</span>
-        {hint && <span className="text-[12px] leading-[16px] text-[#676e7c]">{hint}</span>}
+        {hint && <span className="text-[12px] leading-[16px] text-[#5e6471]">{hint}</span>}
       </label>
       {children}
     </div>

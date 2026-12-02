@@ -7,7 +7,7 @@ import { NAME_MAX, PREFERRED_MAX, timeRequestProblem } from "@/lib/booking/time-
 type Action = (previous: RequestTimeResult, formData: FormData) => Promise<RequestTimeResult>;
 
 const INPUT =
-  "w-full rounded-[8px] border border-[#dce5df] bg-white px-[13px] py-[10px] text-[13px] text-[#1a1d29] placeholder:text-[#676e7c] focus:border-[#2f7d4f] focus:outline-none";
+  "w-full rounded-[8px] border border-[#dce5df] bg-white px-[13px] py-[10px] text-[13px] text-[#1a1d29] placeholder:text-[#5e6471] focus:border-[#2f7d4f] focus:outline-none";
 const LABEL = "text-[12px] font-medium text-[#1a1d29]";
 
 /**
@@ -39,7 +39,7 @@ export default function RequestTimeForm({
     return (
       <section role="status" className="flex w-full flex-col gap-[6px] rounded-[12px] bg-[#f4f8f5] p-[16px] text-left">
         <h3 className="text-[14px] font-semibold text-[#1a1d29]">Request sent</h3>
-        <p className="text-[12px] text-[#676e7c]">
+        <p className="text-[12px] text-[#5e6471]">
           {hostFirstName} will see it and can get back to you at <span className="font-medium text-[#1a1d29]">{email.trim()}</span>.
         </p>
       </section>
@@ -70,7 +70,7 @@ export default function RequestTimeForm({
         <h3 id="request-time-heading" className="text-[14px] font-semibold text-[#1a1d29]">
           Ask for a time instead
         </h3>
-        <p className="text-[12px] text-[#676e7c]">Tell {hostFirstName} when suits you, so they can open a slot.</p>
+        <p className="text-[12px] text-[#5e6471]">Tell {hostFirstName} when suits you, so they can open a slot.</p>
       </div>
 
       <label className="flex flex-col gap-[6px]">
@@ -133,7 +133,7 @@ export default function RequestTimeForm({
       >
         {sending ? "Sending…" : "Send Request"}
       </button>
-      <p className="text-[11px] text-[#676e7c]">Only {hostFirstName} sees these.</p>
+      <p className="text-[11px] text-[#5e6471]">Only {hostFirstName} sees these.</p>
     </form>
   );
 }

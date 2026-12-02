@@ -140,7 +140,7 @@ export default function PaintGrid({
     onCommit(next);
   }
 
-  const labelTone = locked ? "text-[#676e7c]/50" : "text-[#676e7c]";
+  const labelTone = locked ? "text-[#5e6471]/50" : "text-[#5e6471]";
   const height = rowHeight(grid, size);
   const sizes = gridSize(size);
 
