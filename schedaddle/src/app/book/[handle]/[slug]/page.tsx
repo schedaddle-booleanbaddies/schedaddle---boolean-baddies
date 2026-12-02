@@ -34,7 +34,7 @@ export default async function BookingPage({ params }: PageProps<"/book/[handle]/
       <EventShell>
         <section role="alert" className="mx-auto max-w-[540px] rounded-[16px] border border-[#dce5df] bg-white p-[32px] text-center">
           <h1 className="text-[20px] font-semibold text-[#1a1d29]">This booking page couldn&apos;t be loaded</h1>
-          <p className="mt-[6px] text-[14px] text-[#676e7c]">Refresh the page to try again.</p>
+          <p className="mt-[6px] text-[14px] text-[#5e6471]">Refresh the page to try again.</p>
         </section>
       </EventShell>
     );
@@ -53,13 +53,13 @@ export default async function BookingPage({ params }: PageProps<"/book/[handle]/
             <span className="flex size-[56px] items-center justify-center rounded-full bg-[#2f7d4f] text-[19px] font-semibold text-white">
               {initials(page.hostName)}
             </span>
-            <p className="text-[15px] text-[#676e7c]">{page.hostName}</p>
+            <p className="text-[15px] text-[#5e6471]">{page.hostName}</p>
             <h1 className="text-[26px] font-semibold text-[#1a1d29]">{page.name}</h1>
-            <p className="flex items-center gap-[9px] text-[13px] text-[#676e7c]">
+            <p className="flex items-center gap-[9px] text-[13px] text-[#5e6471]">
               <Image src="/figma/booking-host-clock.svg" alt="" width={16} height={16} className="size-[16px]" />
               {page.rules.durationMinutes} minutes
             </p>
-            <p className="flex items-center gap-[9px] text-[13px] text-[#676e7c]">
+            <p className="flex items-center gap-[9px] text-[13px] text-[#5e6471]">
               <Image src="/figma/booking-host-globe.svg" alt="" width={16} height={16} className="size-[16px]" />
               {zoneLabel(page.timeZone)}
             </p>

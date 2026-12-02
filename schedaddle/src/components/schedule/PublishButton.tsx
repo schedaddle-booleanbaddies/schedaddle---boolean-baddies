@@ -41,7 +41,7 @@ export default function PublishButton({
       <p
         id="publish-note"
         role={shown ? (shown.ok ? "status" : "alert") : undefined}
-        className={`text-[12px] ${blocked || (shown && !shown.ok) ? "text-[#8a1c1c]" : "text-[#676e7c]"}`}
+        className={`text-[12px] ${blocked || (shown && !shown.ok) ? "text-[#8a1c1c]" : "text-[#5e6471]"}`}
       >
         {shown?.message ?? note}
       </p>

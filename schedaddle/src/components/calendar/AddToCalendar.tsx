@@ -34,7 +34,7 @@ export default function AddToCalendar({ event, filename }: AddToCalendarProps) {
 
   return (
     <div className="flex flex-col gap-[7px] border-t border-[#c7e0d1] pt-[12px]">
-      <h3 className="text-[10px] font-semibold tracking-[0.9px] text-[#2f7d4f]">ADD TO CALENDAR</h3>
+      <h3 className="text-[10px] font-semibold tracking-[0.9px] text-[#2a7047]">ADD TO CALENDAR</h3>
       <div className="flex flex-wrap gap-[8px]">
         <a href={googleCalendarUrl(event)} target="_blank" rel="noopener noreferrer" className={BUTTON}>
           Google

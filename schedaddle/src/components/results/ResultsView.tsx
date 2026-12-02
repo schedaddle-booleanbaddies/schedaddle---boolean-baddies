@@ -144,20 +144,20 @@ export default function ResultsView({ event, people, onSetRequired, eventTitle }
             <button
               type="button"
               onClick={() => setFocusKey(null)}
-              className="text-[12px] leading-[16px] font-medium text-[#2f7d4f] hover:underline"
+              className="text-[12px] leading-[16px] font-medium text-[#2a7047] hover:underline"
             >
               Show everyone
             </button>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-[8px]">
-            <p className="text-[12px] leading-[16px] text-[#676e7c]">Darker green = more people available</p>
+            <p className="text-[12px] leading-[16px] text-[#5e6471]">Darker green = more people available</p>
             <div className="flex items-center gap-[4px]" aria-hidden="true">
-              <span className="text-[12px] leading-[16px] text-[#676e7c]">0</span>
+              <span className="text-[12px] leading-[16px] text-[#5e6471]">0</span>
               {SHADES.slice(1).map((shade) => (
                 <span key={shade} className="h-[12px] w-[20px] rounded-[3px]" style={{ backgroundColor: shade }} />
               ))}
-              <span className="text-[12px] leading-[16px] text-[#676e7c]">{counted.length}</span>
+              <span className="text-[12px] leading-[16px] text-[#5e6471]">{counted.length}</span>
             </div>
           </div>
         )}
@@ -178,7 +178,7 @@ export default function ResultsView({ event, people, onSetRequired, eventTitle }
           <div className="flex flex-col gap-[4px] border-t border-[#dce5df] pt-[10px]">
             <h3 className="text-[12px] font-semibold text-[#1a1d29]">{focused.name} is free</h3>
             {focused.ranges.length === 0 ? (
-              <p className="text-[12px] text-[#676e7c]">No times marked.</p>
+              <p className="text-[12px] text-[#5e6471]">No times marked.</p>
             ) : (
               <ul className="flex flex-col gap-[2px] text-[12px] text-[#1a1d29]">
                 {describeTimes(focused.ranges, event.timeZone).map((line) => (
@@ -194,13 +194,13 @@ export default function ResultsView({ event, people, onSetRequired, eventTitle }
         aria-live="polite"
         className="flex w-full shrink-0 flex-col gap-[7px] rounded-[12px] border-[1.5px] border-[#2f7d4f] bg-[#e9f3ec] p-[18px] lg:w-[280px]"
       >
-        <h2 className="text-[10px] font-semibold tracking-[0.9px] text-[#2f7d4f]">BEST TIME</h2>
+        <h2 className="text-[10px] font-semibold tracking-[0.9px] text-[#2a7047]">BEST TIME</h2>
         {best ? (
           <>
             <p className="text-[19px] font-semibold text-[#1a1d29]">
               {grid.days[best.day].label} {clockLabel(grid.slots[best.slot])}
             </p>
-            <p className="text-[12px] text-[#676e7c]">{bestTimeDetail(grid, best, counted.length)}</p>
+            <p className="text-[12px] text-[#5e6471]">{bestTimeDetail(grid, best, counted.length)}</p>
             {eventTitle && (
               <AddToCalendar
                 event={{
@@ -216,7 +216,7 @@ export default function ResultsView({ event, people, onSetRequired, eventTitle }
         ) : (
           <>
             <p className="text-[19px] font-semibold text-[#1a1d29]">No times yet</p>
-            <p className="text-[12px] text-[#676e7c]">
+            <p className="text-[12px] text-[#5e6471]">
               Once people answer, the time that works for the most of them shows here.
             </p>
           </>
@@ -226,7 +226,7 @@ export default function ResultsView({ event, people, onSetRequired, eventTitle }
       <section className={`${CARD} flex w-full shrink-0 flex-col gap-[8px] p-[20px] lg:w-[280px]`}>
         <div className="flex items-center justify-between">
           <h2 className="text-[14px] leading-[20px] font-medium text-[#1a1d29]">Responders</h2>
-          <p className="text-[12px] leading-[16px] text-[#676e7c]">
+          <p className="text-[12px] leading-[16px] text-[#5e6471]">
             {responded} / {people.length}
           </p>
         </div>
@@ -241,10 +241,12 @@ export default function ResultsView({ event, people, onSetRequired, eventTitle }
                 onContextMenu={(event) => openMenu(event, person.key)}
                 className="relative flex items-center gap-[10px]"
               >
+                {/* PB-25: a dashed ring, not fading, marks someone who isn't counted:
+                    opacity dropped the initials to 3:1. */}
                 <span
                   aria-hidden="true"
                   className={`flex size-[28px] shrink-0 items-center justify-center rounded-full text-[12px] leading-[16px] text-[#1a1d29] ${
-                    faded ? "opacity-50" : ""
+                    faded ? "border border-dashed border-[#5e6471]" : ""
                   }`}
                   style={{ backgroundColor: AVATAR_COLOURS[index % AVATAR_COLOURS.length] }}
                 >
@@ -257,14 +259,21 @@ export default function ResultsView({ event, people, onSetRequired, eventTitle }
                   aria-pressed={focusKey === person.key}
                   title={person.responded ? `Show only ${person.name}'s times` : undefined}
                   className={`min-w-0 flex-1 truncate text-left text-[14px] leading-[20px] enabled:hover:underline ${
-                    faded ? "text-[#676e7c]" : "text-[#1a1d29]"
+                    faded ? "text-[#5e6471]" : "text-[#1a1d29]"
                   } ${out ? "line-through" : ""} ${focusKey === person.key ? "font-semibold" : ""}`}
                 >
                   {person.name}
-                  <span className="sr-only">
-                    {person.responded ? ", responded" : ", hasn't responded"}
-                    {out ? ", left out of the results" : ""}
-                  </span>
+                  {/* PB-25 AC 3: say who hasn't replied in words, not only by greying the name. */}
+                  {person.responded ? (
+                    <span className="sr-only">, responded</span>
+                  ) : (
+                    <span className="text-[12px]">
+                      <span aria-hidden="true"> · </span>
+                      <span className="sr-only">, </span>
+                      no reply yet
+                    </span>
+                  )}
+                  {out && <span className="sr-only">, left out of the results</span>}
                 </button>
                 {person.isRequired && (
                   <span className="rounded-full bg-[#dcefe3] px-[8px] py-[2px] text-[11px] font-medium text-[#1f5637]">
@@ -276,7 +285,7 @@ export default function ResultsView({ event, people, onSetRequired, eventTitle }
                   onClick={(event) => openMenu(event, person.key)}
                   aria-label={`Options for ${person.name}`}
                   aria-expanded={menuFor === person.key}
-                  className="flex size-[28px] items-center justify-center rounded-[6px] text-[#676e7c] hover:bg-white"
+                  className="flex size-[28px] items-center justify-center rounded-[6px] text-[#5e6471] hover:bg-white"
                 >
                   ⋯
                 </button>
@@ -338,13 +347,13 @@ export default function ResultsView({ event, people, onSetRequired, eventTitle }
           })}
         </ul>
 
-        <p className="text-[12px] leading-[16px] text-[#676e7c]">
+        <p className="text-[12px] leading-[16px] text-[#5e6471]">
           {onSetRequired
             ? "Select a name to see their times. Right-click a responder to set priority or remove from results."
             : "Select a name to see their times. Right-click a responder to leave them out of the results."}
         </p>
         {message && (
-          <p role="status" className="text-[12px] leading-[16px] text-[#2f7d4f]">
+          <p role="status" className="text-[12px] leading-[16px] text-[#2a7047]">
             {message}
           </p>
         )}

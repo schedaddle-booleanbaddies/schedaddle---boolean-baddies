@@ -24,7 +24,7 @@ export default function GreetingRow({
         <h1 className="text-[34px] leading-[41px] font-semibold text-[#1a1d29]">
           {greeting}, {name}
         </h1>
-        <p className="text-[15px] text-[#676e7c]">{subline}</p>
+        <p className="text-[15px] text-[#5e6471]">{subline}</p>
       </div>
 
       {action}

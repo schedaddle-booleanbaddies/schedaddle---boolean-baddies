@@ -54,7 +54,7 @@ export default async function PollResultsPage({ params }: PollPageProps) {
       <div className="flex flex-wrap items-center justify-between gap-[16px]">
         <div className="flex min-w-0 flex-col gap-[4px]">
           <h1 className="text-[36px] leading-[44px] font-semibold text-[#1a1d29]">Results: Group Availability</h1>
-          <p className="text-[14px] leading-[20px] text-[#676e7c]">
+          <p className="text-[14px] leading-[20px] text-[#5e6471]">
             {poll.title} · {responded} of {invitees.length} responded · {state}
           </p>
         </div>

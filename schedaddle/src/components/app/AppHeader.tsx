@@ -17,16 +17,16 @@ export default async function AppHeader({ page, trail = [] }: { page: string; tr
   return (
     <div className="flex items-center justify-between border-b border-[#dce5df] pb-[16px]">
       <nav aria-label="Breadcrumb" className="flex items-center gap-[7px] text-[13px]">
-        <span className="text-[#676e7c]">Schedaddle</span>
+        <span className="text-[#5e6471]">Schedaddle</span>
         {trail.map((crumb) => (
           <Fragment key={crumb.href}>
-            <span className="text-[#676e7c]">/</span>
-            <Link href={crumb.href} className="text-[#676e7c] hover:text-[#1a1d29]">
+            <span className="text-[#5e6471]">/</span>
+            <Link href={crumb.href} className="text-[#5e6471] hover:text-[#1a1d29]">
               {crumb.label}
             </Link>
           </Fragment>
         ))}
-        <span className="text-[#676e7c]">/</span>
+        <span className="text-[#5e6471]">/</span>
         <span aria-current="page" className="font-medium text-[#1a1d29]">
           {page}
         </span>

@@ -125,7 +125,7 @@ export default function InviteDialog({
               <button
                 type="submit"
                 aria-disabled={regenerating}
-                className="text-[13px] font-medium text-brand hover:underline aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:no-underline"
+                className="text-[13px] font-medium text-brand-text hover:underline aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:no-underline"
               >
                 {regenerating ? "Regenerating…" : "Regenerate Code"}
               </button>

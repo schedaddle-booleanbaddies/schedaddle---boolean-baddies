@@ -101,7 +101,7 @@ export default function SwapPicker({
                 const day = DateTime.fromISO(iso, { zone });
                 return (
                   <th key={iso} scope="col" className="text-center font-normal">
-                    <span className="block text-[12px] text-[#676e7c]">{day.toFormat("ccc")}</span>
+                    <span className="block text-[12px] text-[#5e6471]">{day.toFormat("ccc")}</span>
                     <span className="block text-[20px] font-semibold text-[#1a1d29]">{day.toFormat("d")}</span>
                   </th>
                 );
@@ -117,7 +117,7 @@ export default function SwapPicker({
                     <span className="block text-[13px] font-semibold text-[#1a1d29]">
                       {isMe ? "You" : member.displayName}
                     </span>
-                    <span className="block text-[12px] text-[#676e7c]">{member.title}</span>
+                    <span className="block text-[12px] text-[#5e6471]">{member.title}</span>
                   </th>
                   {days.map((iso) => {
                     const dayShifts = weekShifts.filter(
@@ -158,7 +158,7 @@ export default function SwapPicker({
                                   selected
                                     ? "border-2 border-[#1a1d29] bg-[#6fc485] font-semibold"
                                     : blocked
-                                      ? "cursor-not-allowed border border-dashed border-[#9fb8a8] bg-[#eef3ef] text-[#676e7c]"
+                                      ? "cursor-not-allowed border border-dashed border-[#9fb8a8] bg-[#eef3ef] text-[#5e6471]"
                                       : "border border-transparent bg-[#a6dab4] hover:border-[#2f7d4f]"
                                 }`}
                               >
@@ -186,11 +186,11 @@ export default function SwapPicker({
 
       {sent ? (
         <section aria-live="polite" className="flex flex-col items-center gap-[12px] rounded-[16px] border border-[#dce5df] bg-white p-[24px] text-center">
-          <span aria-hidden="true" className="flex size-[56px] items-center justify-center rounded-[999px] bg-[#e7f1eb] text-[24px] text-[#2f7d4f]">
+          <span aria-hidden="true" className="flex size-[56px] items-center justify-center rounded-[999px] bg-[#e7f1eb] text-[24px] text-[#2a7047]">
             ✓
           </span>
           <h2 className="text-[20px] font-semibold text-[#1a1d29]">Swap request sent</h2>
-          <p className="text-[14px] text-[#676e7c]">
+          <p className="text-[14px] text-[#5e6471]">
             {sent.teammate} and {managerName} both need to confirm. Nothing changes on the schedule until then.
           </p>
           <p className="rounded-[8px] bg-[#f4f8f5] px-[14px] py-[8px] text-[13px] text-[#1a1d29]">
@@ -293,7 +293,7 @@ function Step({ number, title, done, children }: { number: number; title: string
       >
         {done ? "✓" : number}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-[2px] text-[13px] text-[#676e7c]">
+      <div className="flex min-w-0 flex-1 flex-col gap-[2px] text-[13px] text-[#5e6471]">
         <h2 className="text-[15px] font-semibold text-[#1a1d29]">{title}</h2>
         {children}
       </div>

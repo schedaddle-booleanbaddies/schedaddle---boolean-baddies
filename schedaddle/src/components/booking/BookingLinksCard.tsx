@@ -51,9 +51,9 @@ export default function BookingLinksCard({
       <h2 id="booking-links-heading" className="text-[19px] font-semibold text-[#1a1d29]">
         Booking Links
       </h2>
-      <p className="text-[13px] text-[#676e7c]">Share a link. People pick a slot from your free hours.</p>
+      <p className="text-[13px] text-[#5e6471]">Share a link. People pick a slot from your free hours.</p>
       {data && data.links.length > 0 && (
-        <p className="text-[12px] text-[#676e7c]">
+        <p className="text-[12px] text-[#5e6471]">
           {data.calendarSyncedAt
             ? `Times that clash with your shifts or calendar are hidden. Calendar checked ${ago(data.calendarSyncedAt)}.`
             : "Times that clash with your shifts are hidden. Connect your calendar to hide its busy times too."}
@@ -61,11 +61,11 @@ export default function BookingLinksCard({
       )}
 
       {data === null ? (
-        <p role="alert" className="w-full border-t border-[#dce5df] pt-[12px] text-[13px] text-[#676e7c]">
+        <p role="alert" className="w-full border-t border-[#dce5df] pt-[12px] text-[13px] text-[#5e6471]">
           Booking links couldn&apos;t be loaded. Refresh to try again.
         </p>
       ) : data.links.length === 0 ? (
-        <p className="w-full border-t border-[#dce5df] pt-[12px] text-[13px] text-[#676e7c]">No booking links yet.</p>
+        <p className="w-full border-t border-[#dce5df] pt-[12px] text-[13px] text-[#5e6471]">No booking links yet.</p>
       ) : (
         <ul className="flex w-full flex-col gap-[14px]">
           {data.links.map((link) => {
@@ -76,7 +76,7 @@ export default function BookingLinksCard({
                 <div className="flex w-full items-center gap-[12px]">
                   <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                     <span className="truncate text-[14px] font-medium text-[#1a1d29]">{link.name}</span>
-                    <span className="text-[12px] text-[#676e7c]">
+                    <span className="text-[12px] text-[#5e6471]">
                       {link.bookedThisWeek} booked this week
                       {requestCount(requests, link.id)}
                       {!link.blockConflicts && " · ignores shifts and calendar"}
@@ -104,7 +104,7 @@ export default function BookingLinksCard({
             <h3 id="time-requests-heading" className="text-[14px] font-semibold text-[#1a1d29]">
               Time requests ({requests.length})
             </h3>
-            <p className="text-[12px] text-[#676e7c]">People who asked for a time when a link was fully booked.</p>
+            <p className="text-[12px] text-[#5e6471]">People who asked for a time when a link was fully booked.</p>
           </div>
           <ul className="flex w-full flex-col gap-[8px]">
             {requests.map((request) => (
@@ -112,13 +112,13 @@ export default function BookingLinksCard({
                 <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
                   <span className="text-[13px] font-medium text-[#1a1d29]">
                     {request.guestName}
-                    <span className="font-normal text-[#676e7c]">
+                    <span className="font-normal text-[#5e6471]">
                       {" "}
                       · {request.linkName} · {ago(request.createdAt)}
                     </span>
                   </span>
                   <p className="text-[13px] break-words whitespace-pre-line text-[#1a1d29]">&ldquo;{request.preferred}&rdquo;</p>
-                  <a href={replyHref(request)} className="w-fit truncate text-[12px] text-[#2f7d4f] underline underline-offset-2">
+                  <a href={replyHref(request)} className="w-fit truncate text-[12px] text-[#2a7047] underline underline-offset-2">
                     Reply to {request.guestEmail}
                   </a>
                 </div>

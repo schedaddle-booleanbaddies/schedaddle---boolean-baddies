@@ -209,13 +209,13 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
 
       <div className="flex flex-col gap-[4px]">
         <h1 className="text-[36px] leading-[44px] font-semibold text-[#1a1d29]">{title}</h1>
-        <p className="text-[14px] leading-[20px] text-[#676e7c]">
+        <p className="text-[14px] leading-[20px] text-[#5e6471]">
           {props.kind === "weekly"
             ? "Mark when you're usually free. Polls and booking links use these hours, so you only set them once."
             : "Mark when you're free for the upcoming week. Drag across the grid, or add times manually."}
         </p>
         {props.kind === "poll" && props.prefilledFromSaved && !closed && (
-          <p className="text-[13px] text-[#2f7d4f]">
+          <p className="text-[13px] text-[#2a7047]">
             Filled in from your saved hours. Change anything that&apos;s different this week.
           </p>
         )}
@@ -300,7 +300,7 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
             <h2 className="text-[14px] leading-[20px] font-medium text-[#1a1d29]">
               {closed ? "This poll is closed" : "Drag to select your free hours"}
             </h2>
-            <p className="text-[12px] leading-[16px] text-[#676e7c]">
+            <p className="text-[12px] leading-[16px] text-[#5e6471]">
               {closed ? "It isn't taking any more answers." : "Tip: hold Shift to extend a selection"}
             </p>
           </div>
@@ -317,12 +317,12 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
             onChange={setCells}
             onCommit={setCells}
           />
-          <p className="text-[12px] font-medium text-[#2f7d4f]" aria-live="polite">
+          <p className="text-[12px] font-medium text-[#2a7047]" aria-live="polite">
             {hoursLabel(cells.size, grid.slotMinutes)} marked
           </p>
           {calendar && (
             <>
-              <p className="text-[12px] text-[#676e7c]">
+              <p className="text-[12px] text-[#5e6471]">
                 Green = you are free · Gray = busy in {calendar.name}
               </p>
               {/* PB-08 AC 2: a heads-up, never a block. What's marked is what's saved. */}
@@ -344,7 +344,7 @@ export default function AvailabilityInput(props: AvailabilityInputProps) {
               <p id="repeat-weekly-label" className="text-[14px] leading-[20px] font-medium text-[#1a1d29]">
                 Repeat Weekly
               </p>
-              <p className="text-[12px] leading-[16px] text-[#676e7c]">
+              <p className="text-[12px] leading-[16px] text-[#5e6471]">
                 {props.kind === "weekly"
                   ? "These are your hours for every week."
                   : "Apply this availability every week."}

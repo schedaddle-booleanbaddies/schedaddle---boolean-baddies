@@ -59,7 +59,7 @@ export default function AnnouncementCard({
             </time>
           )}
           {second && (
-            <span className="rounded-full bg-[#e4f0e8] px-[8px] py-[2px] text-[10px] font-semibold tracking-[0.04em] text-brand">
+            <span className="rounded-full bg-[#e4f0e8] px-[8px] py-[2px] text-[10px] font-semibold tracking-[0.04em] text-brand-text">
               EN + {second.language.toUpperCase()}
             </span>
           )}

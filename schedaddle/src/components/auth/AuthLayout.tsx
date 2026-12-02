@@ -14,18 +14,18 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Link href="/" aria-label="Schedaddle home">
           <Logo size={18} markSize={28} />
         </Link>
-        <Link href="/" className="text-[14px] leading-[20px] text-[#676e7c] hover:text-[#2f7d4f]">
+        <Link href="/" className="text-[14px] leading-[20px] text-[#5e6471] hover:text-[#2a7047]">
           ← Back to Home
         </Link>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-[24px]">{children}</main>
 
-      <footer className="flex flex-wrap items-center justify-between gap-[16px] border-t border-[#dce5df] bg-[#f8faf8] px-6 py-[28px] text-[13px] text-[#676e7c] lg:px-[80px]">
+      <footer className="flex flex-wrap items-center justify-between gap-[16px] border-t border-[#dce5df] bg-[#f8faf8] px-6 py-[28px] text-[13px] text-[#5e6471] lg:px-[80px]">
         <p>© 2026 Schedaddle</p>
         <div className="flex items-center gap-[24px] font-medium">
           {FOOTER_LINKS.map((label) => (
-            <Link key={label} href="#" className="hover:text-[#2f7d4f]">
+            <Link key={label} href="#" className="hover:text-[#2a7047]">
               {label}
             </Link>
           ))}
@@ -51,7 +51,7 @@ export function AuthDivider({ label }: { label: string }) {
   return (
     <div className="flex w-full items-center gap-[12px]">
       <span className="h-px min-w-px flex-1 bg-[#dce5df]" />
-      <span className="text-[12px] text-[#676e7c]">{label}</span>
+      <span className="text-[12px] text-[#5e6471]">{label}</span>
       <span className="h-px min-w-px flex-1 bg-[#dce5df]" />
     </div>
   );

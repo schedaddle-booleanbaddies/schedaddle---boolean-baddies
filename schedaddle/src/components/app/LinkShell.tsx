@@ -32,7 +32,7 @@ export default function LinkShell({
             <Link href="/" aria-label="Schedaddle home">
               <Logo size={18} markSize={28} />
             </Link>
-            <span className="hidden text-[13px] text-[#676e7c] sm:inline">{breadcrumb}</span>
+            <span className="hidden text-[13px] text-[#5e6471] sm:inline">{breadcrumb}</span>
           </div>
           <span className="flex items-center gap-[9px]">
             <span className="flex size-[30px] items-center justify-center rounded-full bg-[#2f7d4f] text-[11px] font-semibold text-white">

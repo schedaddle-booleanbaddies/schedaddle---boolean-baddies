@@ -45,13 +45,13 @@ export default async function BookingConfirmedPage({
             <Image src="/figma/booking-confirmed-check.svg" alt="" width={28} height={28} className="size-[28px]" />
           </span>
           <h1 className="text-[24px] font-semibold text-[#1a1d29]">You&rsquo;re booked with {firstName}</h1>
-          <p className="text-[14px] text-[#676e7c]">Add it to your calendar so you don&rsquo;t miss it.</p>
+          <p className="text-[14px] text-[#5e6471]">Add it to your calendar so you don&rsquo;t miss it.</p>
 
           <dl className="flex w-full flex-col gap-[12px] rounded-[12px] bg-[#f4f8f5] px-[22px] py-[20px] text-left">
             <div className="flex items-center gap-[12px]">
               <Image src="/figma/booking-confirmed-when.svg" alt="" width={17} height={17} className="size-[17px] shrink-0" />
               <div className="flex flex-col gap-px font-medium">
-                <dt className="text-[11px] text-[#676e7c]">When</dt>
+                <dt className="text-[11px] text-[#5e6471]">When</dt>
                 <dd className="text-[14px] text-[#1a1d29]">
                   {start.toFormat("cccc, MMMM d")} · {start.toFormat("HH:mm")} – {end.toFormat("HH:mm")}
                 </dd>
@@ -60,7 +60,7 @@ export default async function BookingConfirmedPage({
             <div className="flex items-center gap-[12px]">
               <Image src="/figma/booking-confirmed-length.svg" alt="" width={17} height={17} className="size-[17px] shrink-0" />
               <div className="flex flex-col gap-px font-medium">
-                <dt className="text-[11px] text-[#676e7c]">Length</dt>
+                <dt className="text-[11px] text-[#5e6471]">Length</dt>
                 <dd className="text-[14px] text-[#1a1d29]">
                   {booking.durationMinutes} minutes · {zoneName(booking.timeZone)}
                 </dd>
@@ -80,7 +80,7 @@ export default async function BookingConfirmedPage({
             </a>
           </div>
 
-          <Link href={bookingPath(handle, slug)} className="text-[13px] font-medium text-[#2f7d4f] hover:underline">
+          <Link href={bookingPath(handle, slug)} className="text-[13px] font-medium text-[#2a7047] hover:underline">
             Book another time
           </Link>
         </div>

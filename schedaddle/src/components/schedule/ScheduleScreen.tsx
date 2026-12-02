@@ -158,7 +158,7 @@ export default async function ScheduleScreen({
       <div className="mt-[24px] flex flex-wrap items-start justify-between gap-[16px]">
         <div className="flex min-w-0 flex-col gap-[5px]">
           <h1 className="text-[34px] font-semibold text-[#1a1d29]">{team.name} schedule</h1>
-          <p className="text-[15px] text-[#676e7c]">
+          <p className="text-[15px] text-[#5e6471]">
             {weekLabel} · times in {weekStart.offsetNameLong}
           </p>
         </div>
@@ -177,7 +177,7 @@ export default async function ScheduleScreen({
             Next week →
           </Link>
         </nav>
-        <p className="text-[13px] text-[#676e7c]">{counts.join(" · ")}</p>
+        <p className="text-[13px] text-[#5e6471]">{counts.join(" · ")}</p>
       </div>
 
       {openSwaps.length > 0 && (
@@ -185,7 +185,7 @@ export default async function ScheduleScreen({
           <h2 id="swaps-heading" className="text-[20px] font-semibold text-[#1a1d29]">
             Swap requests
           </h2>
-          <p className="mt-[4px] text-[13px] text-[#676e7c]">
+          <p className="mt-[4px] text-[13px] text-[#5e6471]">
             The schedule stays as it is until you approve. Approving swaps the people on both shifts.
           </p>
           <div className="mt-[12px] grid gap-[12px] lg:grid-cols-2">
@@ -262,7 +262,7 @@ export default async function ScheduleScreen({
                 </div>
 
                 {dayShifts.length === 0 ? (
-                  <p className="py-[8px] text-center text-[12px] text-[#676e7c]">No shifts</p>
+                  <p className="py-[8px] text-center text-[12px] text-[#5e6471]">No shifts</p>
                 ) : (
                   dayShifts.map((shift) => {
                     const check = checkAssigned(shift, allShifts, availability);
@@ -311,7 +311,7 @@ export default async function ScheduleScreen({
       {memberLinks.length > 0 && (
         <details className="mt-[24px] rounded-[12px] border border-[#dce5df] p-[16px]">
           <summary className="cursor-pointer text-[15px] font-semibold text-[#1a1d29]">Team members&apos; swap links</summary>
-          <p className="mt-[8px] text-[13px] text-[#676e7c]">
+          <p className="mt-[8px] text-[13px] text-[#5e6471]">
             For people who haven&apos;t signed in yet: each requests and answers swaps through their own private
             link, so send each person only their own. People who have signed in open Shift Swap themselves.
           </p>

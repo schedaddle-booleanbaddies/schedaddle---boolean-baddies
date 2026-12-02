@@ -20,7 +20,7 @@ export default function TopNav() {
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="px-[7px] text-[16px] leading-[24px] text-[#1a1d29] hover:text-[#2f7d4f]"
+                  className="px-[7px] text-[16px] leading-[24px] text-[#1a1d29] hover:text-[#2a7047]"
                 >
                   {l.label}
                 </Link>
@@ -30,7 +30,7 @@ export default function TopNav() {
 
           <Link
             href="/login"
-            className="rounded-[999px] border-[1.4px] border-[#2f7d4f] bg-white px-[20px] py-[12px] text-[14px] leading-[24px] font-medium text-[#2f7d4f]"
+            className="rounded-[999px] border-[1.4px] border-[#2f7d4f] bg-white px-[20px] py-[12px] text-[14px] leading-[24px] font-medium text-[#2a7047]"
           >
             Log In
           </Link>

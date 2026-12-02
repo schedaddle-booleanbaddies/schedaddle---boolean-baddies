@@ -47,7 +47,7 @@ export default async function MyWeekPage({ searchParams }: PageProps<"/my-week">
       <div className="flex flex-wrap items-center justify-between gap-[16px]">
         <div className="flex flex-col gap-[5px]">
           <h1 className="text-[34px] font-semibold text-[#1a1d29]">My Week</h1>
-          <p className="text-[15px] text-[#676e7c]">
+          <p className="text-[15px] text-[#5e6471]">
             {weekRangeLabel(weekStart)} · your shifts and your calendar in one place
           </p>
         </div>
@@ -68,7 +68,7 @@ export default async function MyWeekPage({ searchParams }: PageProps<"/my-week">
           <span className="rounded-[8px] bg-white px-[20px] py-[9px] text-[14px] font-medium text-[#1a1d29] shadow-[0px_1px_3px_1px_rgba(20,32,26,0.04),0px_1px_2px_0px_rgba(20,32,26,0.06)]">
             My Week
           </span>
-          <span className="rounded-[8px] px-[20px] py-[9px] text-[14px] font-medium text-[#676e7c]">Team</span>
+          <span className="rounded-[8px] px-[20px] py-[9px] text-[14px] font-medium text-[#5e6471]">Team</span>
         </div>
 
         {/* PB-15 AC 4. Not in the Figma; the same controls as the PB-05 schedule. */}
@@ -77,7 +77,7 @@ export default async function MyWeekPage({ searchParams }: PageProps<"/my-week">
             ← Previous week
           </Link>
           <Link
-            className={`${NAV_LINK} ${navigation.isThisWeek ? "border-[#2f7d4f] font-medium text-[#2f7d4f]" : ""}`}
+            className={`${NAV_LINK} ${navigation.isThisWeek ? "border-[#2f7d4f] font-medium text-[#2a7047]" : ""}`}
             aria-current={navigation.isThisWeek ? "page" : undefined}
             href="/my-week"
           >
@@ -108,7 +108,7 @@ export default async function MyWeekPage({ searchParams }: PageProps<"/my-week">
         />
       )}
       {!myWeek && (
-        <p role="alert" className="rounded-[10px] border border-[#dce5df] bg-[#f4f8f5] px-[16px] py-[12px] text-[14px] text-[#676e7c]">
+        <p role="alert" className="rounded-[10px] border border-[#dce5df] bg-[#f4f8f5] px-[16px] py-[12px] text-[14px] text-[#5e6471]">
           We couldn&apos;t load your shifts and bookings. Refresh to try again. If it keeps happening, the database may
           be missing migration 016.
         </p>
@@ -118,16 +118,16 @@ export default async function MyWeekPage({ searchParams }: PageProps<"/my-week">
       <ul aria-label="Key" className="flex flex-wrap items-center gap-x-[20px] gap-y-[8px]">
         <li className="flex items-center gap-[8px]">
           <span className={`h-[12px] w-[16px] rounded-[3px] ${ITEM_STYLES.shift}`} />
-          <span className="text-[13px] text-[#676e7c]">Schedaddle shift</span>
+          <span className="text-[13px] text-[#5e6471]">Schedaddle shift</span>
         </li>
         <li className="flex items-center gap-[8px]">
           <span className={`h-[12px] w-[16px] rounded-[3px] ${ITEM_STYLES.booking}`} />
-          <span className="text-[13px] text-[#676e7c]">Booking</span>
+          <span className="text-[13px] text-[#5e6471]">Booking</span>
         </li>
         {label && (
           <li className="flex items-center gap-[8px]">
             <span className={`h-[12px] w-[16px] rounded-[3px] ${ITEM_STYLES.event}`} />
-            <span className="text-[13px] text-[#676e7c]">{label.name} event</span>
+            <span className="text-[13px] text-[#5e6471]">{label.name} event</span>
           </li>
         )}
       </ul>

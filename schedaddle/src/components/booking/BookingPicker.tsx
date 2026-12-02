@@ -12,7 +12,7 @@ type RequestAction = (previous: RequestTimeResult, formData: FormData) => Promis
 
 const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const INPUT =
-  "w-full rounded-[8px] border border-[#dce5df] bg-white px-[13px] py-[11px] text-[13px] text-[#1a1d29] placeholder:text-[#676e7c] focus:border-[#2f7d4f] focus:outline-none";
+  "w-full rounded-[8px] border border-[#dce5df] bg-white px-[13px] py-[11px] text-[13px] text-[#1a1d29] placeholder:text-[#5e6471] focus:border-[#2f7d4f] focus:outline-none";
 
 /** The visitor's own time zone; the host's on the server, so the first render matches. */
 function useVisitorZone(hostZone: string): string {
@@ -110,7 +110,7 @@ export default function BookingPicker({
                 aria-label="Previous month"
                 disabled={monthOffset === 0}
                 onClick={() => setMonthOffset((offset) => offset - 1)}
-                className="size-[28px] rounded-full text-[16px] text-[#2f7d4f] hover:bg-[#e4f0e8] disabled:text-[#b4bfb8] disabled:hover:bg-transparent"
+                className="size-[28px] rounded-full text-[16px] text-[#2a7047] hover:bg-[#e4f0e8] disabled:text-[#b4bfb8] disabled:hover:bg-transparent"
               >
                 ‹
               </button>
@@ -119,7 +119,7 @@ export default function BookingPicker({
                 aria-label="Next month"
                 disabled={month >= lastMonth}
                 onClick={() => setMonthOffset((offset) => offset + 1)}
-                className="size-[28px] rounded-full text-[16px] text-[#2f7d4f] hover:bg-[#e4f0e8] disabled:text-[#b4bfb8] disabled:hover:bg-transparent"
+                className="size-[28px] rounded-full text-[16px] text-[#2a7047] hover:bg-[#e4f0e8] disabled:text-[#b4bfb8] disabled:hover:bg-transparent"
               >
                 ›
               </button>
@@ -128,7 +128,7 @@ export default function BookingPicker({
         </div>
         <div className="flex gap-[4px]" aria-hidden="true">
           {WEEKDAY_LETTERS.map((letter, index) => (
-            <span key={index} className="flex h-[20px] w-[38px] items-center justify-center text-[11px] font-medium text-[#676e7c]">
+            <span key={index} className="flex h-[20px] w-[38px] items-center justify-center text-[11px] font-medium text-[#5e6471]">
               {letter}
             </span>
           ))}
@@ -157,7 +157,7 @@ export default function BookingPicker({
                       selected
                         ? "bg-[#2f7d4f] font-medium text-white"
                         : bookable
-                          ? "bg-[#e4f0e8] font-medium text-[#2f7d4f] hover:bg-[#d3e8da]"
+                          ? "bg-[#e4f0e8] font-medium text-[#2a7047] hover:bg-[#d3e8da]"
                           : "text-[#b4bfb8]"
                     }`}
                   >
@@ -177,7 +177,7 @@ export default function BookingPicker({
             <Image src="/figma/booking-no-slots.svg" alt="" width={24} height={24} className="size-[24px]" />
           </span>
           <h2 className="text-[17px] font-semibold text-[#1a1d29]">{hostFirstName} is fully booked</h2>
-          <p className="text-[13px] text-[#676e7c]">
+          <p className="text-[13px] text-[#5e6471]">
             No free times in the next {horizonDays} days. Existing bookings have taken every slot this link offers.
           </p>
           <RequestTimeForm handle={handle} slug={slug} hostFirstName={hostFirstName} action={requestAction} />
@@ -199,7 +199,7 @@ export default function BookingPicker({
           <h2 className="text-[16px] font-semibold text-[#1a1d29]">
             {DateTime.fromISO(day, { zone }).toFormat("cccc, MMMM d")}
           </h2>
-          <p className="text-[12px] text-[#676e7c]">Times shown in your timezone</p>
+          <p className="text-[12px] text-[#5e6471]">Times shown in your timezone</p>
 
           {/* About five times show at once, as in the Figma; the rest scroll. */}
           <div role="radiogroup" aria-label="Times" className="-mr-[6px] flex max-h-[262px] flex-col gap-[10px] overflow-y-auto pr-[6px]">
@@ -216,7 +216,7 @@ export default function BookingPicker({
                   className={`w-full rounded-[8px] px-[16px] py-[12px] text-[14px] font-medium ${
                     selected
                       ? "bg-[#2f7d4f] text-white"
-                      : "border-[1.4px] border-[#b9d3c3] bg-white text-[#2f7d4f] hover:bg-[#f4f8f5]"
+                      : "border-[1.4px] border-[#b9d3c3] bg-white text-[#2a7047] hover:bg-[#f4f8f5]"
                   }`}
                 >
                   {time.toFormat("HH:mm")}
@@ -255,7 +255,7 @@ export default function BookingPicker({
                 className={INPUT}
               />
             </label>
-            <p className="text-[11px] text-[#676e7c]">Only {hostFirstName} sees these.</p>
+            <p className="text-[11px] text-[#5e6471]">Only {hostFirstName} sees these.</p>
           </fieldset>
 
           {result && !result.ok && (

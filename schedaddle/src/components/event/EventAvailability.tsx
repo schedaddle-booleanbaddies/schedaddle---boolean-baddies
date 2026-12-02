@@ -117,7 +117,7 @@ function CreatorBanner({ eventId, organizerToken }: { eventId: string; organizer
             <p className="font-mono text-[14px] font-medium break-all text-[#6b4e0f]">
               {shareLink.replace(/^https?:\/\//, "")}
             </p>
-            <p className="text-[12px] text-[#8f6a14]">Without an account this link is the only way back to your event.</p>
+            <p className="text-[12px] text-[#876729]">Without an account this link is the only way back to your event.</p>
             <CopyButton text={shareLink} label="Copy link" />
           </div>
         </div>
@@ -360,7 +360,7 @@ export default function EventAvailability({
             <p className="font-mono text-[14px] font-medium text-[#6b4e0f]">
               Your times save to this link as you go. No password, no sign-up.
             </p>
-            <p className="text-[12px] text-[#8f6a14]">
+            <p className="text-[12px] text-[#876729]">
               Bookmark this link. Without an account it is the only way back to your event.
             </p>
           </div>
@@ -389,9 +389,9 @@ export default function EventAvailability({
       <div className="flex w-full flex-col gap-[12px] sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
           <h1 className="text-[30px] font-semibold text-[#1a1d29]">{title}</h1>
-          <p className="text-[14px] text-[#676e7c]">{eventSummary(grid, event)}</p>
+          <p className="text-[14px] text-[#5e6471]">{eventSummary(grid, event)}</p>
         </div>
-        <p className="self-start rounded-full bg-[#e4f0e8] px-[14px] py-[8px] text-[13px] font-medium whitespace-nowrap text-[#2f7d4f] sm:self-center">
+        <p className="self-start rounded-full bg-[#e4f0e8] px-[14px] py-[8px] text-[13px] font-medium whitespace-nowrap text-[#2a7047] sm:self-center">
           {peopleSoFar(marked.length)}
         </p>
       </div>
@@ -405,7 +405,7 @@ export default function EventAvailability({
             <h2 className="text-[17px] font-semibold text-[#1a1d29]">
               Add your name to mark your times
             </h2>
-            <p className="text-[13px] text-[#676e7c]">
+            <p className="text-[13px] text-[#5e6471]">
               So the others know whose availability is whose. No password, no
               account - you can close this tab and come back with the link.
             </p>
@@ -426,7 +426,7 @@ export default function EventAvailability({
             maxLength={100}
             autoComplete="name"
             disabled={isStarting}
-            className="h-[46px] w-full shrink-0 rounded-[8px] border border-[#dce5df] bg-white px-[15px] text-[14px] text-[#1a1d29] placeholder:text-[#676e7c] md:w-[220px]"
+            className="h-[46px] w-full shrink-0 rounded-[8px] border border-[#dce5df] bg-white px-[15px] text-[14px] text-[#1a1d29] placeholder:text-[#5e6471] md:w-[220px]"
           />
           <button
             type="submit"
@@ -491,7 +491,7 @@ export default function EventAvailability({
             <p className="truncate text-[14px] font-medium text-[#1a1d29]">
               Filling this in as {identity.name}
             </p>
-            <p className="text-[12px] text-[#676e7c]">
+            <p className="text-[12px] text-[#5e6471]">
               Taken from the name you entered. Change it any time - it is a label, not an account.
             </p>
           </div>
@@ -513,7 +513,7 @@ export default function EventAvailability({
         <section className={PANEL}>
           <div className="flex flex-col gap-[3px]">
             <h2 className="text-[17px] font-semibold text-[#1a1d29]">Your availability</h2>
-            <p className="text-[12px] text-[#676e7c]">
+            <p className="text-[12px] text-[#5e6471]">
               {identity
                 ? "Drag to paint the times you are free."
                 : "Add your name above, then drag to paint."}
@@ -531,7 +531,7 @@ export default function EventAvailability({
           {!identity ? (
             <div className="flex items-center gap-[10px]">
               <Image src="/figma/icon-locked.svg" alt="" width={14} height={14} className="shrink-0" />
-              <p className="text-[12px] text-[#676e7c]">Waiting for your name</p>
+              <p className="text-[12px] text-[#5e6471]">Waiting for your name</p>
             </div>
           ) : (
             <div className="flex items-center gap-[10px] text-[12px] font-medium" aria-live="polite">
@@ -541,21 +541,21 @@ export default function EventAvailability({
                   <button
                     type="button"
                     onClick={() => void save(myCells)}
-                    className="text-[#676e7c] underline hover:text-[#1a1d29]"
+                    className="text-[#5e6471] underline hover:text-[#1a1d29]"
                   >
                     Try again
                   </button>
                 </>
               ) : (
                 <>
-                  <p className="text-[#2f7d4f]">
+                  <p className="text-[#2a7047]">
                     {hoursMarked} - {saveState === "saving" ? "saving..." : "saved as you go"}
                   </p>
                   {myCells.size > 0 && (
                     <button
                       type="button"
                       onClick={() => commit(new Set())}
-                      className="text-[#676e7c] hover:text-[#1a1d29]"
+                      className="text-[#5e6471] hover:text-[#1a1d29]"
                     >
                       Clear
                     </button>
@@ -572,7 +572,7 @@ export default function EventAvailability({
                 aria-expanded={showManual}
                 aria-controls="event-manual-entry"
                 onClick={() => setShowManual((open) => !open)}
-                className="self-start text-[12px] font-medium text-[#2f7d4f] underline-offset-2 hover:underline"
+                className="self-start text-[12px] font-medium text-[#2a7047] underline-offset-2 hover:underline"
               >
                 {showManual ? "Hide typed times" : "Can't drag? Add times by day"}
               </button>
@@ -595,7 +595,7 @@ export default function EventAvailability({
         <section className={PANEL}>
           <div className="flex flex-col gap-[3px]">
             <h2 className="text-[17px] font-semibold text-[#1a1d29]">Everyone’s availability</h2>
-            <p className="text-[12px] text-[#676e7c]">
+            <p className="text-[12px] text-[#5e6471]">
               {identity
                 ? "Darker means more people free at that time."
                 : "Darker means more people free. You can see this without adding anything."}

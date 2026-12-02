@@ -20,7 +20,7 @@ export default function TeamSwitcher({
 
   return (
     <label className="flex items-center gap-[6px] rounded-[999px] bg-[#f4f8f5] px-[11px] py-[5px] text-[12px]">
-      <span className="text-[#676e7c]">Team</span>
+      <span className="text-[#5e6471]">Team</span>
       {teams.length < 2 ? (
         <span className="font-medium text-[#1a1d29]">{currentName}</span>
       ) : (

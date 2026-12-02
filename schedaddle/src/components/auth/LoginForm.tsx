@@ -30,7 +30,7 @@ export default function LoginForm({ providerError }: { providerError: boolean })
       <button
         type="button"
         onClick={() => setNotice(EMAIL_COMING_SOON)}
-        className="text-[14px] leading-[20px] text-[#2f7d4f] underline hover:text-[#24603c]"
+        className="text-[14px] leading-[20px] text-[#2a7047] underline hover:text-[#24603c]"
       >
         Forgot password?
       </button>

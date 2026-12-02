@@ -117,7 +117,7 @@ export default function FeatureGallery() {
                   <Image src={`/figma/glyph-${f.id}.svg`} alt="" width={24} height={24} className="size-[24px]" />
                   <span className="text-[18px] leading-[24px] font-semibold text-[#1a1d29]">{f.name}</span>
                   {f.badge && (
-                    <span className="rounded-[6px] border border-[#dce5df] bg-[#f4f8f5] px-[10px] py-[3px] text-[12px] leading-[16px] font-medium text-[#676e7c]">
+                    <span className="rounded-[6px] border border-[#dce5df] bg-[#f4f8f5] px-[10px] py-[3px] text-[12px] leading-[16px] font-medium text-[#5e6471]">
                       {f.badge}
                     </span>
                   )}
@@ -127,7 +127,7 @@ export default function FeatureGallery() {
                   {f.headline}
                 </h3>
 
-                <p className="w-full text-[16px] leading-[26px] text-[#676e7c] lg:text-[18px] lg:leading-[28px]">
+                <p className="w-full text-[16px] leading-[26px] text-[#5e6471] lg:text-[18px] lg:leading-[28px]">
                   {f.body}
                 </p>
 
