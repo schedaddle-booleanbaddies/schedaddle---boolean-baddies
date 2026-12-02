@@ -51,7 +51,7 @@ export default function CreateAccountForm({ providerError }: { providerError: bo
           name="terms"
           className="size-[18px] shrink-0 appearance-none rounded-[5px] border border-[#dce5df] bg-white checked:border-[#2f7d4f] checked:bg-[#2f7d4f]"
         />
-        <span className="text-[12px] leading-[16px] text-[#676e7c]">I agree to the Terms and Privacy Policy.</span>
+        <span className="text-[12px] leading-[16px] text-[#5e6471]">I agree to the Terms and Privacy Policy.</span>
       </label>
 
       {notice && <FormError>{notice}</FormError>}

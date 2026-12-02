@@ -65,9 +65,9 @@ export default function ShiftSwapScreen({
       <div className="mt-[24px] flex flex-wrap items-start justify-between gap-[16px]">
         <div className="flex min-w-0 flex-col gap-[5px]">
           <h1 className="text-[34px] font-semibold text-[#1a1d29]">Shift Swap</h1>
-          <p className="text-[15px] text-[#676e7c]">Pick your shift, pick your teammate&apos;s shift, send for approval.</p>
+          <p className="text-[15px] text-[#5e6471]">Pick your shift, pick your teammate&apos;s shift, send for approval.</p>
         </div>
-        <p className="rounded-[8px] border border-[#dce5df] px-[12px] py-[8px] text-[13px] text-[#676e7c]">
+        <p className="rounded-[8px] border border-[#dce5df] px-[12px] py-[8px] text-[13px] text-[#5e6471]">
           Viewing as <span className="font-medium text-[#1a1d29]">{me.displayName}</span> · {team.name}
         </p>
       </div>
@@ -84,7 +84,7 @@ export default function ShiftSwapScreen({
             Next week →
           </Link>
         </nav>
-        <p className="text-[13px] text-[#676e7c]">
+        <p className="text-[13px] text-[#5e6471]">
           Week of {weekStart.toFormat("MMMM d")}, {weekStart.toFormat("ccc")} to {weekEnd.toFormat("ccc")} ({weekEnd.toFormat("MMMM d")}) · published shifts only
         </p>
       </div>
@@ -110,7 +110,7 @@ export default function ShiftSwapScreen({
           <h2 id="waiting-heading" className="text-[20px] font-semibold text-[#1a1d29]">
             Waiting for you
           </h2>
-          <p className="mt-[4px] text-[13px] text-[#676e7c]">
+          <p className="mt-[4px] text-[13px] text-[#5e6471]">
             Approving passes the request to {managerName}. Nothing changes on the schedule until they approve too.
           </p>
           <div className="mt-[12px] grid gap-[12px] lg:grid-cols-2">

@@ -8,7 +8,7 @@ const STYLES: Record<ShiftCheckStatus | "open", { label: string; symbol: string;
   available: { label: "Available", symbol: "✓", className: "bg-[#e7f1eb] text-[#24603c]" },
   conflict: { label: "Conflict", symbol: "!", className: "bg-[#fae3e3] text-[#8a1c1c]" },
   "no-availability": { label: "No availability", symbol: "?", className: "bg-[#fbf0da] text-[#6b4500]" },
-  open: { label: "Open", symbol: "○", className: "bg-white text-[#676e7c]" },
+  open: { label: "Open", symbol: "○", className: "bg-white text-[#5e6471]" },
 };
 
 export default function StatusBadge({ status }: { status: ShiftCheckStatus | "open" }) {

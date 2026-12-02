@@ -218,7 +218,7 @@ export default function CreatePollForm({
             <h2 id="who-to-ask" className="text-[18px] font-semibold text-[#1a1d29]">
               Who to Ask
             </h2>
-            <p className="text-[13px] text-[#676e7c]">
+            <p className="text-[13px] text-[#5e6471]">
               {noTeammates
                 ? `Nobody has joined ${teamName} yet.`
                 : "Mark someone Required and their availability is weighted more heavily in the result."}
@@ -232,7 +232,7 @@ export default function CreatePollForm({
                 <Image src="/figma/glyph-teams.svg" alt="" width={22} height={22} />
               </span>
               <h3 className="text-[16px] font-semibold text-[#1a1d29]">No teammates yet</h3>
-              <p className="max-w-[440px] text-[13px] text-[#676e7c]">
+              <p className="max-w-[440px] text-[13px] text-[#5e6471]">
                 A poll needs at least one other person - right now it would only tell you your own schedule. Invite
                 your team, then send the poll.
               </p>
@@ -267,7 +267,7 @@ export default function CreatePollForm({
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-px">
                       <span className="text-[15px] font-medium text-[#1a1d29]">{member.displayName}</span>
-                      {member.title && <span className="text-[12px] text-[#676e7c]">{member.title}</span>}
+                      {member.title && <span className="text-[12px] text-[#5e6471]">{member.title}</span>}
                     </span>
                     <button
                       type="button"
@@ -293,7 +293,7 @@ export default function CreatePollForm({
             <h2 id="response-deadline" className="text-[18px] font-semibold text-[#1a1d29]">
               Response Deadline
             </h2>
-            <p className="text-[13px] text-[#676e7c]">
+            <p className="text-[13px] text-[#5e6471]">
               The poll closes automatically and we surface the best time from whoever replied.
             </p>
           </div>
@@ -330,7 +330,7 @@ export default function CreatePollForm({
               >
                 <span className="size-[18px] rounded-full bg-white" />
               </button>
-              <span id="remind-label" className="text-[13px] text-[#676e7c]">
+              <span id="remind-label" className="text-[13px] text-[#5e6471]">
                 Remind non-responders a day before
               </span>
             </div>
@@ -340,7 +340,7 @@ export default function CreatePollForm({
         <div className="flex flex-wrap items-center justify-end gap-[12px] pt-[4px]">
           <div aria-live="polite" className="mr-auto min-h-[20px] text-[14px]">
             {problem ? (
-              <p className={noTeammates ? "text-[13px] text-[#676e7c]" : "text-[#8a1c1c]"}>{problem}</p>
+              <p className={noTeammates ? "text-[13px] text-[#5e6471]" : "text-[#8a1c1c]"}>{problem}</p>
             ) : result && !result.ok ? (
               <p role="alert" className="text-[#8a1c1c]">
                 {result.message}

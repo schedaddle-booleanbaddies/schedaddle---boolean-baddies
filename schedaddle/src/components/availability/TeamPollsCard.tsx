@@ -9,7 +9,7 @@ export const CARD =
 /** "OUTPUT 1" — the small white tag on each Availability Overview card. */
 export function OutputTag({ children }: { children: string }) {
   return (
-    <span className="rounded-full bg-white px-[9px] py-[3px] text-[10px] font-semibold tracking-[1px] text-[#676e7c]">
+    <span className="rounded-full bg-white px-[9px] py-[3px] text-[10px] font-semibold tracking-[1px] text-[#5e6471]">
       {children}
     </span>
   );
@@ -30,14 +30,14 @@ export default function TeamPollsCard({ polls, timeZone }: { polls: PollSummary[
       <h2 id="team-polls-heading" className="text-[19px] font-semibold text-[#1a1d29]">
         Team Polls
       </h2>
-      <p className="text-[13px] text-[#676e7c]">Ask a group when they are free. We find the overlap.</p>
+      <p className="text-[13px] text-[#5e6471]">Ask a group when they are free. We find the overlap.</p>
 
       {polls === null ? (
-        <p role="alert" className="w-full border-t border-[#dce5df] pt-[12px] text-[13px] text-[#676e7c]">
+        <p role="alert" className="w-full border-t border-[#dce5df] pt-[12px] text-[13px] text-[#5e6471]">
           Polls couldn&apos;t be loaded. Refresh to try again.
         </p>
       ) : polls.length === 0 ? (
-        <p className="w-full border-t border-[#dce5df] pt-[12px] text-[13px] text-[#676e7c]">No polls yet.</p>
+        <p className="w-full border-t border-[#dce5df] pt-[12px] text-[13px] text-[#5e6471]">No polls yet.</p>
       ) : (
         <ul className="flex w-full flex-col gap-[14px]">
           {polls.map((poll) => {
@@ -58,11 +58,11 @@ export default function TeamPollsCard({ polls, timeZone }: { polls: PollSummary[
               <>
                 <span className="flex min-w-0 flex-1 flex-col gap-[2px] text-left">
                   <span className="truncate text-[14px] font-medium text-[#1a1d29]">{poll.title}</span>
-                  <span className="text-[12px] text-[#676e7c]">{detail}</span>
+                  <span className="text-[12px] text-[#5e6471]">{detail}</span>
                 </span>
                 <span
                   className={`shrink-0 rounded-full px-[9px] py-[4px] text-[11px] font-medium ${
-                    poll.isClosed ? "bg-[#edf2ef] text-[#55635a]" : "bg-[#fbf0da] text-[#8f6a14]"
+                    poll.isClosed ? "bg-[#edf2ef] text-[#55635a]" : "bg-[#fbf0da] text-[#876729]"
                   }`}
                 >
                   {poll.isClosed ? "Done" : "Open"}

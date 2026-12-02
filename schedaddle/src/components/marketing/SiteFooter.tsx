@@ -10,7 +10,7 @@ export default function SiteFooter() {
         <div className="flex flex-col items-start justify-between gap-[40px] md:flex-row">
           <div className="flex w-full max-w-[360px] flex-col items-start gap-[14px]">
             <Logo size={19} />
-            <p className="w-full text-[14px] text-[#676e7c]">
+            <p className="w-full text-[14px] text-[#5e6471]">
               One place for schedules, availability and announcements - built
               for small teams who are tired of chasing each other across five
               apps.
@@ -26,7 +26,7 @@ export default function SiteFooter() {
                 <Link
                   key={l}
                   href="#"
-                  className="text-[14px] text-[#676e7c] hover:text-[#2f7d4f]"
+                  className="text-[14px] text-[#5e6471] hover:text-[#2a7047]"
                 >
                   {l}
                 </Link>
@@ -36,7 +36,7 @@ export default function SiteFooter() {
         </div>
 
         {/* Legal — node 340:26 */}
-        <div className="flex w-full items-center border-t border-[#dce5df] pt-[24px] text-[13px] text-[#676e7c]">
+        <div className="flex w-full items-center border-t border-[#dce5df] pt-[24px] text-[13px] text-[#5e6471]">
           <p>© 2026 Schedaddle</p>
         </div>
       </div>

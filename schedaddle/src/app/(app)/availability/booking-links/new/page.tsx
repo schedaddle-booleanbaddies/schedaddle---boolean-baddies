@@ -25,7 +25,7 @@ export default async function NewBookingLinkPage() {
 
       <div className="flex flex-col gap-[5px]">
         <h1 className="text-[34px] font-semibold text-[#1a1d29]">New Booking Link</h1>
-        <p className="text-[15px] text-[#676e7c]">
+        <p className="text-[15px] text-[#5e6471]">
           People open your link and pick a slot. Only hours you marked free are offered.
         </p>
       </div>
@@ -37,7 +37,7 @@ export default async function NewBookingLinkPage() {
           <h2 className="text-[20px] leading-[28px] font-semibold text-[#1a1d29]">
             We couldn&apos;t load booking links
           </h2>
-          <p className="mt-[6px] text-[14px] text-[#676e7c]">
+          <p className="mt-[6px] text-[14px] text-[#5e6471]">
             Refresh the page to try again. If it keeps happening, the database may be missing migration 011.
           </p>
         </section>

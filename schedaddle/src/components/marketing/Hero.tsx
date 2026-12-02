@@ -11,7 +11,7 @@ export default function Hero() {
       <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-center gap-[56px] px-6 py-[64px] lg:flex-row lg:px-[80px] lg:py-[90px]">
         {/* Pitch — node 497:2 */}
         <div className="flex w-full flex-col items-start gap-[20px] lg:w-[470px]">
-          <p className="text-[14px] leading-[20px] font-medium text-[#2f7d4f]">
+          <p className="text-[14px] leading-[20px] font-medium text-[#2a7047]">
             Designed for Real Teams &amp; Real Issues.
           </p>
           <h1 className="text-[40px] leading-[46px] font-semibold text-[#1a1d29] lg:text-[52px] lg:leading-[58px]">
@@ -19,13 +19,13 @@ export default function Hero() {
             <br />
             Start scheduling smarter.
           </h1>
-          <p className="w-full text-[17px] text-[#676e7c]">
+          <p className="w-full text-[17px] text-[#5e6471]">
             Find a time that works, share the schedule, and stop chasing people
             across five apps.
           </p>
           <div className="flex items-center gap-[9px] rounded-[999px] bg-[#e4f0e8] py-[9px] pr-[16px] pl-[14px]">
             <Image src="/figma/icon-check.svg" alt="" width={16} height={16} className="size-[16px]" />
-            <span className="text-[14px] font-medium text-[#2f7d4f]">
+            <span className="text-[14px] font-medium text-[#2a7047]">
               No account needed to start
             </span>
           </div>
@@ -39,7 +39,7 @@ export default function Hero() {
           {/* Divider — node 514:3 */}
           <div className="flex w-full items-center gap-[12px]">
             <span className="h-px min-w-px flex-1 bg-[#dce5df]" />
-            <span className="text-[12px] text-[#676e7c]">
+            <span className="text-[12px] text-[#5e6471]">
               or sign up to keep your events
             </span>
             <span className="h-px min-w-px flex-1 bg-[#dce5df]" />

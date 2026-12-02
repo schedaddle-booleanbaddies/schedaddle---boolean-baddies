@@ -29,7 +29,7 @@ export default function CalendarReminder({
         <h2 id="calendar-reminder-heading" className="text-[14px] font-semibold text-[#6b4500]">
           Connect your calendar to catch conflicts
         </h2>
-        <p className="text-[13px] text-[#8f6a14]">
+        <p className="text-[13px] text-[#876729]">
           Schedaddle can&apos;t warn you about double-bookings until Google Calendar or Outlook is connected.
         </p>
       </div>
@@ -50,7 +50,7 @@ export default function CalendarReminder({
               await dismiss();
             })
           }
-          className="rounded-[8px] px-[12px] py-[9px] text-[14px] font-medium text-[#8f6a14] hover:bg-[#f6e6c2] disabled:opacity-60"
+          className="rounded-[8px] px-[12px] py-[9px] text-[14px] font-medium text-[#876729] hover:bg-[#f6e6c2] disabled:opacity-60"
         >
           Not now
         </button>

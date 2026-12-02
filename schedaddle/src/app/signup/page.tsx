@@ -19,7 +19,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
       <AuthPanel className="max-w-[480px] gap-[16px] p-[24px] sm:p-[36px]">
         <div className="flex flex-col gap-[4px]">
           <h1 className="text-[36px] leading-[44px] font-semibold text-[#1a1d29]">Create Account</h1>
-          <p className="text-[14px] leading-[20px] text-[#676e7c]">Start scheduling smarter. Free during pilot.</p>
+          <p className="text-[14px] leading-[20px] text-[#5e6471]">Start scheduling smarter. Free during pilot.</p>
         </div>
 
         <CreateAccountForm providerError={Boolean(error)} />
@@ -28,9 +28,9 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
         <GoogleSignInButton label="Sign Up with Google" shape="rounded-[8px] py-[12px]" className="w-full" />
         <MicrosoftSignInButton label="Sign Up with Microsoft" shape="rounded-[8px] py-[12px]" className="w-full" />
 
-        <p className="flex w-full justify-center gap-[4px] text-[14px] leading-[20px] text-[#676e7c]">
+        <p className="flex w-full justify-center gap-[4px] text-[14px] leading-[20px] text-[#5e6471]">
           Already have an account?
-          <Link href="/login" className="text-[#2f7d4f] underline hover:text-[#24603c]">
+          <Link href="/login" className="text-[#2a7047] underline hover:text-[#24603c]">
             Log In
           </Link>
         </p>

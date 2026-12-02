@@ -29,7 +29,7 @@ export default function StatTiles() {
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-px">
             <span className="text-[24px] leading-[28px] font-semibold text-[#1a1d29]">{s.value}</span>
-            <span className="text-[12px] leading-[16px] text-[#676e7c]">{s.label}</span>
+            <span className="text-[12px] leading-[16px] text-[#5e6471]">{s.label}</span>
           </span>
         </div>
       ))}

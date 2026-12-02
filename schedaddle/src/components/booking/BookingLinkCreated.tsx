@@ -35,16 +35,16 @@ export default function BookingLinkCreated({
         <h2 id="link-created-title" className="text-[23px] font-semibold text-[#1a1d29]">
           Booking link created
         </h2>
-        <p className="text-[14px] text-[#676e7c]">{summary}</p>
+        <p className="text-[14px] text-[#5e6471]">{summary}</p>
 
         <div className="flex w-full items-center justify-between gap-[12px] rounded-[10px] border-[1.5px] border-[#2f7d4f] bg-[#e9f3ec] py-[15px] pr-[15px] pl-[18px]">
-          <span className="min-w-0 flex-1 truncate text-left font-mono text-[15px] font-medium text-[#2f7d4f]">
+          <span className="min-w-0 flex-1 truncate text-left font-mono text-[15px] font-medium text-[#2a7047]">
             {displayAddress(url)}
           </span>
           <CopyLinkButton url={url} variant="solid" />
         </div>
 
-        <p className="flex w-full items-center gap-[9px] rounded-[9px] bg-[#f4f8f5] px-[15px] py-[13px] text-left text-[12px] text-[#676e7c]">
+        <p className="flex w-full items-center gap-[9px] rounded-[9px] bg-[#f4f8f5] px-[15px] py-[13px] text-left text-[12px] text-[#5e6471]">
           <Image src="/figma/booking-created-info.svg" alt="" width={15} height={15} className="size-[15px] shrink-0" />
           Anyone with this link can book, no account needed.{" "}
           {blockConflicts

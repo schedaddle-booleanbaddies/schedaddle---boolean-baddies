@@ -25,7 +25,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <AuthPanel className="max-w-[440px] gap-[20px] p-[24px] sm:p-[40px]">
         <div className="flex flex-col gap-[6px]">
           <h1 className="text-[36px] leading-[44px] font-semibold text-[#1a1d29]">Log In</h1>
-          <p className="text-[14px] leading-[20px] text-[#676e7c]">Welcome back. Sign in to your team.</p>
+          <p className="text-[14px] leading-[20px] text-[#5e6471]">Welcome back. Sign in to your team.</p>
         </div>
 
         <LoginForm providerError={Boolean(error)} />
@@ -34,9 +34,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <GoogleSignInButton label="Continue with Google" shape="rounded-[8px] py-[13px]" className="w-full" />
         <MicrosoftSignInButton label="Continue with Microsoft" shape="rounded-[8px] py-[13px]" className="w-full" />
 
-        <p className="flex w-full justify-center gap-[4px] text-[14px] leading-[20px] text-[#676e7c]">
+        <p className="flex w-full justify-center gap-[4px] text-[14px] leading-[20px] text-[#5e6471]">
           Don&rsquo;t have an account?
-          <Link href="/signup" className="text-[#2f7d4f] underline hover:text-[#24603c]">
+          <Link href="/signup" className="text-[#2a7047] underline hover:text-[#24603c]">
             Create one
           </Link>
         </p>

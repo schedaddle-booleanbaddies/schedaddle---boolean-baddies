@@ -74,7 +74,7 @@ export default function ManualEntry({
       {!inline && (
         <>
           <h2 className="text-[14px] leading-[20px] font-medium text-[#1a1d29]">Add Manually</h2>
-          <p className="text-[12px] leading-[16px] text-[#676e7c]">
+          <p className="text-[12px] leading-[16px] text-[#5e6471]">
             If drag-select doesn&apos;t work, add a time block by day.
           </p>
         </>
@@ -117,7 +117,7 @@ export default function ManualEntry({
                           type="button"
                           onClick={() => onChange(removeBlock(cells, block))}
                           aria-label={`Remove ${dayName} ${describeBlock(grid, block)}`}
-                          className="text-[#676e7c] hover:text-[#8a1c1c]"
+                          className="text-[#5e6471] hover:text-[#8a1c1c]"
                         >
                           ×
                         </button>
@@ -149,7 +149,7 @@ export default function ManualEntry({
                         </option>
                       ))}
                     </select>
-                    <span className="text-[#676e7c]">to</span>
+                    <span className="text-[#5e6471]">to</span>
                     <label className="sr-only" htmlFor={`${id}-end-${dayIndex}`}>
                       End time
                     </label>
@@ -175,7 +175,7 @@ export default function ManualEntry({
                     <button
                       type="button"
                       onClick={() => setOpenDay(null)}
-                      className="rounded-[6px] px-[10px] py-[4px] text-[12px] text-[#676e7c]"
+                      className="rounded-[6px] px-[10px] py-[4px] text-[12px] text-[#5e6471]"
                     >
                       Cancel
                     </button>

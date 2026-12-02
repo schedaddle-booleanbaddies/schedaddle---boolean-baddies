@@ -94,7 +94,7 @@ export default function HeatMap({
           {grid.days.map((day) => (
             <div key={day.key} className="flex min-w-0 flex-1 justify-center">
               <span
-                className={`whitespace-nowrap text-[#676e7c] ${size === "event" ? "font-medium" : ""}`}
+                className={`whitespace-nowrap text-[#5e6471] ${size === "event" ? "font-medium" : ""}`}
                 style={{ fontSize: sizes.dayText }}
               >
                 {day.label}
@@ -115,7 +115,7 @@ export default function HeatMap({
             >
               {rowLabelled(grid, slotIndex) && (
                 <span
-                  className="absolute top-0 left-0 whitespace-nowrap text-[#676e7c]"
+                  className="absolute top-0 left-0 whitespace-nowrap text-[#5e6471]"
                   style={{
                     fontSize: sizes.timeText,
                     lineHeight: `${sizes.hour}px`,
@@ -161,7 +161,7 @@ export default function HeatMap({
         ))}
       </div>
 
-      <p aria-live="polite" className="w-full text-[12px] text-[#676e7c]">
+      <p aria-live="polite" className="w-full text-[12px] text-[#5e6471]">
         {current ? (
           <span className="font-medium text-[#1a1d29]">{describe(current[0], current[1])}</span>
         ) : (
@@ -171,7 +171,7 @@ export default function HeatMap({
 
       {legend && (
         <div className="flex w-full items-center gap-[6px]" aria-hidden="true">
-          <span className="text-[11px] text-[#676e7c]">0</span>
+          <span className="text-[11px] text-[#5e6471]">0</span>
           {SHADES.map((shade) => (
             <span
               key={shade}
@@ -179,7 +179,7 @@ export default function HeatMap({
               style={{ backgroundColor: shade }}
             />
           ))}
-          <span className="text-[11px] text-[#676e7c]">{total}</span>
+          <span className="text-[11px] text-[#5e6471]">{total}</span>
         </div>
       )}
     </>

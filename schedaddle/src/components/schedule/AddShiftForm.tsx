@@ -18,7 +18,7 @@ type Action = (previous: ActionResult, formData: FormData) => Promise<ActionResu
 
 const inputClass =
   "w-full rounded-[8px] border border-[#dce5df] bg-white px-[10px] py-[8px] text-[14px] text-[#1a1d29]";
-const labelClass = "text-[12px] font-medium text-[#676e7c]";
+const labelClass = "text-[12px] font-medium text-[#5e6471]";
 
 /**
  * Add a shift and, optionally, who works it (PB-05 AC 1). The person list

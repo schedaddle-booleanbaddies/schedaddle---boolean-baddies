@@ -13,7 +13,7 @@ import {
 const card =
   "rounded-[12px] border border-[#dce5df] bg-white shadow-[0px_8px_24px_0px_rgba(20,26,46,0.08)]";
 const avatar =
-  "flex size-[28px] shrink-0 items-center justify-center rounded-[999px] bg-[#e4f0e8] text-[12px] leading-[16px] font-medium text-[#2f7d4f]";
+  "flex size-[28px] shrink-0 items-center justify-center rounded-[999px] bg-[#e4f0e8] text-[12px] leading-[16px] font-medium text-[#2a7047]";
 const pillGhost =
   "shrink-0 rounded-[999px] border border-[#dce5df] bg-white px-[16px] py-[8px] text-[13px] leading-[18px] font-medium text-[#1a1d29]";
 const pillBrand =
@@ -27,7 +27,7 @@ export function PollPreview() {
         <p className="text-[13px] leading-[18px] font-semibold text-[#1a1d29]">
           Scrum 1 standup · Week of April 20
         </p>
-        <p className="text-[11px] leading-[15px] text-[#676e7c]">
+        <p className="text-[11px] leading-[15px] text-[#5e6471]">
           Drag across the times you are free
         </p>
       </div>
@@ -37,7 +37,7 @@ export function PollPreview() {
           <div className="h-[24px] w-[26px] shrink-0" />
           {DAYS.map((d) => (
             <div key={d.date} className="flex h-[24px] w-[42px] shrink-0 flex-col items-center">
-              <span className="text-[9px] leading-[11px] font-medium text-[#676e7c]">{d.label}</span>
+              <span className="text-[9px] leading-[11px] font-medium text-[#5e6471]">{d.label}</span>
               <span className="text-[11px] leading-[13px] font-semibold text-[#1a1d29]">{d.date}</span>
             </div>
           ))}
@@ -45,7 +45,7 @@ export function PollPreview() {
         {PREVIEW_TIMES.map((t, ti) => (
           <div key={t} className="flex items-center gap-[4px]">
             <div className="flex h-[22px] w-[26px] shrink-0 items-center">
-              <span className="text-[9px] leading-[12px] text-[#676e7c]">{t}</span>
+              <span className="text-[9px] leading-[12px] text-[#5e6471]">{t}</span>
             </div>
             {DAYS.map((d, di) => (
               <div
@@ -62,8 +62,8 @@ export function PollPreview() {
       </div>
 
       <div className="flex w-full items-center text-[11px] leading-[15px] font-medium">
-        <span className="min-w-px flex-1 text-[#2f7d4f]">{PREVIEW_HOURS} hours marked</span>
-        <span className="shrink-0 text-[#676e7c]">Share link →</span>
+        <span className="min-w-px flex-1 text-[#2a7047]">{PREVIEW_HOURS} hours marked</span>
+        <span className="shrink-0 text-[#5e6471]">Share link →</span>
       </div>
     </div>
   );
@@ -73,14 +73,14 @@ export function PollPreview() {
 export function RotaPreview() {
   return (
     <div aria-hidden className={`${card} flex flex-col items-start gap-[10px] p-[20px]`}>
-      <p className="text-[13px] leading-[18px] font-medium text-[#676e7c]">
+      <p className="text-[13px] leading-[18px] font-medium text-[#5e6471]">
         Week of April 20 · Front of house
       </p>
       <div className="flex items-center gap-[6px]">
         <div className="h-[16px] w-[64px] shrink-0" />
         {ROTA_DAYS.map((d) => (
           <div key={d} className="flex h-[16px] w-[50px] shrink-0 justify-center">
-            <span className="text-[11px] leading-[16px] font-medium text-[#676e7c]">{d}</span>
+            <span className="text-[11px] leading-[16px] font-medium text-[#5e6471]">{d}</span>
           </div>
         ))}
       </div>
@@ -92,7 +92,8 @@ export function RotaPreview() {
           {ROTA_DAYS.map((d, i) =>
             p.on.includes(i) ? (
               <div key={d} className="flex h-[30px] w-[50px] shrink-0 items-center justify-center rounded-[6px] bg-[#6bcf7f]">
-                <span className="text-[11px] leading-[14px] font-medium text-white">9–1</span>
+                {/* PB-25: dark ink, not white: white on this green is 1.9:1, ink is 8.7:1. */}
+                <span className="text-[11px] leading-[14px] font-medium text-[#1a1d29]">9–1</span>
               </div>
             ) : (
               <div key={d} className="h-[30px] w-[50px] shrink-0 rounded-[6px] bg-[#f4f8f5]" />
@@ -114,7 +115,7 @@ export function SwapPreview() {
           <p className="text-[14px] leading-[20px] font-semibold text-[#1a1d29]">
             Maya wants to swap with you
           </p>
-          <p className="text-[12px] leading-[16px] text-[#676e7c]">
+          <p className="text-[12px] leading-[16px] text-[#5e6471]">
             Reason: dentist appointment
           </p>
         </div>
@@ -127,10 +128,10 @@ export function SwapPreview() {
         ].map((s, i) => (
           <div key={s.who} className="contents">
             {i === 1 && (
-              <span className="shrink-0 text-[18px] leading-[24px] font-medium text-[#2f7d4f]">⇄</span>
+              <span className="shrink-0 text-[18px] leading-[24px] font-medium text-[#2a7047]">⇄</span>
             )}
             <div className="flex min-w-px flex-1 flex-col items-start gap-[2px] rounded-[8px] bg-[#f4f8f5] px-[12px] py-[10px]">
-              <span className="text-[11px] leading-[14px] font-medium text-[#676e7c]">{s.who}</span>
+              <span className="text-[11px] leading-[14px] font-medium text-[#5e6471]">{s.who}</span>
               <span className="text-[13px] leading-[18px] font-semibold text-[#1a1d29]">{s.when}</span>
             </div>
           </div>
@@ -138,7 +139,7 @@ export function SwapPreview() {
       </div>
 
       <div className="flex w-full items-center justify-end gap-[8px]">
-        <span className="min-w-px flex-1 text-[12px] leading-[16px] text-[#676e7c]">
+        <span className="min-w-px flex-1 text-[12px] leading-[16px] text-[#5e6471]">
           Manager approval pending
         </span>
         <span className={pillGhost}>Decline</span>
@@ -158,9 +159,9 @@ export function AnnouncementPreview() {
           <p className="text-[14px] leading-[20px] font-semibold text-[#1a1d29]">
             Riley Chen · Manager
           </p>
-          <p className="text-[12px] leading-[16px] text-[#676e7c]">Posted 2h ago</p>
+          <p className="text-[12px] leading-[16px] text-[#5e6471]">Posted 2h ago</p>
         </div>
-        <span className="shrink-0 rounded-[999px] bg-[#e4f0e8] px-[10px] py-[3px] text-[12px] leading-[16px] font-medium text-[#2f7d4f]">
+        <span className="shrink-0 rounded-[999px] bg-[#e4f0e8] px-[10px] py-[3px] text-[12px] leading-[16px] font-medium text-[#2a7047]">
           Pinned
         </span>
       </div>
@@ -175,14 +176,14 @@ export function AnnouncementPreview() {
           {["M", "J", "P"].map((i, n) => (
             <span
               key={i}
-              className="flex size-[24px] items-center justify-center rounded-[999px] border-2 border-white bg-[#e4f0e8] text-[12px] leading-[16px] font-medium text-[#2f7d4f]"
+              className="flex size-[24px] items-center justify-center rounded-[999px] border-2 border-white bg-[#e4f0e8] text-[12px] leading-[16px] font-medium text-[#2a7047]"
               style={{ marginRight: n < 2 ? -6 : 0 }}
             >
               {i}
             </span>
           ))}
         </span>
-        <span className="text-[12px] leading-[16px] font-medium text-[#676e7c]">
+        <span className="text-[12px] leading-[16px] font-medium text-[#5e6471]">
           3 replies · Seen by 11
         </span>
       </div>
@@ -209,7 +210,7 @@ export function TeamPreview() {
           </span>
           <span
             className={`shrink-0 rounded-[999px] px-[10px] py-[3px] text-[12px] leading-[16px] font-medium ${
-              m.role === "Admin" ? "bg-[#e4f0e8] text-[#2f7d4f]" : "bg-[#f4f8f5] text-[#676e7c]"
+              m.role === "Admin" ? "bg-[#e4f0e8] text-[#2a7047]" : "bg-[#f4f8f5] text-[#5e6471]"
             }`}
           >
             {m.role}
@@ -221,7 +222,7 @@ export function TeamPreview() {
         <span className="min-w-px flex-1 font-medium whitespace-pre-wrap text-[#1a1d29]">
           Invite code  SCHD-4X9F
         </span>
-        <span className="shrink-0 text-[#676e7c]">Expires in 24h</span>
+        <span className="shrink-0 text-[#5e6471]">Expires in 24h</span>
       </div>
     </div>
   );
@@ -250,9 +251,9 @@ export function CalendarPreview() {
           <p className="text-[14px] leading-[20px] font-semibold text-[#1a1d29]">
             Added to Google Calendar
           </p>
-          <p className="text-[12px] leading-[16px] text-[#676e7c]">Synced just now</p>
+          <p className="text-[12px] leading-[16px] text-[#5e6471]">Synced just now</p>
         </div>
-        <span className="flex size-[24px] shrink-0 items-center justify-center rounded-[999px] bg-[#6bcf7f] text-[13px] leading-[16px] font-semibold text-white">
+        <span className="flex size-[24px] shrink-0 items-center justify-center rounded-[999px] bg-[#6bcf7f] text-[13px] leading-[16px] font-semibold text-[#1a1d29]">
           ✓
         </span>
       </div>
@@ -263,14 +264,14 @@ export function CalendarPreview() {
           <span className="text-[14px] leading-[20px] font-semibold text-[#1a1d29]">
             Front of house · Morning shift
           </span>
-          <span className="text-[13px] leading-[18px] text-[#676e7c]">
+          <span className="text-[13px] leading-[18px] text-[#5e6471]">
             Thu, Apr 23 · 9:00 – 13:00
           </span>
         </div>
       </div>
 
       <div className="flex w-full items-center gap-[8px]">
-        <span className="min-w-px flex-1 text-[12px] leading-[16px] text-[#676e7c]">
+        <span className="min-w-px flex-1 text-[12px] leading-[16px] text-[#5e6471]">
           Also syncs to Outlook and Apple Calendar
         </span>
         <span className={pillGhost}>Open event</span>

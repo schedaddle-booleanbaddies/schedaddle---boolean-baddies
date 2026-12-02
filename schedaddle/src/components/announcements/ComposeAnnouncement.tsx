@@ -31,7 +31,7 @@ function TranslateIcon() {
 
 const LABEL = "text-[14px] font-medium text-ink";
 const CONTROL =
-  "w-full rounded-[8px] border border-line bg-[#f6f7f9] px-[14px] py-[12px] text-[15px] text-ink placeholder:text-[#8b919c] focus:border-brand focus:bg-white focus:outline-none";
+  "w-full rounded-[8px] border border-line bg-[#f6f7f9] px-[14px] py-[12px] text-[15px] text-ink placeholder:text-[#5e6471] focus:border-brand focus:bg-white focus:outline-none";
 
 /**
  * New Announcement dialog (Figma "Compose Announcement"). PB-17 AC 1 and AC 4.
@@ -230,7 +230,7 @@ export default function ComposeAnnouncement({
                           }
                         });
                       }}
-                      className="flex items-center gap-[6px] rounded-[6px] border border-line bg-white px-[10px] py-[5px] text-[12px] font-medium text-brand hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex items-center gap-[6px] rounded-[6px] border border-line bg-white px-[10px] py-[5px] text-[12px] font-medium text-brand-text hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <TranslateIcon />
                       {translating ? "Translating…" : "Auto-translate"}
@@ -252,7 +252,7 @@ export default function ComposeAnnouncement({
                     edited();
                   }}
                   placeholder={`The same message in ${languageName(language)}`}
-                  className="w-full resize-y rounded-[8px] border border-line bg-white px-[14px] py-[10px] text-[14px] text-ink placeholder:text-[#8b919c] focus:border-brand focus:outline-none"
+                  className="w-full resize-y rounded-[8px] border border-line bg-white px-[14px] py-[10px] text-[14px] text-ink placeholder:text-[#5e6471] focus:border-brand focus:outline-none"
                 />
                 {translateNote && (
                   <p

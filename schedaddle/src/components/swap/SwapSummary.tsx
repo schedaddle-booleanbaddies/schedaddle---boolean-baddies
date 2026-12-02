@@ -36,7 +36,7 @@ export default function SwapSummary({
       <dl className="grid gap-x-[12px] gap-y-[4px] text-[13px] sm:grid-cols-[auto_1fr]">
         {rows.map((row) => (
           <div key={row.label} className="contents">
-            <dt className="text-[#676e7c]">{row.label}</dt>
+            <dt className="text-[#5e6471]">{row.label}</dt>
             <dd className="text-[#1a1d29]">{row.value}</dd>
           </div>
         ))}
