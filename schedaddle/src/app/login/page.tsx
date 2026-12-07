@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { safeNext } from "@/lib/auth/safe-next";
 import AuthLayout, { AuthDivider, AuthPanel } from "@/components/auth/AuthLayout";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import LoginForm from "@/components/auth/LoginForm";
@@ -17,8 +18,11 @@ export const metadata: Metadata = { title: "Log In" };
  * dashboard.
  */
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  if (await auth()) redirect("/dashboard");
-  const { error } = await searchParams;
+  const { error, next: nextParam } = await searchParams;
+  // Where to go afterwards, e.g. back to the event page that sent them here.
+  const next = safeNext(nextParam);
+  if (await auth()) redirect(next);
+  const otherPage = next === "/dashboard" ? "/signup" : `/signup?next=${encodeURIComponent(next)}`;
 
   return (
     <AuthLayout>
@@ -31,12 +35,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <LoginForm providerError={Boolean(error)} />
 
         <AuthDivider label="Or continue with" />
-        <GoogleSignInButton label="Continue with Google" shape="rounded-[8px] py-[13px]" className="w-full" />
-        <MicrosoftSignInButton label="Continue with Microsoft" shape="rounded-[8px] py-[13px]" className="w-full" />
+        <GoogleSignInButton next={next} label="Continue with Google" shape="rounded-[8px] py-[13px]" className="w-full" />
+        <MicrosoftSignInButton next={next} label="Continue with Microsoft" shape="rounded-[8px] py-[13px]" className="w-full" />
 
         <p className="flex w-full justify-center gap-[4px] text-[14px] leading-[20px] text-[#5e6471]">
           Don&rsquo;t have an account?
-          <Link href="/signup" className="text-[#2a7047] underline hover:text-[#24603c]">
+          <Link href={otherPage} className="text-[#2a7047] underline hover:text-[#24603c]">
             Create one
           </Link>
         </p>

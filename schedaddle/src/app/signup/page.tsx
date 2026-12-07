@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { safeNext } from "@/lib/auth/safe-next";
 import AuthLayout, { AuthDivider, AuthPanel } from "@/components/auth/AuthLayout";
 import CreateAccountForm from "@/components/auth/CreateAccountForm";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
@@ -11,8 +12,11 @@ export const metadata: Metadata = { title: "Create Account" };
 
 /** Create Account (Figma 16:2) — where "Get Started It's Free" leads. */
 export default async function SignUpPage({ searchParams }: PageProps<"/signup">) {
-  if (await auth()) redirect("/dashboard");
-  const { error } = await searchParams;
+  const { error, next: nextParam } = await searchParams;
+  // Where to go afterwards, e.g. back to the event page that sent them here.
+  const next = safeNext(nextParam);
+  if (await auth()) redirect(next);
+  const otherPage = next === "/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}`;
 
   return (
     <AuthLayout>
@@ -25,12 +29,12 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
         <CreateAccountForm providerError={Boolean(error)} />
 
         <AuthDivider label="Or sign up with" />
-        <GoogleSignInButton label="Sign Up with Google" shape="rounded-[8px] py-[12px]" className="w-full" />
-        <MicrosoftSignInButton label="Sign Up with Microsoft" shape="rounded-[8px] py-[12px]" className="w-full" />
+        <GoogleSignInButton next={next} label="Sign Up with Google" shape="rounded-[8px] py-[12px]" className="w-full" />
+        <MicrosoftSignInButton next={next} label="Sign Up with Microsoft" shape="rounded-[8px] py-[12px]" className="w-full" />
 
         <p className="flex w-full justify-center gap-[4px] text-[14px] leading-[20px] text-[#5e6471]">
           Already have an account?
-          <Link href="/login" className="text-[#2a7047] underline hover:text-[#24603c]">
+          <Link href={otherPage} className="text-[#2a7047] underline hover:text-[#24603c]">
             Log In
           </Link>
         </p>

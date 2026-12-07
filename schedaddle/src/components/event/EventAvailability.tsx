@@ -19,6 +19,7 @@ import ManualEntry from "@/components/availability/ManualEntry";
 import EventRail from "./EventRail";
 import HeatMap from "./HeatMap";
 import PaintGrid from "./PaintGrid";
+import { eventEmailHref } from "@/lib/scheduling/event-email";
 import { useGuestIdentity, useOrganizerToken } from "./useGuestIdentity";
 
 /** One row of get_public_event_availability (006). */
@@ -95,13 +96,19 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
+/** Create a Free Account: sign up, then land back on this event. */
+function signUpHref(eventId: string): string {
+  return `/signup?next=${encodeURIComponent(`/event/${eventId}`)}`;
+}
+
 /**
  * Figma Event Page - Creator (505:2): the share link to send, and, since this
  * browser created the event, the private results link only the organizer has.
  */
-function CreatorBanner({ eventId, organizerToken }: { eventId: string; organizerToken: string }) {
+function CreatorBanner({ eventId, organizerToken, title }: { eventId: string; organizerToken: string; title: string }) {
   const shareLink = `${window.location.origin}/event/${eventId}`;
   const resultsPath = `/event/${eventId}/results/${organizerToken}`;
+  const resultsLink = `${window.location.origin}${resultsPath}`;
   const justCreated = new URLSearchParams(window.location.search).has("created");
 
   return (
@@ -121,31 +128,21 @@ function CreatorBanner({ eventId, organizerToken }: { eventId: string; organizer
             <CopyButton text={shareLink} label="Copy link" />
           </div>
         </div>
-        {/* Accounts (PB-07) and email don't exist yet, so these don't do anything. */}
+        {/* Email: opens their own email app with both links. Account: sign up, then come back here. */}
         <div className="flex shrink-0 items-center gap-[10px]">
-          <button
-            type="button"
-            disabled
-            title="Coming soon"
-            className="rounded-[8px] border border-[#c9a867] bg-white px-[18px] py-[11px] text-[13px] font-medium whitespace-nowrap text-[#6b4e0f]"
-          >
+          <a href={eventEmailHref({ title, shareLink, resultsLink })} className="rounded-[8px] border border-[#c9a867] bg-white px-[18px] py-[11px] text-[13px] font-medium whitespace-nowrap text-[#6b4e0f] hover:bg-[#fdf8ee]">
             Email It to Me
-          </button>
-          <button
-            type="button"
-            disabled
-            title="Coming soon"
-            className="rounded-[8px] bg-[#6b4e0f] px-[18px] py-[11px] text-[13px] font-medium whitespace-nowrap text-white"
-          >
+          </a>
+          <Link href={signUpHref(eventId)} className="rounded-[8px] bg-[#6b4e0f] px-[18px] py-[11px] text-[13px] font-medium whitespace-nowrap text-white hover:bg-[#563e0b]">
             Create a Free Account
-          </button>
+          </Link>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-[10px] border-t border-[#e8d3b6] pt-[12px] md:pl-[38px]">
         <p className="text-[13px] text-[#6b4e0f]">
           <span className="font-semibold">Your private results link.</span> Only you have it, so don&apos;t share it.
         </p>
-        <CopyButton text={`${window.location.origin}${resultsPath}`} label="Copy results link" />
+        <CopyButton text={resultsLink} label="Copy results link" />
         <Link
           href={resultsPath}
           className="rounded-[6px] bg-[#6b4e0f] px-[10px] py-[5px] text-[12px] font-medium whitespace-nowrap text-white hover:bg-[#5a410c]"
@@ -351,7 +348,7 @@ export default function EventAvailability({
   return (
     <div className="flex w-full flex-col gap-[20px]">
       {organizerToken ? (
-        <CreatorBanner eventId={eventId} organizerToken={organizerToken} />
+        <CreatorBanner eventId={eventId} organizerToken={organizerToken} title={title} />
       ) : identity && (
         <section className="flex w-full flex-col gap-[18px] rounded-[12px] border-[1.5px] border-[#e8d3b6] bg-[#fbf0da] py-[16px] pr-[18px] pl-[20px] md:flex-row md:items-center">
           <Image src="/figma/icon-warning.svg" alt="" width={20} height={20} className="shrink-0" />
@@ -364,24 +361,14 @@ export default function EventAvailability({
               Bookmark this link. Without an account it is the only way back to your event.
             </p>
           </div>
-          {/* Accounts (PB-07) and email don't exist yet, so these don't do anything. */}
+          {/* Email: opens their own email app with the link. Account: sign up, then come back here. */}
           <div className="flex shrink-0 items-center gap-[10px]">
-            <button
-              type="button"
-              disabled
-              title="Coming soon"
-              className="rounded-[8px] border border-[#c9a867] bg-white px-[18px] py-[11px] text-[13px] font-medium whitespace-nowrap text-[#6b4e0f]"
-            >
+            <a href={eventEmailHref({ title, shareLink: `${window.location.origin}/event/${eventId}` })} className="rounded-[8px] border border-[#c9a867] bg-white px-[18px] py-[11px] text-[13px] font-medium whitespace-nowrap text-[#6b4e0f] hover:bg-[#fdf8ee]">
               Email It to Me
-            </button>
-            <button
-              type="button"
-              disabled
-              title="Coming soon"
-              className="rounded-[8px] bg-[#6b4e0f] px-[18px] py-[11px] text-[13px] font-medium whitespace-nowrap text-white"
-            >
+            </a>
+            <Link href={signUpHref(eventId)} className="rounded-[8px] bg-[#6b4e0f] px-[18px] py-[11px] text-[13px] font-medium whitespace-nowrap text-white hover:bg-[#563e0b]">
               Create a Free Account
-            </button>
+            </Link>
           </div>
         </section>
       )}
