@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { CARD, OutputTag } from "@/components/availability/TeamPollsCard";
+import { CARD } from "@/components/availability/TeamPollsCard";
+import DeleteButton from "@/components/availability/DeleteButton";
 import { bookingPath, type MyBookingLinks } from "@/lib/booking/booking-data";
-import { resolveTimeRequest } from "@/app/(app)/availability/booking-links/actions";
+import { deleteBookingLink, resolveTimeRequest } from "@/app/(app)/availability/booking-links/actions";
 import { displayAddress } from "@/lib/booking/address";
 import { replyHref, type TimeRequest } from "@/lib/booking/time-requests";
 import CopyLinkButton from "./CopyLinkButton";
@@ -31,23 +32,26 @@ function requestCount(requests: TimeRequest[] | null, linkId: string): string {
  * saved (opening this page refreshes them).
  * PB-20: time requests from visitors who found a link fully booked, until the
  * host marks them handled.
+ * The host can delete a link, with its bookings (migration 030), when signed in.
  */
 export default function BookingLinksCard({
   data,
   origin,
   requests,
   teamId,
+  canDelete,
 }: {
   data: MyBookingLinks | null;
   origin: string;
   /** Pending time requests (PB-20); null when they couldn't be loaded. */
   requests: TimeRequest[] | null;
-  /** The team the page showed, for Mark handled. */
+  /** The team the page showed, for Mark handled and Delete. */
   teamId: string;
+  /** Signed in on a real team; the shared demo can't delete. */
+  canDelete: boolean;
 }) {
   return (
     <section aria-labelledby="booking-links-heading" className={CARD}>
-      <OutputTag>OUTPUT 2</OutputTag>
       <h2 id="booking-links-heading" className="text-[19px] font-semibold text-[#1a1d29]">
         Booking Links
       </h2>
@@ -73,7 +77,7 @@ export default function BookingLinksCard({
             return (
               // Figma 474:46
               <li key={link.id} className="flex w-full flex-col gap-[6px] border-t border-[#dce5df] pt-[12px]">
-                <div className="flex w-full items-center gap-[12px]">
+                <div className="flex w-full flex-wrap items-center gap-[12px]">
                   <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
                     <span className="truncate text-[14px] font-medium text-[#1a1d29]">{link.name}</span>
                     <span className="text-[12px] text-[#5e6471]">
@@ -90,6 +94,13 @@ export default function BookingLinksCard({
                     Preview
                   </Link>
                   <CopyLinkButton url={url} />
+                  {canDelete && (
+                    <DeleteButton
+                      action={deleteBookingLink.bind(null, teamId, link.id)}
+                      itemName={link.name}
+                      warning="Its bookings and time requests go too, and the link stops working."
+                    />
+                  )}
                 </div>
                 <span className="w-full truncate font-mono text-[12px] text-[#2c4a66]">{displayAddress(url)}</span>
               </li>

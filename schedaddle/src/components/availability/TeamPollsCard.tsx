@@ -1,19 +1,12 @@
 import Link from "next/link";
 import { DateTime } from "luxon";
+import { deletePoll } from "@/app/(app)/availability/polls/actions";
 import type { PollSummary } from "@/lib/polls/poll-data";
+import DeleteButton from "./DeleteButton";
 
 /** The Availability Overview card style; Booking Links (components/booking) uses it too. */
 export const CARD =
   "flex min-w-0 flex-1 flex-col items-start gap-[14px] rounded-[12px] bg-[#f4f8f5] p-[22px] shadow-[0px_1px_3px_1px_rgba(20,32,26,0.04),0px_1px_2px_0px_rgba(20,32,26,0.06)]";
-
-/** "OUTPUT 1" — the small white tag on each Availability Overview card. */
-export function OutputTag({ children }: { children: string }) {
-  return (
-    <span className="rounded-full bg-white px-[9px] py-[3px] text-[10px] font-semibold tracking-[1px] text-[#5e6471]">
-      {children}
-    </span>
-  );
-}
 
 /**
  * Team Polls on the Availability Overview (Figma 474:17). PB-04: each poll
@@ -22,11 +15,24 @@ export function OutputTag({ children }: { children: string }) {
  * open your own invite link, so a sent poll reaches you here (AC 1).
  *
  * Send Reminder needs email, which isn't set up yet, so it's disabled.
+ *
+ * The person who made a poll can delete it (migration 030), when signed in.
  */
-export default function TeamPollsCard({ polls, timeZone }: { polls: PollSummary[] | null; timeZone: string }) {
+export default function TeamPollsCard({
+  polls,
+  timeZone,
+  teamId,
+  canDelete,
+}: {
+  polls: PollSummary[] | null;
+  timeZone: string;
+  /** The team the page showed, for Delete. */
+  teamId: string;
+  /** Signed in on a real team; the shared demo can't delete. */
+  canDelete: boolean;
+}) {
   return (
     <section aria-labelledby="team-polls-heading" className={CARD}>
-      <OutputTag>OUTPUT 1</OutputTag>
       <h2 id="team-polls-heading" className="text-[19px] font-semibold text-[#1a1d29]">
         Team Polls
       </h2>
@@ -70,7 +76,7 @@ export default function TeamPollsCard({ polls, timeZone }: { polls: PollSummary[
               </>
             );
             return (
-              <li key={poll.id} className="border-t border-[#dce5df] pt-[12px]">
+              <li key={poll.id} className="flex flex-wrap items-center gap-[10px] border-t border-[#dce5df] pt-[12px]">
                 {href ? (
                   <Link
                     href={href}
@@ -79,12 +85,19 @@ export default function TeamPollsCard({ polls, timeZone }: { polls: PollSummary[
                         ? `${poll.iResponded ? "Change your answer to" : "Answer"} ${poll.title}`
                         : undefined
                     }
-                    className="flex items-center gap-[12px] rounded-[6px] hover:bg-[#edf4ef]"
+                    className="flex min-w-0 flex-1 items-center gap-[12px] rounded-[6px] hover:bg-[#edf4ef]"
                   >
                     {body}
                   </Link>
                 ) : (
-                  <div className="flex items-center gap-[12px]">{body}</div>
+                  <div className="flex min-w-0 flex-1 items-center gap-[12px]">{body}</div>
+                )}
+                {canDelete && poll.organizerToken && (
+                  <DeleteButton
+                    action={deletePoll.bind(null, teamId, poll.id)}
+                    itemName={poll.title}
+                    warning="Everyone's answers go too."
+                  />
                 )}
               </li>
             );

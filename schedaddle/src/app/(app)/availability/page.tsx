@@ -59,9 +59,6 @@ export default async function AvailabilityPage() {
           className="flex flex-wrap items-center gap-[20px] rounded-[12px] border-[1.5px] border-[#2f7d4f] bg-[#e9f3ec] px-[24px] py-[22px]"
         >
           <div className="flex min-w-0 flex-1 flex-col items-start gap-[5px]">
-            <span className="rounded-full bg-white px-[9px] py-[3px] text-[10px] font-semibold tracking-[1px] text-[#2a7047]">
-              YOUR INPUT
-            </span>
             <h2 id="your-input-heading" className="text-[19px] font-semibold text-[#1a1d29]">
               {hasWindows
                 ? `My availability - ${formatHours(totalMinutes(availability.windows))} hours free this week`
@@ -83,8 +80,19 @@ export default async function AvailabilityPage() {
       )}
 
       <div className="flex flex-col items-start gap-[20px] lg:flex-row">
-        <TeamPollsCard polls={polls} timeZone={availability?.team.timeZone ?? "UTC"} />
-        <BookingLinksCard data={bookingLinks} origin={origin} requests={timeRequests} teamId={user.teamId} />
+        <TeamPollsCard
+          polls={polls}
+          timeZone={availability?.team.timeZone ?? "UTC"}
+          teamId={user.teamId}
+          canDelete={!user.isDemo}
+        />
+        <BookingLinksCard
+          data={bookingLinks}
+          origin={origin}
+          requests={timeRequests}
+          teamId={user.teamId}
+          canDelete={!user.isDemo}
+        />
       </div>
 
       <div className="flex-1" />

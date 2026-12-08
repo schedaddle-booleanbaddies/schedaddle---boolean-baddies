@@ -35,3 +35,32 @@ export async function resolveTimeRequest(teamId: string, requestId: string): Pro
   revalidatePath("/availability");
   return null;
 }
+
+export type DeleteResult = { ok: false; message: string } | null;
+
+/**
+ * Deletes one of the member's own booking links, with its bookings and time
+ * requests (migration 030). Signed-in members only, so the shared demo stays
+ * intact.
+ */
+export async function deleteBookingLink(teamId: string, linkId: string): Promise<DeleteResult> {
+  const me = await getMembershipFor(teamId);
+  if (!me) return { ok: false, message: "You're not on this team any more. Refresh the page." };
+
+  const { error } = await getSupabase().rpc("delete_booking_link", {
+    p_member_id: me.memberId,
+    p_member_token: me.memberToken,
+    p_link_id: linkId,
+  });
+  // Already gone (deleted in another tab): just refresh.
+  if (error && !error.message.includes("Booking link not found")) {
+    console.error("Failed to delete booking link:", error);
+    return {
+      ok: false,
+      message: error.message.includes("Sign in") ? "Sign in to delete booking links." : "That link wasn't deleted. Try again.",
+    };
+  }
+
+  revalidatePath("/availability");
+  return null;
+}
