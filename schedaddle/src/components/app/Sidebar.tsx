@@ -12,7 +12,7 @@ export default function Sidebar({ user, roleLine }: { user: DisplayUser; roleLin
 
   return (
     <aside className="flex w-[240px] shrink-0 flex-col gap-[5px] bg-[#e9f3ec] px-[20px] py-[32px]">
-      <Link href="/" className="flex w-full items-center gap-[10px]">
+      <Link href="/dashboard" aria-label="Schedaddle dashboard" className="flex w-full items-center gap-[10px]">
         <Image
           src="/figma/logo-mark.png"
           alt=""
