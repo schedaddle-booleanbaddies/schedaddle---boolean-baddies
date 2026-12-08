@@ -5,7 +5,7 @@ import AppHeader from "@/components/app/AppHeader";
 import TeamDefaultsForm from "@/components/settings/TeamDefaultsForm";
 import { getSignedInAccount } from "@/lib/auth/account";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { roleLabel } from "@/lib/teams/roles";
+import { initialsOf, roleLabel } from "@/lib/teams/roles";
 import { timeZoneOptions } from "@/lib/teams/team-defaults";
 import { loadTeamDefaults } from "@/lib/teams/team-defaults-data";
 import { saveTeamDefaults } from "./actions";
@@ -99,7 +99,15 @@ const INTEGRATIONS = [
 export default async function SettingsPage() {
   const user = await getCurrentUser();
   const [teamDefaults, account] = await Promise.all([loadTeamDefaults(user), getSignedInAccount()]);
-  const [firstName, ...rest] = user.name.split(/\s+/);
+  // Signed in but not on a team yet: the app borrows the demo user's team so
+  // the screens still work, but the profile is still the account's own.
+  const ownName = user.isDemo && account ? (account.name ?? account.email ?? user.name) : user.name;
+  const initials = ownName === user.name ? user.initials : initialsOf(ownName);
+  const teamLine =
+    user.isDemo && account
+      ? `Not on a team yet · Viewing the ${user.teamName} demo`
+      : [user.title ?? roleLabel(user.role), user.teamName].join(" · ");
+  const [firstName, ...rest] = ownName.split(/\s+/);
 
   return (
     <div className="flex min-h-screen flex-col gap-[28px] px-[24px] py-[32px] lg:px-[56px] lg:py-[48px]">
@@ -117,13 +125,11 @@ export default async function SettingsPage() {
             aria-hidden="true"
             className="flex size-[32px] items-center justify-center rounded-full bg-[#2f7d4f] text-[12px] font-semibold text-white"
           >
-            {user.initials}
+            {initials}
           </span>
           <div className="flex flex-col gap-[3px]">
-            <p className="text-[17px] font-semibold text-[#1a1d29]">{user.name}</p>
-            <p className="text-[14px] text-[#5e6471]">
-              {[user.title ?? roleLabel(user.role), user.teamName].join(" · ")}
-            </p>
+            <p className="text-[17px] font-semibold text-[#1a1d29]">{ownName}</p>
+            <p className="text-[14px] text-[#5e6471]">{teamLine}</p>
           </div>
           <span className="flex-1" />
           <button type="button" disabled className={QUIET_BUTTON}>
