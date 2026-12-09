@@ -52,37 +52,21 @@ export default function GetStarted() {
           <p className="text-center text-[17px] text-[#5e6471]">
             Works with the tools your team already has open.
           </p>
-          <ul className="flex flex-wrap items-center justify-center gap-[3px]">
+          <ul className="flex flex-wrap items-start justify-center gap-x-[8px] gap-y-[16px]">
             {INTEGRATIONS.map((app) => (
-              <li key={app.name} className="relative size-[96px] shrink-0">
-                <Image
-                  src="/figma/integration-tile.svg"
-                  alt=""
-                  width={96}
-                  height={96}
-                  className="absolute inset-0 size-[96px]"
-                />
-                <Image
-                  src={app.src}
-                  alt={app.name}
-                  width={app.size}
-                  height={app.size}
-                  className="absolute"
-                  style={{
-                    width: app.size,
-                    height: app.size,
-                    left: (96 - app.size) / 2,
-                    top: (96 - app.size) / 2,
-                  }}
-                />
-                {app.badge && (
-                  <span
-                    className="absolute left-0 w-[96px] text-center text-[15px] font-semibold text-[#4285f4]"
-                    style={{ top: 45 }}
-                  >
-                    {app.badge}
-                  </span>
-                )}
+              <li key={app.name} className="flex w-[100px] flex-col items-center gap-[8px]">
+                <span className="relative flex size-[64px] items-center justify-center rounded-[16px] border border-[#dce5df] bg-white shadow-[0px_1px_2px_0px_rgba(20,32,26,0.06)]">
+                  <Image src={app.src} alt="" width={app.size} height={app.size} className="size-[34px]" />
+                  {app.badge && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-[29px] text-center text-[13px] leading-none font-semibold text-[#4285f4]"
+                    >
+                      {app.badge}
+                    </span>
+                  )}
+                </span>
+                <span className="text-center text-[12px] leading-tight text-[#5e6471]">{app.name}</span>
               </li>
             ))}
           </ul>
